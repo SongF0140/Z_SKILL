@@ -15,6 +15,9 @@
 | 2026-12-11 | 全部 | 移植性修复：① 实测克隆体发现 `core.hooksPath` 不随 clone 带来，提交门禁在新机器上静默失效 → 新增 `install.py --init` 并在 README 写成第一步；② 去掉 `D:\DSH\data` 硬编码，改为 DSH_HOME + 探测，找不到明确报错；③ 新增 `--dest` 与 trae/codex scope，不再只认 dsh/claude；④ 新增 `.gitattributes` 固定 LF/CRLF，防止钩子被 autocrlf 改成 CRLF 后 sh 报错；⑤ README 去掉 `D:\Z_SKILL` 绝对路径 | install.py；README.md；.gitattributes |
 | 2026-12-11 | dsh-plugin-runtime-diagnosis | 两个诊断脚本去掉写死的 `D:\DSH\data` 和 gh 路径：改为 DSH_HOME 优先、常见位置探测、找不到给明确提示退出；gh 改为 PATH 优先 | scripts/diagnose-superagent.ps1；scripts/restore-superagent-gh.ps1 |
 | 2026-12-11 | 全部 | 按真实用法（克隆后丢给 codex/claude 说"帮我装"）做适配：① 新增 `INSTALL.md`，写给 Agent 看的三步 + python 探测 + 失败对照 + "不要手工 cp / 不要改副本"；② 新增 `AGENTS.md` 指向 INSTALL.md（Codex 类 agent 进仓库先读它）；③ `install.py` 新增 `--scope auto` 并设为默认，自动探测 dsh/claude/codex/trae 后全部安装，探测不到则明确报错要求指定 | INSTALL.md；AGENTS.md；install.py；README.md |
+| 2026-12-11 | owner-engineering-playbook | **把"每次会话生效"的协议移出 skill**：skill 是按需加载的，模型不加载它协议就不存在，"未加载即违规"这句无法执行。协议正文抽到 `protocol/开场协议.md`，新增 `install.py --protocol` 写进 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`（标记块幂等，不覆盖用户已有内容），DSH 按工作区加载故支持 `--workspace`。SKILL.md 只留项目内细则 | protocol/开场协议.md；install.py；engineering/owner-engineering-playbook/SKILL.md |
+| 2026-12-11 | 全部 | 职责分离：仓库根 `AGENTS.md` 只讲"仓库怎么装怎么改"（会引向 INSTALL.md），协议归 `protocol/` 与全局指令文件，两者标题与首段互相点明边界，避免两套"agent 须知"同名混淆 | AGENTS.md |
+
 
 
 

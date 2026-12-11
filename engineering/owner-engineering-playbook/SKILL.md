@@ -7,26 +7,22 @@ description: Owner's engineering judgment, project kickoff and PR workflow with 
 
 只放硬规则、速查与索引；通用知识在 `references/` 根目录，通用踩坑按分类放 `references/通用踩坑/`，项目专属内容放 `references/板块/`。
 
-## 开场协议（每次会话先做）
+## 开场协议 → 已移到全局指令文件
 
-1. 先问：这次想做什么项目或改动？谁用？在什么场景下用？
-2. **新项目**：读 [项目启动工作流](./references/项目启动工作流.md)——先推荐 3 个方向，讨论收敛后建 `docs/决策日志/<项目>/`，再进入需求对话。
-3. **已有项目**：先读 `docs/决策日志/` 最新一条与 `specs/status.md`，再判断走哪条路径。
-4. **先核对再设计**：涉及版本、API、规范、云服务限制时，先按 [知识时效与检索](./references/知识时效与检索.md) 查官方文档并标注来源。
-5. **陌生领域**：用户不熟但要做功能时，先走 [陌生领域方案协议](./references/陌生领域方案协议.md)——3 个差异化方案、写明代价、给本机验证，结尾固定“回复 1/2/3 或‘好的，继续’”。
-6. **路径选择**：新功能设计 → [设计工作流](./references/设计工作流.md)；需求不清 → [需求对话协议](./references/需求对话协议.md)；故障排查 → [任务食谱](./references/板块/验收整改/任务食谱.md)；准备提交 → [PR 规范](./references/PR规范.md)。
-7. **提前加载**：安装到自动加载目录，或会话开始先读本文件。
+这套协议**不再放在 skill 里**。skill 是按需加载的：模型不加载它，协议就不存在，
+"每次会话生效"这个承诺兑现不了。
 
-```powershell
-python .\scripts\骨架\install_skill.py --check          # 查看是否已安装
-python .\scripts\骨架\install_skill.py                  # 安装到 Trae 用户级（~/.trae-cn/skills）
-python .\scripts\骨架\install_skill.py --scope claude   # 安装到 Claude Code（~/.claude/skills）
-python .\scripts\骨架\install_skill.py --scope project  # 安装到当前仓库 .trae/skills
-```
+正文在 `D:\Z_SKILL\protocol\开场协议.md`，用 `python install.py --protocol` 写进
+各 harness 每次会话都会注入的全局指令文件（`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`；
+DSH 按工作区加载，用 `--workspace <目录>` 额外写一份）。
 
-## Claude Code 工作流约定（每次会话生效）
+下面保留的是**项目内**的执行细则，不是开场协议。
 
-1. **开场加载**：先读本文件与 `specs/status.md`；已有项目再读最近一条 ADR/决策。未加载就动手视为流程违规。
+## 项目内工作流约定
+
+> 这些是**在某个项目里干活时**的细则。开场该问什么、怎么算有证据，见全局指令文件里的协议。
+
+1. **开场加载**：先读本文件与 `specs/status.md`；已有项目再读最近一条 ADR/决策。
 2. **改前披露**：写代码前列出本次读了哪些 `specs/`、`docs/`、`.trae/rules/` 文档，并指明实现依据的条目。
 3. **小步闭环**：一个板块完成即冒烟（相关测试 + lint）→ 停下等审查；不连续推进多个板块。
 4. **决策落库（不在本 skill 内）**：项目级决策写 `docs/decisions/` ADR；证据与验证写 `docs/审查记录/<板块>/`；需求写 `specs/requirements/`；进度只写 `specs/status.md`。本 skill 只沉淀可复用判断与踩坑，不复述项目结论。

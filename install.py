@@ -196,6 +196,60 @@ def ensure_hooks() -> int:
     return 0
 
 
+PROTOCOL_SRC = SKILL_ROOT / "protocol" / "开场协议.md"
+MARK_BEGIN = "<!-- z_SKILL:protocol:begin（由 D:\\Z_SKILL\\install.py --protocol 维护，勿手改本段） -->"
+MARK_END = "<!-- z_SKILL:protocol:end -->"
+
+
+def protocol_targets(workspace: str | None) -> list[tuple[str, Path]]:
+    """协议要写进哪些全局指令文件。
+
+    这三个是各 harness 每次会话自动注入的位置，和 skills 目录是两个概念：
+    skills 是按需加载，指令文件是常驻。
+    """
+    out = [
+        ("claude", Path.home() / ".claude" / "CLAUDE.md"),
+        ("codex", Path.home() / ".codex" / "AGENTS.md"),
+    ]
+    if workspace:
+        out.append(("dsh-workspace", Path(workspace).expanduser() / "AGENTS.md"))
+    return out
+
+
+def install_protocol(workspace: str | None, check_only: bool = False) -> int:
+    """把协议正文写进各目标文件。用标记块包裹，重复执行幂等，不动用户已有内容。"""
+    if not PROTOCOL_SRC.exists():
+        print(f"✗ 找不到协议源文件：{PROTOCOL_SRC}")
+        return 1
+    body = PROTOCOL_SRC.read_text(encoding="utf-8").strip()
+    block = f"{MARK_BEGIN}\n{body}\n{MARK_END}\n"
+
+    failed = 0
+    for name, path in protocol_targets(workspace):
+        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        if MARK_BEGIN in existing and MARK_END in existing:
+            head, rest = existing.split(MARK_BEGIN, 1)
+            mid, tail = rest.split(MARK_END, 1)
+            same = (MARK_BEGIN + mid + MARK_END).strip() == block.strip()
+            new = head + block + tail
+            state = "= 一致" if same else "≠ 已漂移"
+        elif existing.strip():
+            # 已有内容但没有标记块：追加，不覆盖用户写的东西
+            new = existing.rstrip() + "\n\n" + block
+            state = "· 未同步（追加）"
+        else:
+            new = block
+            state = "· 未安装"
+        if state != "= 一致" and not check_only:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(new, encoding="utf-8")
+            state = state.replace("· 未安装", "+ 已安装").replace("· 未同步（追加）", "+ 已追加")
+        print(f"   {state:<14} {name}: {path}")
+        if not state.startswith(("=", "+")):
+            failed += 1
+    return 0 if failed == 0 else 1
+
+
 def detect_scopes() -> list[str]:
     """探测本机装了哪些 harness，返回可用的 scope 列表。
 
@@ -221,10 +275,15 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="只查看状态，不写任何文件")
     ap.add_argument("--force", action="store_true", help="覆盖已漂移的安装副本")
     ap.add_argument("--init", action="store_true", help="只做仓库初始化：启用 .githooks 提交门禁")
+    ap.add_argument("--protocol", action="store_true", help="只同步开场协议到各 harness 的全局指令文件")
+    ap.add_argument("--workspace", help="额外把协议写进该目录的 AGENTS.md（DSH 按工作区加载指令文件）")
     a = ap.parse_args()
 
     if a.init:
         sys.exit(ensure_hooks())
+
+    if a.protocol:
+        sys.exit(install_protocol(a.workspace, check_only=a.check))
 
     if a.dest:
         targets = [("dest", Path(a.dest).expanduser())]
