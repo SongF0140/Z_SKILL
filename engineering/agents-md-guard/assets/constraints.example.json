@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "agent-no-direct-mysql",
+      "description": "Agent 不得直接引用 MySQL 驱动或连接串",
+      "level": "block",
+      "type": "pattern",
+      "include": [
+        "campus-overflow-ai/agent/src/**/*.ts"
+      ],
+      "exclude": [
+        "**/*.test.ts",
+        "**/__tests__/**"
+      ],
+      "pattern": "\\b(mysql2|pymysql|createConnection|createPool)\\b",
+      "remediation": "改走 FastAPI /internal/agent/* 白名单接口"
+    },
+    {
+      "id": "plan-tool-contract",
+      "description": "Agent 计划工具与后端审计契约一致",
+      "level": "block",
+      "type": "command",
+      "paths": [
+        "campus-overflow-ai/agent/src/",
+        "campus-overflow-ai/backend/app/modules/governance/"
+      ],
+      "command": [
+        "npm",
+        "test",
+        "--prefix",
+        "campus-overflow-ai/agent",
+        "--",
+        "tests/plan-tools-contract.test.ts"
+      ],
+      "timeout_seconds": 60,
+      "remediation": "运行 npm run contract:tools，并同步后端契约文件"
+    }
+  ]
+}

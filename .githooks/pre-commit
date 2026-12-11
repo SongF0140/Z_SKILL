@@ -1,0 +1,47 @@
+#!/bin/sh
+# z_SKILL 提交门禁：改了 skill 内容，就必须同时更新 evolution-log.md。
+#
+# 为什么要有这道门：进化协议原来靠"记得回写"，实际结果是从 2026-12-07 之后
+# 四天没有任何记录。约束不写进机制里就会被遗忘，所以这里直接拦提交。
+#
+# 判定：
+#   暂存区里有 SKILL.md / references/ / scripts/ 的改动，但 evolution-log.md 不在暂存区 → 拒绝提交。
+#   只改工具文件（install.py、.gitignore、.githooks/）不拦。
+# 确有正当理由绕过：git commit --no-verify（绕过请自己补日志）。
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ -z "$staged" ]; then
+    exit 0
+fi
+
+content_changed=$(echo "$staged" | grep -Ev '^(install\.py|\.gitignore|\.githooks/|README\.md)$' \
+    | grep -E '(^|/)(SKILL\.md|references/|scripts/|assets/)' || true)
+
+if [ -z "$content_changed" ]; then
+    exit 0
+fi
+
+if echo "$staged" | grep -q '^evolution-log\.md$'; then
+    exit 0
+fi
+
+cat >&2 <<'EOF'
+
+✗ 提交被拦下：改了 skill 内容，但没有更新 evolution-log.md。
+
+本次涉及的 skill 文件：
+EOF
+echo "$content_changed" | sed 's/^/    /' >&2
+cat >&2 <<'EOF'
+
+请在 D:\Z_SKILL\evolution-log.md 追加一行，格式：
+
+    | 2026-12-11 | <skill 名> | <一句话说清改了什么、为什么> | <改了哪些文件> |
+
+只写**已经验证过**的经验；没验证的别写进来。
+写好后 git add evolution-log.md，再提交。
+
+如果这次改动确实不值得记（错别字、格式），用 git commit --no-verify 绕过。
+EOF
+exit 1
