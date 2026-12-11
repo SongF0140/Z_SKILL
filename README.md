@@ -16,12 +16,16 @@ z_SKILL/
 
 ## 换一台机器 / 交给别的 Agent
 
+**丢给 Agent 装的话，让它读 [INSTALL.md](INSTALL.md)**（`AGENTS.md` 也会把它引过去）。
+
+人自己装：
+
 ```bash
 git clone https://github.com/SongF0140/Z_SKILL.git
 cd Z_SKILL
 python install.py --init        # 必须第一步：启用提交门禁
-python install.py --check       # 看装到哪、有没有漂移
-python install.py --scope all   # 装到 DSH + Claude Code
+python install.py               # 默认 --scope auto，自动探测本机有哪些 harness
+python install.py --check       # 全部 ✓ 一致 才算装好
 ```
 
 **`--init` 不能省。** `core.hooksPath` 是仓库本地的 git 配置，**不会跟着 clone 过来**。

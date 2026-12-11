@@ -196,9 +196,27 @@ def ensure_hooks() -> int:
     return 0
 
 
+def detect_scopes() -> list[str]:
+    """探测本机装了哪些 harness，返回可用的 scope 列表。
+
+    给"克隆下来直接丢给 agent 装"的场景用：agent 未必知道自己跑在哪个 harness 里，
+    但目录和环境变量会说话。宁可多装一个，也别装错地方。
+    """
+    found: list[str] = []
+    if _dsh_home() is not None:
+        found.append("dsh")
+    for scope, fn in SCOPE_DIRS.items():
+        try:
+            if fn().parent.exists():
+                found.append(scope)
+        except OSError:
+            pass
+    return found
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="安装 z_SKILL 全部 skill 到 Agent 自动加载目录")
-    ap.add_argument("--scope", choices=["dsh", "claude", "trae", "codex", "all"], default="all")
+    ap.add_argument("--scope", choices=["dsh", "claude", "trae", "codex", "all", "auto"], default="auto")
     ap.add_argument("--dest", help="直接指定安装目录（其下每个 skill 一个子目录），用于其它 agent")
     ap.add_argument("--check", action="store_true", help="只查看状态，不写任何文件")
     ap.add_argument("--force", action="store_true", help="覆盖已漂移的安装副本")
@@ -211,7 +229,17 @@ def main() -> None:
     if a.dest:
         targets = [("dest", Path(a.dest).expanduser())]
     else:
-        scopes = ["dsh", "claude"] if a.scope == "all" else [a.scope]
+        if a.scope == "all":
+            scopes = ["dsh", "claude"]
+        elif a.scope == "auto":
+            scopes = detect_scopes()
+            if not scopes:
+                print("没探测到任何 agent 的 skills 目录。请显式指定：")
+                print("  --scope dsh|claude|trae|codex   或   --dest <目录>")
+                sys.exit(2)
+            print(f"探测到：{', '.join(scopes)}\n")
+        else:
+            scopes = [a.scope]
         targets = [(s, scope_dir(s)) for s in scopes]
 
     ensure_hooks()
