@@ -67,6 +67,28 @@ def status(src: Path, target: Path) -> str:
     return "in-sync" if digest(src) == digest(target) else "drift"
 
 
+def _is_linklike(p: Path) -> bool:
+    """junction 和符号链接都算。Windows 上目录 junction 用 is_symlink() 不一定认，单独判 reparse point。"""
+    if p.is_symlink():
+        return True
+    try:
+        return bool(getattr(p.lstat(), "st_file_attributes", 0) & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
+    except OSError:
+        return False
+
+
+def remove_target(target: Path) -> None:
+    """删旧副本。链接只拆链接本身，绝不跟进去删它指向的目录。"""
+    if _is_linklike(target):
+        # junction 要用 rmdir 拆；符号链接在 Windows 上 unlink 常报权限错，一并兜底。
+        try:
+            os.rmdir(target)
+        except OSError:
+            os.unlink(target)
+        return
+    shutil.rmtree(target)
+
+
 def check(scopes: list[str]) -> int:
     skills = discover()
     print(f"源目录：{SKILL_ROOT}")
@@ -111,8 +133,10 @@ def install(scopes: list[str], force: bool) -> int:
                 print(f"   ! 已漂移，未覆盖  {s.name}（确认覆盖加 --force）")
                 failed += 1
                 continue
-            if target.exists():
-                shutil.rmtree(target)
+            if target.exists() or _is_linklike(target):
+                if _is_linklike(target):
+                    print(f"   ~ 拆掉旧链接      {s.name} -> {os.readlink(target) if target.is_symlink() else '(junction)'}")
+                remove_target(target)
             shutil.copytree(s, target, ignore=IGNORE)
             print(f"   + 已安装          {s.name}")
         print()
