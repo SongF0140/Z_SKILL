@@ -14,38 +14,55 @@ z_SKILL/
 └── .githooks/pre-commit                        提交门禁：改 skill 必须写日志
 ```
 
-## 安装
+## 换一台机器 / 交给别的 Agent
 
-```powershell
-python D:\Z_SKILL\install.py --check          # 看各处是否一致 / 有没有漂移
-python D:\Z_SKILL\install.py --scope dsh      # 装到 DSH（D:\DSH\data\skills）
-python D:\Z_SKILL\install.py --scope all      # DSH + Claude Code 都装
+```bash
+git clone https://github.com/SongF0140/Z_SKILL.git
+cd Z_SKILL
+python install.py --init        # 必须第一步：启用提交门禁
+python install.py --check       # 看装到哪、有没有漂移
+python install.py --scope all   # 装到 DSH + Claude Code
 ```
+
+**`--init` 不能省。** `core.hooksPath` 是仓库本地的 git 配置，**不会跟着 clone 过来**。
+跳过它，提交门禁就是静默失效的——你会以为有保护，其实没有。
+
+需要 Python 3.10 或更高。
+
+## 安装到哪个目录
+
+| 参数 | 装到哪 |
+|---|---|
+| `--scope dsh` | `$DSH_HOME/skills`（没设环境变量时探测 `D:\DSH\data`、`~/.dsh`、`~/.deepseek-harness`） |
+| `--scope claude` | `~/.claude/skills` |
+| `--scope trae` | `~/.trae-cn/skills` |
+| `--scope codex` | `~/.codex/skills` |
+| `--scope all` | dsh + claude |
+| `--dest <目录>` | 任意目录，给上面没列到的 Agent 用 |
 
 装出去的是**逐字节拷贝**，不是链接。所以：
 
-> **改 skill 只改 `D:\Z_SKILL` 里的源，改完重跑一次 `install.py`。**
-> 不要在 `~/.claude/skills/` 或 `D:\DSH\data\skills/` 里直接改——
-> 下次安装会被覆盖，而且 `--check` 会先报出漂移。
+> **改 skill 只改这个仓库里的源，改完重跑 `install.py`。**
+> 不要在 `~/.claude/skills/` 或 `~/.../skills/` 里直接改——下次安装会被覆盖，
+> 而且 `--check` 会先报出漂移。
+
+`--check` 对每个 skill 给四种结论：`一致` / `已漂移` / `未安装` / `缺 SKILL.md`。
 
 ## 两条硬规矩
 
 **1. 改了 skill 内容，必须往 `evolution-log.md` 追加一行。**
 
-这不是"建议"。git 的 pre-commit 钩子会直接拦下不写日志的提交：
+不是"建议"。`git commit` 时 pre-commit 钩子会直接拦：
 
 ```
 | 2026-12-11 | owner-engineering-playbook | 修 WORKSPACE_ROOT 随搬家失效 | scripts/骨架/install_skill.py |
 ```
 
-只写**已验证**的经验。没跑过、没复现过的结论不要写进来——日志的价值在于可信，不在于多。
+只写**已验证**的经验。没跑过、没复现过的结论不要写进来——日志的价值在可信，不在多。
 
-**2. 只在这里改，别在安装副本上改。** 理由同上。
+**2. 只在这里改，别在安装副本上改。**
 
-## 为什么不放在项目仓库里
+## 历史
 
-原来它在 `D:\软件工程及素养\class\workplace\z_SKILL`，被父仓库 `.gitignore` 忽略（第 83 行 `/z_SKILL/`），
-等于**没有版本历史**，改坏了没法回退，也看不出什么时候改了什么。
-
-2026-12-11 起独立到 `D:\Z_SKILL` 自己管一个 git 仓库，和具体项目解耦：
-换项目、毕业、换电脑都只需要带走这一个目录。
+原来它在 `D:\软件工程及素养\class\workplace\z_SKILL`，被父仓库 `.gitignore` 忽略，等于没有版本历史。
+2026-12-11 起独立成这个仓库，和具体项目解耦：换项目、毕业、换电脑只需要带走这一个目录。

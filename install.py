@@ -1,17 +1,19 @@
 """把 z_SKILL 下的全部 skill 安装到各 Agent 的自动加载目录。
 
 用法：
+    python install.py --init                   # 克隆后先跑这个：启用 .githooks 提交门禁
     python install.py --check                  # 看每个 skill 在每处的安装状态与是否已漂移
-    python install.py --scope dsh              # 只装到 DSH（%DSH_HOME%/skills，默认 D:\\DSH\\data\\skills）
+    python install.py --scope dsh              # 只装到 DSH（$DSH_HOME/skills，自动探测）
     python install.py --scope claude           # 只装到 Claude Code（~/.claude/skills）
-    python install.py --scope all --force      # 两处都装，覆盖已漂移的副本
+    python install.py --scope all --force      # 全部装，覆盖已漂移的副本
+    python install.py --dest D:\\skills\\foo     # 装到任意目录，给不认识的 agent 用
 
 与各 skill 自带的 scripts/骨架/install_skill.py 的区别：
     那个只管自己一个 skill、只认 trae/claude/project；
-    这个管 z_SKILL 下所有 skill，多了 dsh 目标，并做"源目录 vs 安装副本"的哈希比对。
+    这个管 z_SKILL 下所有 skill，多了 dsh / codex 目标、任意目录目标，并做哈希比对。
 
 约定：
-    安装副本是**逐字节拷贝**，不是链接。改 skill 一律改 D:\\Z_SKILL 里的源，再跑一次本脚本，
+    安装副本是**逐字节拷贝**，不是链接。改 skill 只改本仓库里的源，再跑一次本脚本；
     不要在安装目录里直接改 —— 那样下次安装会被覆盖，而且 --check 会先报出漂移。
 """
 
@@ -21,6 +23,7 @@ import argparse
 import hashlib
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,14 +31,42 @@ SKILL_ROOT = Path(__file__).resolve().parent
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "node_modules")
 
 
+def _dsh_home() -> Path | None:
+    """找 DSH 的数据目录。优先 DSH_HOME，其次探测几个常见位置；都找不到就返回 None。
+
+    不再写死 D:\\DSH\\data —— 换台机器没有这个盘就装到空气里了。
+    """
+    env = os.environ.get("DSH_HOME")
+    if env:
+        return Path(env)
+    for cand in (Path(r"D:\DSH\data"), Path.home() / ".dsh", Path.home() / ".deepseek-harness"):
+        if (cand / "profiles").is_dir() or (cand / "skills").is_dir() or cand.is_dir():
+            return cand
+    return None
+
+
+# 其它 agent 的 skills 目录（按需扩展；--dest 可以覆盖任何一套）
+SCOPE_DIRS = {
+    "claude": lambda: Path.home() / ".claude" / "skills",
+    "trae": lambda: Path.home() / ".trae-cn" / "skills",
+    "codex": lambda: Path.home() / ".codex" / "skills",
+}
+
+
 def scope_dir(scope: str) -> Path:
     """返回某个 scope 的 skills 根目录（其下每个 skill 一个子目录）。"""
     if scope == "dsh":
-        home = os.environ.get("DSH_HOME") or r"D:\DSH\data"
-        return Path(home) / "skills"
-    if scope == "claude":
-        return Path.home() / ".claude" / "skills"
-    raise ValueError(f"未知 scope: {scope}")
+        home = _dsh_home()
+        if home is None:
+            raise SystemExit(
+                "找不到 DSH 数据目录：请设置环境变量 DSH_HOME（例如 set DSH_HOME=D:\\DSH\\data），"
+                "或用 --dest <目录> 直接指定安装位置。"
+            )
+        return home / "skills"
+    fn = SCOPE_DIRS.get(scope)
+    if fn is None:
+        raise SystemExit(f"未知 scope: {scope}（可用：dsh / " + " / ".join(SCOPE_DIRS) + " / --dest）")
+    return fn()
 
 
 def discover() -> list[Path]:
@@ -143,15 +174,95 @@ def install(scopes: list[str], force: bool) -> int:
     return 0 if failed == 0 else 1
 
 
+def ensure_hooks() -> int:
+    """让 core.hooksPath 指向 .githooks —— 这个设置**不会随 clone 带过来**，新机器上必须重新开一次。"""
+    hooks = SKILL_ROOT / ".githooks" / "pre-commit"
+    if not hooks.exists():
+        print("· 没有 .githooks/pre-commit，跳过门禁检查")
+        return 0
+    try:
+        cur = subprocess.run(
+            ["git", "-C", str(SKILL_ROOT), "config", "--get", "core.hooksPath"],
+            capture_output=True, text=True,
+        ).stdout.strip()
+    except FileNotFoundError:
+        print("· 找不到 git，跳过门禁检查")
+        return 1
+    if cur == ".githooks":
+        print("✓ 提交门禁已启用（core.hooksPath=.githooks）")
+        return 0
+    subprocess.run(["git", "-C", str(SKILL_ROOT), "config", "core.hooksPath", ".githooks"], check=False)
+    print("+ 已启用提交门禁：core.hooksPath=.githooks")
+    return 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="安装 z_SKILL 全部 skill 到 Agent 自动加载目录")
-    ap.add_argument("--scope", choices=["dsh", "claude", "all"], default="all")
+    ap.add_argument("--scope", choices=["dsh", "claude", "trae", "codex", "all"], default="all")
+    ap.add_argument("--dest", help="直接指定安装目录（其下每个 skill 一个子目录），用于其它 agent")
     ap.add_argument("--check", action="store_true", help="只查看状态，不写任何文件")
     ap.add_argument("--force", action="store_true", help="覆盖已漂移的安装副本")
+    ap.add_argument("--init", action="store_true", help="只做仓库初始化：启用 .githooks 提交门禁")
     a = ap.parse_args()
 
-    scopes = ["dsh", "claude"] if a.scope == "all" else [a.scope]
-    sys.exit(check(scopes) if a.check else install(scopes, a.force))
+    if a.init:
+        sys.exit(ensure_hooks())
+
+    if a.dest:
+        targets = [("dest", Path(a.dest).expanduser())]
+    else:
+        scopes = ["dsh", "claude"] if a.scope == "all" else [a.scope]
+        targets = [(s, scope_dir(s)) for s in scopes]
+
+    ensure_hooks()
+
+    if a.check:
+        bad = 0
+        skills = discover()
+        print(f"\n源目录：{SKILL_ROOT}\n共 {len(skills)} 个 skill\n")
+        for name, root in targets:
+            print(f"── {name} → {root}")
+            if not root.exists():
+                print("   (目录不存在，尚未安装)\n")
+                bad += len(skills)
+                continue
+            for s in skills:
+                st = status(s, root / s.name)
+                mark = {
+                    "in-sync": "✓ 一致",
+                    "drift": "≠ 已漂移",
+                    "missing": "· 未安装",
+                    "broken": "✗ 缺 SKILL.md",
+                }[st]
+                if st != "in-sync":
+                    bad += 1
+                print(f"   {mark:<12} {s.name}")
+            print()
+        sys.exit(0 if bad == 0 else 1)
+
+    failed = 0
+    skills = discover()
+    for name, root in targets:
+        root.mkdir(parents=True, exist_ok=True)
+        print(f"── {name} → {root}")
+        for s in skills:
+            target = root / s.name
+            st = status(s, target)
+            if st == "in-sync":
+                print(f"   = 跳过（已一致）  {s.name}")
+                continue
+            if st == "drift" and not a.force:
+                print(f"   ! 已漂移，未覆盖  {s.name}（确认覆盖加 --force）")
+                failed += 1
+                continue
+            if target.exists() or _is_linklike(target):
+                if _is_linklike(target):
+                    print(f"   ~ 拆掉旧链接      {s.name} -> {os.readlink(target) if target.is_symlink() else '(junction)'}")
+                remove_target(target)
+            shutil.copytree(s, target, ignore=IGNORE)
+            print(f"   + 已安装          {s.name}")
+        print()
+    sys.exit(0 if failed == 0 else 1)
 
 
 if __name__ == "__main__":

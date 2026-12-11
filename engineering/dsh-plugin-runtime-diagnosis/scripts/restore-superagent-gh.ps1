@@ -1,4 +1,4 @@
-﻿# restore-superagent-gh.ps1
+# restore-superagent-gh.ps1
 # 启动自愈脚本（幂等）。做三件事：
 #   1) 保证 dsh-superagent 调用 gh 的隔离目录里有可用凭据
 #   2) 保证「工单目录用中文名」的代码补丁在升级/重装后仍然存在
@@ -15,14 +15,25 @@
 
 $ErrorActionPreference = "Continue"
 
-$dshHome    = if ($env:DSH_HOME) { $env:DSH_HOME } else { "D:\DSH\data" }
+# 不写死盘符：优先 DSH_HOME，其次探测常见位置。
+$dshHome = $env:DSH_HOME
+if (-not $dshHome) {
+    foreach ($c in @("D:\DSH\data", (Join-Path $HOME ".dsh"), (Join-Path $HOME ".deepseek-harness"))) {
+        if (Test-Path $c) { $dshHome = $c; break }
+    }
+}
+if (-not $dshHome) {
+    Write-Output "[FAIL] 找不到 DSH 数据目录：请先设置 `$env:DSH_HOME（例如 D:\DSH\data）"
+    exit 1
+}
 $profileName = if (Test-Path (Join-Path $dshHome "profiles\desktop")) { "desktop" } else { "web" }
 $profileDir = Join-Path $dshHome "profiles\$profileName"
 $pkgLib     = Join-Path $profileDir "node_modules\@reserendipity\dsh-superagent\lib\index.js"
 $source     = Join-Path $dshHome "superagent-gh\hosts.yml"
 $targetDir  = Join-Path $dshHome "state\superagent\gh-config"
 $target     = Join-Path $targetDir "hosts.yml"
-$gh         = "C:\Program Files\GitHub CLI\gh.exe"
+$gh = (Get-Command gh.exe -ErrorAction SilentlyContinue).Source
+if (-not $gh) { $gh = "C:\Program Files\GitHub CLI\gh.exe" }
 
 # ── 1. gh 隔离目录凭据 ───────────────────────────────────────
 if (-not (Test-Path $source)) {

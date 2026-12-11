@@ -1,13 +1,27 @@
-﻿# diagnose-superagent.ps1
+# diagnose-superagent.ps1
 # 目的：一条命令判断 dsh-superagent 处于排查模型的哪一层，并给出下一步。
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File diagnose-superagent.ps1
 # 输出：每项 PASS / FAIL / WARN + 结论。只读，不修改任何东西。
 
 $ErrorActionPreference = "Continue"
-$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { "D:\DSH\data" }
+
+# 不写死盘符：优先 DSH_HOME，其次探测常见位置，都没有就说清楚怎么给。
+$dshHome = $env:DSH_HOME
+if (-not $dshHome) {
+    foreach ($c in @("D:\DSH\data", (Join-Path $HOME ".dsh"), (Join-Path $HOME ".deepseek-harness"))) {
+        if (Test-Path $c) { $dshHome = $c; break }
+    }
+}
+if (-not $dshHome) {
+    Write-Output "[FAIL] 找不到 DSH 数据目录：请先设置 `$env:DSH_HOME（例如 D:\DSH\data）"
+    exit 1
+}
 $profileDir = Join-Path $dshHome "profiles\web"
 $stateDir   = Join-Path $dshHome "state\web-superagent"
-$gh         = "C:\Program Files\GitHub CLI\gh.exe"
+
+# gh 也按 PATH 找，找不到再退到默认安装路径。
+$gh = (Get-Command gh.exe -ErrorAction SilentlyContinue).Source
+if (-not $gh) { $gh = "C:\Program Files\GitHub CLI\gh.exe" }
 
 function Line($level, $name, $detail) {
     Write-Output ("[{0,-4}] {1,-34} {2}" -f $level, $name, $detail)

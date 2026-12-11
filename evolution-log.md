@@ -12,5 +12,8 @@
 | 2026-12-11 | owner-engineering-playbook | 结构图里 z_SKILL 不再位于项目仓库内，补一句独立位置与安装方式 | references/项目结构骨架.md |
 | 2026-12-11 | 全部 | 首次全量安装到 DSH（`D:\DSH\data\skills`）与 Claude（`~/.claude/skills`），5 个 skill 两侧哈希一致 | install.py |
 | 2026-12-11 | 全部 | 修安装器遇到 junction 崩溃：Claude 侧 `owner-engineering-playbook` 原先是指向旧目录 `class\workplace\z_SKILL` 的 junction，`shutil.rmtree` 直接抛 `Cannot call rmtree on a symbolic link`。改为链接只拆链接（`os.rmdir`），不跟进去删目标；顺带消掉了"Claude 一直在加载旧目录"的隐患 | install.py |
+| 2026-12-11 | 全部 | 移植性修复：① 实测克隆体发现 `core.hooksPath` 不随 clone 带来，提交门禁在新机器上静默失效 → 新增 `install.py --init` 并在 README 写成第一步；② 去掉 `D:\DSH\data` 硬编码，改为 DSH_HOME + 探测，找不到明确报错；③ 新增 `--dest` 与 trae/codex scope，不再只认 dsh/claude；④ 新增 `.gitattributes` 固定 LF/CRLF，防止钩子被 autocrlf 改成 CRLF 后 sh 报错；⑤ README 去掉 `D:\Z_SKILL` 绝对路径 | install.py；README.md；.gitattributes |
+| 2026-12-11 | dsh-plugin-runtime-diagnosis | 两个诊断脚本去掉写死的 `D:\DSH\data` 和 gh 路径：改为 DSH_HOME 优先、常见位置探测、找不到给明确提示退出；gh 改为 PATH 优先 | scripts/diagnose-superagent.ps1；scripts/restore-superagent-gh.ps1 |
+
 
 

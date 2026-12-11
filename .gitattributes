@@ -1,0 +1,24 @@
+# 换行符策略：这个仓库要在 Windows / macOS / Linux 之间搬，
+# 不能让 git 的 autocrlf 在检出时把 .githooks 下的 shell 脚本改成 CRLF —— 那样 sh 会直接报错，
+# 提交门禁静默失效（这正是"换台机器就没人管日志"的典型死法）。
+* text=auto eol=lf
+
+# Windows 上必须 CRLF 的
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# shell 脚本与钩子：永远 LF
+*.sh text eol=lf
+.githooks/* text eol=lf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.pdf binary
