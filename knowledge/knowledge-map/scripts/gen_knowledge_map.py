@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """通用领域知识地图生成器。
 
 用法：
@@ -19,7 +18,12 @@ spec.json 结构：
     <输出目录>/全景.excalidraw       中心-卫星簇知识图
     <输出目录>/*.md                  每个板块一篇笔记骨架（--notes 时）
 """
-import json, math, os, random, sys
+import json
+import math
+import os
+import random
+import sys
+from pathlib import Path
 
 R_BLOCK = 760.0
 R_SUB = 300.0
@@ -184,13 +188,63 @@ def build(spec):
 
     return b.els, len(block_nodes), len(sub_entries)
 
+def relation_map(spec):
+    def field(item, key):
+        value = item.get(key) if isinstance(item, dict) else None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f'缺少非空文本字段：{key}')
+        return ' '.join(value.split())
+
+    def label(text):
+        return ''.join(f'#{ord(c)};' if c in '"<>|`#&' else c for c in text)
+
+    for key in ('nodes', 'edges'):
+        if not isinstance(spec.get(key), list) or not spec[key]:
+            raise ValueError(f'{key} 必须是非空数组')
+    graph = [f"# {field(spec, 'domain')}", '', '```mermaid', 'flowchart LR']
+    notes = ['## 概念与边界', '']
+    ids = {}
+    for i, node in enumerate(spec['nodes'], 1):
+        name = field(node, 'name')
+        if name in ids:
+            raise ValueError(f'节点重名：{name}')
+        ids[name] = f'N{i}'
+        graph.append(f'    N{i}["{label(name)}"]')
+        notes.append(f"- **{name}**：{field(node, 'definition')}。边界：{field(node, 'boundary')}")
+    notes.extend(['', '## 条件与依据', ''])
+    for i, edge in enumerate(spec['edges'], 1):
+        a, b, kind, when, status, basis = (field(edge, k) for k in ('from', 'to', 'kind', 'when', 'status', 'basis'))
+        if a not in ids or b not in ids:
+            raise ValueError(f'第 {i} 条关系引用未知节点：{a} → {b}')
+        if status not in ('原文', '实测', '推断', '待证', '示例'):
+            raise ValueError(f'第 {i} 条关系来源类别无效：{status}')
+        graph.append(f'    {ids[a]} -->|"{i}. {label(kind)} · {status}"| {ids[b]}')
+        notes.append(f'{i}. {a} → {b}：{kind}（{status}）。条件：{when}。依据：{basis}')
+    return '\n'.join(graph + ['```', '', *notes, ''])
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
         sys.exit(1)
     spec_path, out_dir = sys.argv[1], sys.argv[2]
     want_notes = "--notes" in sys.argv
-    spec = json.load(open(spec_path, encoding="utf-8-sig"))
+    spec = json.loads(Path(spec_path).read_text(encoding='utf-8-sig'))
+    if not isinstance(spec, dict) or spec.get('mode', 'navigation') not in ('navigation', 'relations'):
+        sys.exit('请输入 navigation 或 relations 模式的 JSON 对象')
+    if spec.get('mode') == 'relations':
+        if want_notes or 'blocks' in spec:
+            sys.exit('关系图不接受 --notes 或 blocks')
+        out = Path(out_dir) / '关系图.md'
+        try:
+            text = relation_map(spec)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with out.open('x', encoding='utf-8') as stream:
+                stream.write(text)
+        except (ValueError, OSError) as exc:
+            sys.exit(str(exc))
+        print(f'关系图：{out}')
+        return
     os.makedirs(out_dir, exist_ok=True)
 
     els, nb, ns = build(spec)
@@ -200,7 +254,6 @@ def main():
            "appState": {"viewBackgroundColor": "#ffffff", "gridSize": None},
            "files": {}}
     out = os.path.join(out_dir, "全景.excalidraw")
-    json.dump(doc, open(out, "w", encoding="utf-8"), ensure_ascii=False)
 
     # 重叠自检
     rects = [e for e in els if e["type"] == "rectangle"]
@@ -213,13 +266,18 @@ def main():
                     a["y"] < c["y"] + c["height"] and c["y"] < a["y"] + a["height"]):
                 ov += 1
 
+    if ov:
+        sys.exit(f'重叠 {ov}，未写入，请拆分子图')
+    Path(out).write_text(json.dumps(doc, ensure_ascii=False), encoding='utf-8')
     print(f"图: {out}")
     print(f"板块 {nb} | 子节点 {ns} | 矩形 {len(rects)} | 重叠 {ov}")
 
     if want_notes:
         for blk in spec["blocks"]:
-            p = os.path.join(out_dir, blk.get("note", blk["title"]) + ".md")
-            if os.path.exists(p):
+            p = (Path(out_dir) / (blk.get('note', blk['title']) + '.md')).resolve()
+            if not p.is_relative_to(Path(out_dir).resolve()):
+                sys.exit('笔记路径必须位于输出目录内')
+            if p.exists():
                 continue
             subs = "\n".join(f"- {s}" for s in blk.get("subs", []))
             body = f"""---
@@ -238,6 +296,10 @@ tags:
 ## 这一层在做什么
 
 （待补：一句话定位）
+
+## 判断依据
+
+（待补：定义、边界例、适用条件、证据位置、什么观察会改变判断）
 
 ## 方法对比
 
@@ -260,11 +322,10 @@ tags:
 ---
 ↑ 返回 [[{spec['domain']} 全景]]
 """
-            open(p, "w", encoding="utf-8").write(body)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding='utf-8')
         print(f"笔记骨架: {len(spec['blocks'])} 篇")
 
-    if ov:
-        print("WARN 存在重叠，建议加大 R_SUB（脚本内常量，+25 起试）")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,11 @@
+{
+  "mode": "relations",
+  "domain": "安装完成了吗？",
+  "nodes": [
+    {"name": "副本一致", "definition": "纳入校验的文件路径与内容相同", "boundary": "不检查客户端是否加载"},
+    {"name": "技能可见", "definition": "目标会话列出了该技能", "boundary": "可见不代表执行过"}
+  ],
+  "edges": [
+    {"from": "副本一致", "to": "技能可见", "kind": "不足以证明", "when": "只做了文件校验", "status": "推断", "basis": "install.py 的 status 只比较目录；还需检查客户端技能列表"}
+  ]
+}

@@ -5,7 +5,7 @@
     python install.py --check                  # 看每个 skill 在每处的安装状态与是否已漂移
     python install.py --scope dsh              # 只装到 DSH（$DSH_HOME/skills，自动探测）
     python install.py --scope claude           # 只装到 Claude Code（~/.claude/skills）
-    python install.py --scope all --force      # 全部装，覆盖已漂移的副本
+    python install.py --scope all --copy       # 不支持链接时显式安装独立副本
     python install.py --dest D:\\skills\\foo     # 装到任意目录，给不认识的 agent 用
 
 与各 skill 自带的 scripts/骨架/install_skill.py 的区别：
@@ -13,8 +13,7 @@
     这个管 z_SKILL 下所有 skill，多了 dsh / codex 目标、任意目录目标，并做哈希比对。
 
 约定：
-    安装副本是**逐字节拷贝**，不是链接。改 skill 只改本仓库里的源，再跑一次本脚本；
-    不要在安装目录里直接改 —— 那样下次安装会被覆盖，而且 --check 会先报出漂移。
+    默认逐技能链接到本仓库。客户端写入就是修改源文件，提交只在本仓库进行。
 """
 
 from __future__ import annotations
@@ -25,6 +24,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent
@@ -71,11 +71,10 @@ def scope_dir(scope: str) -> Path:
 
 def discover() -> list[Path]:
     """找出 z_SKILL 下所有含 SKILL.md 的目录（按 <分类>/<skill> 两层的约定）。"""
-    found = []
-    for md in sorted(SKILL_ROOT.rglob("SKILL.md")):
-        if md.parent == SKILL_ROOT:
-            continue
-        found.append(md.parent)
+    found = sorted(md.parent for section in ('documents', 'engineering', 'knowledge')
+                   for md in (SKILL_ROOT / section).glob('*/SKILL.md') if md.is_file())
+    if not found or len({s.name.casefold() for s in found}) != len(found):
+        raise SystemExit('没有找到技能或存在重名技能，请检查源目录。')
     return found
 
 
@@ -83,17 +82,23 @@ def digest(root: Path) -> str:
     """整个目录的内容指纹：按相对路径排序后拼 路径+内容 再哈希。"""
     h = hashlib.sha256()
     for p in sorted(root.rglob("*")):
-        if not p.is_file() or "__pycache__" in p.parts:
+        rel = p.relative_to(root)
+        if not p.is_file() or IGNORE(str(root), rel.parts):
             continue
-        h.update(p.relative_to(root).as_posix().encode())
-        h.update(p.read_bytes())
+        h.update(rel.as_posix().encode() + b'\0')
+        h.update(hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()
 
 
 def status(src: Path, target: Path) -> str:
+    if _is_linklike(target):
+        try:
+            return 'linked' if target.samefile(src) else 'foreign'
+        except OSError:
+            return 'foreign'
     if not target.exists():
         return "missing"
-    if not (target / "SKILL.md").exists():
+    if not (target / "SKILL.md").is_file():
         return "broken"
     return "in-sync" if digest(src) == digest(target) else "drift"
 
@@ -120,79 +125,87 @@ def remove_target(target: Path) -> None:
     shutil.rmtree(target)
 
 
-def check(scopes: list[str]) -> int:
-    skills = discover()
-    print(f"源目录：{SKILL_ROOT}")
-    print(f"共 {len(skills)} 个 skill\n")
-    bad = 0
-    for scope in scopes:
-        root = scope_dir(scope)
-        print(f"── {scope} → {root}")
-        if not root.exists():
-            print("   (目录不存在，尚未安装)\n")
-            bad += len(skills)
-            continue
-        for s in skills:
-            st = status(s, root / s.name)
-            mark = {
-                "in-sync": "✓ 一致",
-                "drift": "≠ 已漂移",
-                "missing": "· 未安装",
-                "broken": "✗ 缺 SKILL.md",
-            }[st]
-            if st != "in-sync":
-                bad += 1
-            print(f"   {mark:<12} {s.name}")
-        print()
-    return 0 if bad == 0 else 1
+def link_skill(src: Path, target: Path) -> None:
+    if os.name == 'nt':
+        # Environment values keep spaces and shell metacharacters out of the command.
+        subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+                        ("$ErrorActionPreference='Stop'; New-Item -ItemType Junction "
+                         '-Path $env:Z_LINK -Target $env:Z_SRC | Out-Null')],
+                       env={**os.environ, 'Z_LINK': str(target.absolute()), 'Z_SRC': str(src.resolve())},
+                       check=True)
+    else:
+        target.symlink_to(src.resolve(), target_is_directory=True)
 
 
-def install(scopes: list[str], force: bool) -> int:
-    skills = discover()
-    failed = 0
-    for scope in scopes:
-        root = scope_dir(scope)
-        root.mkdir(parents=True, exist_ok=True)
-        print(f"── {scope} → {root}")
-        for s in skills:
-            target = root / s.name
-            st = status(s, target)
-            if st == "in-sync":
-                print(f"   = 跳过（已一致）  {s.name}")
-                continue
-            if st == "drift" and not force:
-                print(f"   ! 已漂移，未覆盖  {s.name}（确认覆盖加 --force）")
-                failed += 1
-                continue
-            if target.exists() or _is_linklike(target):
-                if _is_linklike(target):
-                    print(f"   ~ 拆掉旧链接      {s.name} -> {os.readlink(target) if target.is_symlink() else '(junction)'}")
-                remove_target(target)
-            shutil.copytree(s, target, ignore=IGNORE)
-            print(f"   + 已安装          {s.name}")
-        print()
-    return 0 if failed == 0 else 1
+def same_tree(src: Path, target: Path) -> bool:
+    # Migration must also preserve files normally ignored by copy mode.
+    def inventory(folder):
+        result = {}
+        for entry in folder.iterdir():
+            if _is_linklike(entry):
+                raise OSError(f'存在嵌套链接，需人工确认：{entry}')
+            result[entry.name] = inventory(entry) if entry.is_dir() else hashlib.sha256(entry.read_bytes()).digest()
+        return result
+    return inventory(src) == inventory(target)
+
+
+def replace_skill(src: Path, target: Path, *, link=False, keep=False) -> None:
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        staged = Path(tmp) / 'new'
+        if link:
+            link_skill(src, staged)
+        else:
+            shutil.copytree(src, staged, ignore=IGNORE)
+        if status(src, staged) != ('linked' if link else 'in-sync'):
+            raise OSError('暂存入口校验失败')
+        if not target.exists() and not _is_linklike(target):
+            staged.rename(target)
+            return
+        # A failed rollback must leave the previous copy outside automatic cleanup.
+        parent = target.parent.parent if keep else target.parent
+        backup = Path(tempfile.mkdtemp(dir=parent, prefix='.z-skill-backup-')) / target.name
+        try:
+            target.rename(backup)
+            try:
+                if link and not keep and not same_tree(src, backup):
+                    raise OSError('旧目录有额外内容，已停止迁移')
+                staged.rename(target)
+            except BaseException:
+                backup.rename(target)
+                raise
+            if not keep:
+                remove_target(backup)
+        finally:
+            if backup.exists() or _is_linklike(backup):
+                print(f'旧副本保留在 {backup}', file=sys.stderr)
+            else:
+                backup.parent.rmdir()
 
 
 def ensure_hooks() -> int:
     """让 core.hooksPath 指向 .githooks —— 这个设置**不会随 clone 带过来**，新机器上必须重新开一次。"""
     hooks = SKILL_ROOT / ".githooks" / "pre-commit"
-    if not hooks.exists():
-        print("· 没有 .githooks/pre-commit，跳过门禁检查")
-        return 0
-    try:
-        cur = subprocess.run(
-            ["git", "-C", str(SKILL_ROOT), "config", "--get", "core.hooksPath"],
-            capture_output=True, text=True,
-        ).stdout.strip()
-    except FileNotFoundError:
-        print("· 找不到 git，跳过门禁检查")
+    if not hooks.is_file() or not (SKILL_ROOT / '.git').exists():
+        print('缺少 Git 仓库或提交钩子，无法初始化。')
         return 1
-    if cur == ".githooks":
-        print("✓ 提交门禁已启用（core.hooksPath=.githooks）")
-        return 0
-    subprocess.run(["git", "-C", str(SKILL_ROOT), "config", "core.hooksPath", ".githooks"], check=False)
-    print("+ 已启用提交门禁：core.hooksPath=.githooks")
+    try:
+        if os.name == 'posix' and not os.access(hooks, os.X_OK):
+            hooks.chmod(hooks.stat().st_mode | 0o100)
+            if not os.access(hooks, os.X_OK):
+                raise PermissionError(f'钩子不可执行：{hooks}')
+        git = ['git', '-C', str(SKILL_ROOT), 'config', '--local']
+        read = git + ['--get', 'core.hooksPath']
+        cur = subprocess.run(read, stdout=subprocess.PIPE, text=True, check=False)
+        if cur.returncode == 1:
+            subprocess.run(git + ['core.hooksPath', '.githooks'], check=True)
+            cur = subprocess.run(read, stdout=subprocess.PIPE, text=True, check=True)
+        if cur.returncode or cur.stdout.strip() != '.githooks':
+            print('无法确认门禁配置，未覆盖其他本地 hooksPath。')
+            return 1
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f'初始化失败：{exc}')
+        return 1
+    print('已核对 core.hooksPath=.githooks')
     return 0
 
 
@@ -216,7 +229,7 @@ def protocol_targets(workspace: str | None) -> list[tuple[str, Path]]:
     return out
 
 
-def install_protocol(workspace: str | None, check_only: bool = False) -> int:
+def install_protocol(workspace: str | None, check_only: bool = False, scopes=None) -> int:
     """把协议正文写进各目标文件。用标记块包裹，重复执行幂等，不动用户已有内容。"""
     if not PROTOCOL_SRC.exists():
         print(f"✗ 找不到协议源文件：{PROTOCOL_SRC}")
@@ -226,12 +239,19 @@ def install_protocol(workspace: str | None, check_only: bool = False) -> int:
 
     failed = 0
     for name, path in protocol_targets(workspace):
+        if scopes is not None and name not in scopes:
+            continue
         existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        counts = existing.count(MARK_BEGIN), existing.count(MARK_END)
+        if counts not in ((0, 0), (1, 1)) or existing.find(MARK_BEGIN) > existing.find(MARK_END):
+            print(f'协议标记异常，保留原文件：{path}')
+            failed += 1
+            continue
         if MARK_BEGIN in existing and MARK_END in existing:
             head, rest = existing.split(MARK_BEGIN, 1)
             mid, tail = rest.split(MARK_END, 1)
             same = (MARK_BEGIN + mid + MARK_END).strip() == block.strip()
-            new = head + block + tail
+            new = head + block.rstrip('\n') + tail
             state = "= 一致" if same else "≠ 已漂移"
         elif existing.strip():
             # 已有内容但没有标记块：追加，不覆盖用户写的东西
@@ -243,7 +263,7 @@ def install_protocol(workspace: str | None, check_only: bool = False) -> int:
         if state != "= 一致" and not check_only:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(new, encoding="utf-8")
-            state = state.replace("· 未安装", "+ 已安装").replace("· 未同步（追加）", "+ 已追加")
+            state = '+ 已同步' if path.read_text(encoding='utf-8') == new else '写入校验失败'
         print(f"   {state:<14} {name}: {path}")
         if not state.startswith(("=", "+")):
             failed += 1
@@ -270,17 +290,27 @@ def detect_scopes() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="安装 z_SKILL 全部 skill 到 Agent 自动加载目录")
+    ap.add_argument('--setup', action='store_true', help='安装并核对技能与适用的全局协议')
     ap.add_argument("--scope", choices=["dsh", "claude", "trae", "codex", "all", "auto"], default="auto")
     ap.add_argument("--dest", help="直接指定安装目录（其下每个 skill 一个子目录），用于其它 agent")
     ap.add_argument("--check", action="store_true", help="只查看状态，不写任何文件")
-    ap.add_argument("--force", action="store_true", help="覆盖已漂移的安装副本")
+    ap.add_argument('--copy', action='store_true', help='改用独立副本，不共享写入')
+    ap.add_argument('--backup-existing', action='store_true', help='迁移时在技能根目录外保留不同的旧副本')
+    ap.add_argument("--force", action="store_true", help="仅复制模式可覆盖漂移副本，不覆盖其他链接")
     ap.add_argument("--init", action="store_true", help="只做仓库初始化：启用 .githooks 提交门禁")
     ap.add_argument("--protocol", action="store_true", help="只同步开场协议到各 harness 的全局指令文件")
     ap.add_argument("--workspace", help="额外把协议写进该目录的 AGENTS.md（DSH 按工作区加载指令文件）")
     a = ap.parse_args()
+    if a.backup_existing and (a.copy or a.check or a.init or a.protocol):
+        ap.error('--backup-existing 仅用于链接迁移')
+    expected = 'in-sync' if a.copy else 'linked'
 
     if a.init:
+        if a.check or a.setup or a.protocol:
+            ap.error('--init 不能与其他操作组合')
         sys.exit(ensure_hooks())
+    if a.setup and (a.protocol or a.dest or a.workspace):
+        ap.error('--setup 仅支持按 scope 安装，工作区协议请单独指定')
 
     if a.protocol:
         sys.exit(install_protocol(a.workspace, check_only=a.check))
@@ -289,7 +319,7 @@ def main() -> None:
         targets = [("dest", Path(a.dest).expanduser())]
     else:
         if a.scope == "all":
-            scopes = ["dsh", "claude"]
+            scopes = ['dsh', *SCOPE_DIRS]
         elif a.scope == "auto":
             scopes = detect_scopes()
             if not scopes:
@@ -300,12 +330,24 @@ def main() -> None:
         else:
             scopes = [a.scope]
         targets = [(s, scope_dir(s)) for s in scopes]
+        shared = Path.home() / '.agents' / 'skills'
+        if (a.scope in ('auto', 'all') and any((shared / s.name).exists() for s in discover())
+                and all(root.resolve() != shared.resolve() for _, root in targets)):
+            targets.append(('agents', shared))
 
-    ensure_hooks()
+    if a.setup and not a.check and (SKILL_ROOT / '.git').exists() and ensure_hooks():
+        sys.exit(1)
+    skills = discover()
+    for _, root in targets:
+        for src in skills:
+            if root.resolve().is_relative_to(src.resolve()):
+                ap.error(f'目标位于技能源内：{root}')
+            for skill in skills:
+                if src.resolve().is_relative_to(root.resolve() / skill.name):
+                    ap.error(f'目标与源目录重叠：{root / skill.name}')
 
     if a.check:
-        bad = 0
-        skills = discover()
+        bad = install_protocol(None, True, scopes) if a.setup else 0
         print(f"\n源目录：{SKILL_ROOT}\n共 {len(skills)} 个 skill\n")
         for name, root in targets:
             print(f"── {name} → {root}")
@@ -316,39 +358,51 @@ def main() -> None:
             for s in skills:
                 st = status(s, root / s.name)
                 mark = {
-                    "in-sync": "✓ 一致",
+                    'linked': '✓ 已链接' if not a.copy else '仍为链接',
+                    'foreign': '其他或失效链接',
+                    "in-sync": "✓ 一致" if a.copy else '独立副本',
                     "drift": "≠ 已漂移",
                     "missing": "· 未安装",
                     "broken": "✗ 缺 SKILL.md",
                 }[st]
-                if st != "in-sync":
+                if st != expected:
                     bad += 1
                 print(f"   {mark:<12} {s.name}")
             print()
         sys.exit(0 if bad == 0 else 1)
 
     failed = 0
-    skills = discover()
     for name, root in targets:
         root.mkdir(parents=True, exist_ok=True)
         print(f"── {name} → {root}")
         for s in skills:
             target = root / s.name
             st = status(s, target)
-            if st == "in-sync":
+            if st == expected:
                 print(f"   = 跳过（已一致）  {s.name}")
                 continue
-            if st == "drift" and not a.force:
-                print(f"   ! 已漂移，未覆盖  {s.name}（确认覆盖加 --force）")
+            if st in ('broken', 'foreign'):
+                print(f'   ! 拒绝覆盖未知目录或文件：{target}')
                 failed += 1
                 continue
-            if target.exists() or _is_linklike(target):
-                if _is_linklike(target):
-                    print(f"   ~ 拆掉旧链接      {s.name} -> {os.readlink(target) if target.is_symlink() else '(junction)'}")
-                remove_target(target)
-            shutil.copytree(s, target, ignore=IGNORE)
-            print(f"   + 已安装          {s.name}")
+            if st == 'drift' and not (a.backup_existing or (a.copy and a.force)):
+                print(f'   ! 已漂移，未覆盖 {target}，先核对差异')
+                failed += 1
+                continue
+            try:
+                keep = a.backup_existing and st in ('drift', 'in-sync') and not same_tree(s, target)
+                replace_skill(s, target, link=not a.copy, keep=keep)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                print(f'安装失败 {target}: {exc}', file=sys.stderr)
+                failed += 1
+                continue
+            print(f"   + {'已复制' if a.copy else '已链接'} {s.name} → {s}")
         print()
+    if a.setup and not failed:
+        failed = install_protocol(None, scopes=scopes)
+        failed += sum(status(s, root / s.name) != expected for _, root in targets for s in skills)
+        if not failed:
+            print('安装及校验完成')
     sys.exit(0 if failed == 0 else 1)
 
 

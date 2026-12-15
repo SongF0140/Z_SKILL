@@ -1,0 +1,35 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+          - os: windows-latest
+            python: '3.13'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check evolution log
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -eu
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git rev-parse --verify HEAD^ 2>/dev/null || git hash-object -w -t tree --stdin </dev/null)
+          fi
+          python -X utf8 tools/check_evolution.py --range "$BASE" HEAD
+      - run: python -X utf8 -m unittest discover -s tests -v
+      - run: python -m pip install ruff
+      - run: python -m ruff check install.py tools tests knowledge/knowledge-map/scripts

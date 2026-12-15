@@ -1,6 +1,12 @@
 # z_SKILL
 
-我自己的 skill 库。**这里是唯一的源**，各 Agent 目录里的副本都是从这儿装出去的。
+## Windows 快速安装
+
+准备 [Python 3.10+](https://www.python.org/downloads/) 和至少一个已启动过的客户端。用 [Git](https://git-scm.com/downloads) 克隆一次到长期保留的目录，双击 [setup.cmd](setup.cmd)。只体验也可解压 ZIP，但 ZIP 没有 Git 历史。重开客户端会话确认技能出现。
+
+只装 Codex 用 `python install.py --setup --scope codex`。只核对用 `python install.py --setup --check`。已修改的副本不会自动覆盖；同名目录没有 `SKILL.md` 时，请先检查和备份。Git 克隆版额外初始化本仓库门禁，ZIP 版跳过。DSH 工作区协议另见 [安装说明](INSTALL.md)。
+
+**一个 Git 源库，多个可写入口。** 共享的是技能文件；全局协议仍用独立标记块，保留各客户端的个人配置。
 
 ```
 z_SKILL/
@@ -14,6 +20,22 @@ z_SKILL/
 └── .githooks/pre-commit                        提交门禁：改 skill 必须写日志
 ```
 
+## 任务分级与知识复核
+
+[全局协议](protocol/开场协议.md)按风险区分只读查询、局部修复、功能开发和重大变更。前两类不重复等确认；后两类按板块验收。更新旧安装时用 `python install.py --protocol` 同步 Claude 和 Codex，再用 `python install.py --protocol --check` 核对。
+
+每月从仓库根目录运行 `python -X utf8 tools/review_knowledge.py` 查看[知识复核清单](engineering/owner-engineering-playbook/references/知识复核.md)。未登记不等于过期，满 30 天提醒复核，不自动清理。
+
+## 知识地图与工程判断
+
+`knowledge-map` 和 `owner-engineering-playbook` 内置了从 [ljg-map](https://github.com/lijigang/ljg-skills/tree/md/skills/ljg-map) 借鉴的判别方法，不需要另装它。学习领域用 Excalidraw 导航；读文章时可直接说「把这篇文章画成关系图，标出条件、证据和待证推断」。排障时先找能区分两个解释的最小实验。
+
+从仓库根目录运行下面的示例，用支持 Mermaid 的 Markdown 阅读器打开 `demo/关系图.md`。已有文件不会被覆盖。详见[判别与联结](knowledge/knowledge-map/references/判别与联结.md)。
+
+```bash
+python knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/knowledge-map/references/关系示例.json demo
+```
+
 ## 换一台机器 / 交给别的 Agent
 
 **丢给 Agent 装的话，让它读 [INSTALL.md](INSTALL.md)**（`AGENTS.md` 也会把它引过去）。
@@ -24,8 +46,8 @@ z_SKILL/
 git clone https://github.com/SongF0140/Z_SKILL.git
 cd Z_SKILL
 python install.py --init        # 必须第一步：启用提交门禁
-python install.py               # 默认 --scope auto，自动探测本机有哪些 harness
-python install.py --check       # 全部 ✓ 一致 才算装好
+python install.py --setup       # 自动探测并同步技能和适用的协议
+python install.py --setup --check
 ```
 
 **`--init` 不能省。** `core.hooksPath` 是仓库本地的 git 配置，**不会跟着 clone 过来**。
@@ -41,16 +63,27 @@ python install.py --check       # 全部 ✓ 一致 才算装好
 | `--scope claude` | `~/.claude/skills` |
 | `--scope trae` | `~/.trae-cn/skills` |
 | `--scope codex` | `~/.codex/skills` |
-| `--scope all` | dsh + claude |
+| `--scope all` | dsh + claude + trae + codex，需要能定位 DSH |
 | `--dest <目录>` | 任意目录，给上面没列到的 Agent 用 |
 
-装出去的是**逐字节拷贝**，不是链接。所以：
+默认逐技能建 Windows 目录联接（Junction）或 Unix 目录符号链接，不替换整个 `skills`。自动模式也检查已有本库技能的 `~/.agents/skills`。`--check` 验证链接目标，不代表客户端已加载或获得写权限。
 
-> **改 skill 只改这个仓库里的源，改完重跑 `install.py`。**
-> 不要在 `~/.claude/skills/` 或 `~/.../skills/` 里直接改——下次安装会被覆盖，
-> 而且 `--check` 会先报出漂移。
+1. 在任一有权限的客户端修改链接内文件，其他入口共享更改。不要同时编辑同一文件；删除链接内文件也会删除源文件。指令缓存可能需要重开会话。
+2. 在原仓库运行 `git status --short` 和 `git diff`，追加演进日志、运行测试。只有明确授权才选择相关文件暂存并提交，不自动提交或推送。
+3. 工作区干净时在原仓库 `git pull --ff-only` 更新。新增技能重跑安装；搬家前先切回复制模式，移动后重新连接。
 
-`--check` 对每个 skill 给四种结论：`一致` / `已漂移` / `未安装` / `缺 SKILL.md`。
+迁移前关闭正在写入的客户端。内容一致的旧副本自动转链接。不同版本先比对，确认后运行 `python install.py --backup-existing`，旧版保留在 `skills` 同级的 `.z-skill-backup-*`，不会自动合并。未知目录和其他链接需人工处理。用 `python install.py --scope codex --copy` 可单独切回独立副本，再加 `--check` 验证。
+
+## 配套软件
+
+安装器只连接技能，不替代登录或授权。运行 `python -X utf8 tools/check_connectors.py` 查看本机线索；加 `--vault "笔记库路径"` 核对插件登记。
+
+| 场景 | 安装与连接 | 实际验收 |
+|---|---|---|
+| 知识地图 | [Obsidian](https://obsidian.md/download) 打开笔记库，社区插件中安装并启用 [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin)，告诉客户端库路径 | 打开全景图并点击笔记链接 |
+| 实验报告 | [Word](https://www.microsoft.com/microsoft-365/word) 或 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/)，按 [报告技能](documents/lab-report-docx/SKILL.md) 配置依赖 | 打开 DOCX 核对分页 |
+| GitHub | [GitHub CLI](https://cli.github.com/)，需要时自行 `gh auth login` | 本地查看 `gh auth status`，不分享凭据 |
+| Windows 桌面 | 在 [Codex](https://openai.com/codex/) 中查找 Computer Use，按客户端提示授权。缓存存在不代表已启用 | 先只读查看一个测试窗口 |
 
 ## 两条硬规矩
 
@@ -64,7 +97,11 @@ python install.py --check       # 全部 ✓ 一致 才算装好
 
 只写**已验证**的经验。没跑过、没复现过的结论不要写进来——日志的价值在可信，不在多。
 
-**2. 只在这里改，别在安装副本上改。**
+`documents/`、`engineering/`、`knowledge/` 下按技能目录检查，新增、修改、删除和移动都算。每个受影响的技能追加一条四列记录，跨技能的共同变更可用 `全部`。日期必须有效，字段不能留空或包含额外的竖线。不要改写旧行。只改安装器、根文档或 CI 不需要日志。
+
+本地运行 `python -X utf8 tools/check_evolution.py` 只检查暂存区。GitHub Actions 的 `Quality` 在 push 和 PR 上检查变更范围，并在 Windows 和 Linux 跑 `python -X utf8 -m unittest discover -s tests -v` 及 Ruff。新分支首次推送默认检查末次提交，PR 检查相对目标分支的整体差异。要阻止失败的 PR 合并，需由仓库维护者在分支规则中要求对应检查成功。
+
+**2. 只维护共享源文件，Git 操作回原仓库。**
 
 ## 历史
 

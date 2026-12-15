@@ -13,13 +13,12 @@
 
 1. **先跑 `python install.py --init`** —— `core.hooksPath` 不随 clone 带来，跳过它提交门禁就是静默失效的。
 2. **装用 `python install.py`（默认 `--scope auto`），不要手工复制目录。** 脚本做哈希比对，手工复制没法发现漂移。
-3. **不要改安装出去的副本**（`~/.claude/skills/...`、`$DSH_HOME/skills/...`）。那是拷贝，下次安装会被覆盖；
-   要改就改这个仓库里的源，再重跑 `install.py`。
+3. **默认共享源目录**。验证链接后可从客户端修改源文件。`--copy` 独立副本不能回写。
 
 ## 改
 
 - 改 skill 内容：只改本仓库里的源文件。
-- 改完之后：`python install.py --force` 把副本同步一遍，再 `--check` 确认全绿。
+- 改后运行 `python install.py --check`。新增技能重跑安装。先核对源库状态，避免并发编辑同一文件；日志、审查和明确授权的提交均在原仓库完成。
 - **改了任何 skill 内容，必须在 `evolution-log.md` 追加一行**——pre-commit 会拦。
 
 ## 协议

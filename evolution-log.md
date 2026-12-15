@@ -17,8 +17,7 @@
 | 2026-12-11 | 全部 | 按真实用法（克隆后丢给 codex/claude 说"帮我装"）做适配：① 新增 `INSTALL.md`，写给 Agent 看的三步 + python 探测 + 失败对照 + "不要手工 cp / 不要改副本"；② 新增 `AGENTS.md` 指向 INSTALL.md（Codex 类 agent 进仓库先读它）；③ `install.py` 新增 `--scope auto` 并设为默认，自动探测 dsh/claude/codex/trae 后全部安装，探测不到则明确报错要求指定 | INSTALL.md；AGENTS.md；install.py；README.md |
 | 2026-12-11 | owner-engineering-playbook | **把"每次会话生效"的协议移出 skill**：skill 是按需加载的，模型不加载它协议就不存在，"未加载即违规"这句无法执行。协议正文抽到 `protocol/开场协议.md`，新增 `install.py --protocol` 写进 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`（标记块幂等，不覆盖用户已有内容），DSH 按工作区加载故支持 `--workspace`。SKILL.md 只留项目内细则 | protocol/开场协议.md；install.py；engineering/owner-engineering-playbook/SKILL.md |
 | 2026-12-11 | 全部 | 职责分离：仓库根 `AGENTS.md` 只讲"仓库怎么装怎么改"（会引向 INSTALL.md），协议归 `protocol/` 与全局指令文件，两者标题与首段互相点明边界，避免两套"agent 须知"同名混淆 | AGENTS.md |
-
-
-
-
-
+| 2026-12-11 | knowledge-map | 按"薄正文 + references"重构：SKILL.md 9045 → 2980 字节（-67%），11 个二级标题收敛到 5 个；绘图参数、笔记模板、坑表分别拆进 references/绘图与布局.md、笔记结构与链接.md、常见坑与验收.md。同时修掉原文重复出现的"### 第一步：拆领域"标题。原文备份在 `.archive/knowledge-map/SKILL-20261211-orig.md` | knowledge/knowledge-map/** |
+| 2026-12-15 | knowledge-map | 取消数量配额，新增概念边界、条件与证据校验及关系图模式，保留领域导航 | knowledge/knowledge-map/**、tests/test_map.py |
+| 2026-12-15 | owner-engineering-playbook | 将判别方法用于排障，区分进程成功、副本一致与实际生效 | engineering/owner-engineering-playbook/SKILL.md |
+| 2026-12-15 | owner-engineering-playbook | 按风险分级验收，区分项目示例与通用规则，增加只读知识复核和退役流程 | protocol/开场协议.md、SKILL.md、references/知识复核.md、tools/review_knowledge.py |

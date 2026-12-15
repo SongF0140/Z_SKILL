@@ -5,19 +5,21 @@
 ## 这是什么
 
 5 个 skill，装在 `documents/`、`engineering/`、`knowledge/` 三个分类目录下，每个目录一个 `SKILL.md`。
-装的意思是：把每个 skill 目录**原样复制**到当前 harness 的 skills 目录，让它能被自动加载。
+默认逐技能链接到原仓库。各客户端在权限范围内共享写入。提交更新请用 Git 克隆版。
 
 ## 三步，按顺序
+
+Windows 双击 `setup.cmd` 或运行 `python install.py --setup`。ZIP 跳过 Git 门禁。`--setup` 还同步所选 Claude/Codex 全局协议。DSH 工作区用 `python install.py --protocol --workspace <目录>`，此命令也会同步两处全局文件。
 
 ```bash
 # 1) 启用提交门禁（克隆不会带这个设置，跳过 = 门禁静默失效）
 python install.py --init
 
 # 2) 装。默认 --scope auto，会自动探测本机有哪些 harness 并全部装上
-python install.py
+python install.py --setup
 
-# 3) 核对：每个 skill 应该显示「✓ 一致」
-python install.py --check
+# 3) 核对每个 skill 是否已链接
+python install.py --setup --check
 ```
 
 `--check` 退出码是 0 才叫装好；非 0 说明有没装上的或漂移的，把输出贴给用户。
@@ -51,7 +53,7 @@ python --version || python3 --version || py -3 --version
 
 ## 装完怎么验证
 
-1. `python install.py --check` 全部 `✓ 一致`
+1. `python install.py --check` 全部已链接，显式复制模式用 `--copy --check`。
 2. 让用户**新开一个会话**（skill 列表通常在会话启动时读取），确认五个技能名出现在列表里：
    `owner-engineering-playbook`、`agents-md-guard`、`dsh-plugin-runtime-diagnosis`、
    `lab-report-docx`、`knowledge-map`
@@ -62,20 +64,18 @@ python --version || python3 --version || py -3 --version
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | `找不到 DSH 数据目录` | 没有 `DSH_HOME`，也没探测到 | 让用户给路径，或改用 `--dest` |
-| `未覆盖`（已漂移） | 安装目录里那份被手工改过 | 确认后加 `--force`；并提醒用户"以后只改仓库里的源" |
-| `拆掉旧链接 ...` | 原来是 junction/符号链接 | 正常，脚本只拆链接不删目标，继续即可 |
+| 已漂移 | 两处内容不同 | 先比较，确认后用 `--backup-existing` 保留旧版并建立链接 |
+| 同名目录缺 SKILL.md | 可能是用户文件 | 即使 `--force` 也会拒绝覆盖，先人工确认并备份 |
 | 装了但技能列表里没有 | 装到了别的 harness，或没新开会话 | 先用 `--check` 看装到了哪个路径，再确认用户用的是哪个客户端 |
 | commit 被 pre-commit 拦下 | 改了 skill 内容但没写 `evolution-log.md` | 正常行为，见下 |
 
 ## 不要做这些
 
 - **不要手工 `cp` / `robocopy` 复制 skill 目录**。用 `install.py`，它会做哈希比对，手工复制无法检测漂移。
-- **不要改安装目录里的那份**（`~/.claude/skills/...` 等）。那是副本，下次安装会被覆盖。
-  要改就改这个仓库里的源，然后重跑 `install.py`。
+- 链接内修改直接写入源库，先检查是否有其他客户端在编辑。不要在独立副本上维护。
 - **不要删 `evolution-log.md`**，也不要为了绕过钩子用 `--no-verify` 提交（除非用户明确要求）。
 - **不要改 `.githooks/pre-commit`** 来放行自己。
 
 ## 给用户的一句话
 
-装完告诉用户：改了 skill 之后要在**这个仓库**里改，然后重跑 `python install.py`；
-直接改安装目录的副本会在下次安装时被覆盖。
+告知用户源库绝对路径。修改后回源库写日志、验证和审查，只有明确授权才提交。
