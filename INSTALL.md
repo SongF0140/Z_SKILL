@@ -4,7 +4,7 @@
 
 ## 这是什么
 
-5 个 skill，装在 `documents/`、`engineering/`、`knowledge/` 三个分类目录下，每个目录一个 `SKILL.md`。
+技能来自 `documents/`、`engineering/`、`knowledge/` 三个分类目录，每个技能目录一个 `SKILL.md`。
 默认逐技能链接到原仓库。各客户端在权限范围内共享写入。提交更新请用 Git 克隆版。
 
 ## 三步，按顺序
@@ -51,12 +51,19 @@ python --version || python3 --version || py -3 --version
 
 只想装某一个：`--scope dsh` / `--scope claude` / `--scope codex` / `--scope trae`。
 
+只装一个技能时，核对 `--init` 后按完整目录名筛选。例如在仓库根目录执行
+
+```bash
+python install.py --skill orca-multi-model
+python install.py --skill orca-multi-model --check
+```
+
+`--skill` 可配合 `--scope`、`--dest` 或 `--copy`。名称区分大小写，找不到时终止。不与 `--init`、`--setup`、`--protocol` 合用。省略时仍处理全部技能。
+
 ## 装完怎么验证
 
 1. `python install.py --check` 全部已链接，显式复制模式用 `--copy --check`。
-2. 让用户**新开一个会话**（skill 列表通常在会话启动时读取），确认五个技能名出现在列表里：
-   `owner-engineering-playbook`、`agents-md-guard`、`dsh-plugin-runtime-diagnosis`、
-   `lab-report-docx`、`knowledge-map`
+2. 在新会话里核对技能列表。仅安装一个技能时，检查命令加上同一 `--skill` 参数，并核对该技能名。
 3. 如果是 DSH，热加载通常会立刻生效，不用重启；不确定就让用户新开会话确认。
 
 ## 出问题时对照

@@ -33,6 +33,29 @@ class InstallerTest(unittest.TestCase):
             hooks.assert_not_called()
             self.assertFalse((self.root / 'absent').exists())
 
+    def test_single_skill_install_and_check(self):
+        (self.dest / 'SKILL.md').write_text('keep')
+        other = self.root / 'engineering' / 'other'
+        other.mkdir(parents=True)
+        (other / 'SKILL.md').write_text('other')
+        args = ('--dest', str(self.dest.parent), '--copy')
+        self.assertEqual(self.cli(*args, '--skill', 'other', '--check'), 1)
+        self.assertEqual(self.cli(*args, '--skill', 'other'), 0)
+        self.assertEqual(self.cli(*args, '--skill', 'other', '--check'), 0)
+        self.assertEqual((self.dest / 'SKILL.md').read_text(), 'keep')
+        self.assertEqual(self.cli(*args, '--check'), 1)
+
+    def test_unknown_or_incompatible_selection_writes_nothing(self):
+        missing = self.root / 'absent'
+        for name in ('', 'Demo', '../demo'):
+            self.assertEqual(self.cli('--skill', name, '--dest', str(missing)), 2)
+        self.assertFalse(missing.exists())
+        with patch.object(app, 'ensure_hooks') as hooks, patch.object(app, 'install_protocol') as protocol:
+            for mode in ('--init', '--setup', '--protocol'):
+                self.assertEqual(self.cli('--skill', 'demo', mode), 2)
+            hooks.assert_not_called()
+            protocol.assert_not_called()
+
     def test_unknown_directory(self):
         item = self.dest / 'mine'
         item.write_text('keep')

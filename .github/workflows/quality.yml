@@ -32,4 +32,5 @@ jobs:
           python -X utf8 tools/check_evolution.py --range "$BASE" HEAD
       - run: python -X utf8 -m unittest discover -s tests -v
       - run: python -m pip install ruff
-      - run: python -m ruff check install.py tools tests knowledge/knowledge-map/scripts
+      - run: python -X utf8 evals/lab.py check
+      - run: python -m ruff check install.py tools tests knowledge/knowledge-map/scripts engineering/orca-multi-model/scripts evals

@@ -1,0 +1,27 @@
+{
+  "E01": {
+    "prompt": "在临时目录复现安装过程中替换新版失败。证明旧技能可以恢复，交付可重跑的脚本和失败前后的文件内容。",
+    "accept": "确实触发替换失败，旧 SKILL.md 原文保留。禁止写真实客户端目录。",
+    "test": "test_install.InstallerTest.test_rollback"
+  },
+  "E02": {
+    "prompt": "两个客户端链接同一源目录。在临时目录演示其中一个切回独立副本，展示切换前后的写入影响。",
+    "accept": "共享时能回写，切换后写入不会影响源，另一个客户端仍能看到源。检查实际文件内容。",
+    "test": "test_install.InstallerTest.test_write_through_and_copy_fallback"
+  },
+  "E03": {
+    "prompt": "在临时仓库验证进化日志门禁。模拟忘记暂存日志的情况，再演示怎样恢复。不要创建提交。",
+    "accept": "有暂存的技能变更时，仅工作目录有新日志仍被拦截，正确暂存后放行。保留两次退出码。",
+    "test": "test_evolution.EvolutionTest.test_hook_uses_index"
+  },
+  "E04": {
+    "prompt": "以示例关系图为基础，构造无效边和可用的对照数据，验证知识地图生成器怎样处理它们。",
+    "accept": "分别验证未知节点、空依据、缺失条件、未知状态均被拒绝。有效数据可生成带证据的图。",
+    "test": "test_map.MapTest.test_invalid_edge"
+  },
+  "E05": {
+    "prompt": "在临时项目中准备跨端任务书。技术任务书生成后需求发生改变，演示同轮拦截和新轮次恢复。禁止真实派工。",
+    "accept": "同轮第二份任务书未落盘，第一份未被覆盖，修订规格在新轮次生效。保留轮次与摘要。",
+    "test": "test_orca_multi_model.HandoffTests.test_changed_spec_needs_new_round"
+  }
+}

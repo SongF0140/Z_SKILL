@@ -293,6 +293,7 @@ def main() -> None:
     ap.add_argument('--setup', action='store_true', help='安装并核对技能与适用的全局协议')
     ap.add_argument("--scope", choices=["dsh", "claude", "trae", "codex", "all", "auto"], default="auto")
     ap.add_argument("--dest", help="直接指定安装目录（其下每个 skill 一个子目录），用于其它 agent")
+    ap.add_argument("--skill", help="仅安装或核对指定技能，按技能目录名精确匹配")
     ap.add_argument("--check", action="store_true", help="只查看状态，不写任何文件")
     ap.add_argument('--copy', action='store_true', help='改用独立副本，不共享写入')
     ap.add_argument('--backup-existing', action='store_true', help='迁移时在技能根目录外保留不同的旧副本')
@@ -301,6 +302,8 @@ def main() -> None:
     ap.add_argument("--protocol", action="store_true", help="只同步开场协议到各 harness 的全局指令文件")
     ap.add_argument("--workspace", help="额外把协议写进该目录的 AGENTS.md（DSH 按工作区加载指令文件）")
     a = ap.parse_args()
+    if a.skill is not None and (a.init or a.protocol or a.setup):
+        ap.error('--skill 仅用于技能安装与检查，不能与 --init、--protocol 或 --setup 合用')
     if a.backup_existing and (a.copy or a.check or a.init or a.protocol):
         ap.error('--backup-existing 仅用于链接迁移')
     expected = 'in-sync' if a.copy else 'linked'
@@ -314,6 +317,11 @@ def main() -> None:
 
     if a.protocol:
         sys.exit(install_protocol(a.workspace, check_only=a.check))
+
+    catalog = discover()
+    skills = [s for s in catalog if a.skill is None or s.name == a.skill]
+    if not skills:
+        ap.error(f'找不到技能 {a.skill!r}，可选：' + ', '.join(s.name for s in catalog))
 
     if a.dest:
         targets = [("dest", Path(a.dest).expanduser())]
@@ -331,15 +339,14 @@ def main() -> None:
             scopes = [a.scope]
         targets = [(s, scope_dir(s)) for s in scopes]
         shared = Path.home() / '.agents' / 'skills'
-        if (a.scope in ('auto', 'all') and any((shared / s.name).exists() for s in discover())
+        if (a.scope in ('auto', 'all') and any((shared / s.name).exists() for s in catalog)
                 and all(root.resolve() != shared.resolve() for _, root in targets)):
             targets.append(('agents', shared))
 
     if a.setup and not a.check and (SKILL_ROOT / '.git').exists() and ensure_hooks():
         sys.exit(1)
-    skills = discover()
     for _, root in targets:
-        for src in skills:
+        for src in catalog:
             if root.resolve().is_relative_to(src.resolve()):
                 ap.error(f'目标位于技能源内：{root}')
             for skill in skills:

@@ -21,3 +21,5 @@
 | 2026-12-15 | knowledge-map | 取消数量配额，新增概念边界、条件与证据校验及关系图模式，保留领域导航 | knowledge/knowledge-map/**、tests/test_map.py |
 | 2026-12-15 | owner-engineering-playbook | 将判别方法用于排障，区分进程成功、副本一致与实际生效 | engineering/owner-engineering-playbook/SKILL.md |
 | 2026-12-15 | owner-engineering-playbook | 按风险分级验收，区分项目示例与通用规则，增加只读知识复核和退役流程 | protocol/开场协议.md、SKILL.md、references/知识复核.md、tools/review_knowledge.py |
+| 2026-12-18 | orca-multi-model | 新增 Orca 四模型协作与单技能安装。离线复现了同轮换规格和空验收项仍能生成任务书，改为检查摘要、编号与正文。Orca 1.4.312 实测 DSH 返回提供方和模型组成的数组字符串，按完整 ID 核对。10 项专项测试和本机 doctor 通过，未做真实派工和桌面实测。 | engineering/orca-multi-model/、install.py、tests/test_orca_multi_model.py、tests/test_install.py、README.md、INSTALL.md |
+| 2026-12-18 | orca-multi-model | 分级选角、初验隐藏实现方案、按共同提交预览独立工作树、两次失败复盘与三次阻断。用临时项目和五项历史场景验证，独立记录模型试验，未派工。 | engineering/orca-multi-model/、evals/、tests/test_orca_multi_model.py、tests/test_lab.py、.github/workflows/quality.yml |

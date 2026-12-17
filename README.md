@@ -14,6 +14,7 @@ z_SKILL/
 ├── engineering/   owner-engineering-playbook   工程判断、项目启动、PR 流程、通用踩坑
 │                  agents-md-guard              软约束 → 可执行校验 + 提交门禁
 │                  dsh-plugin-runtime-diagnosis DSH 插件"装了不生效"的分层排查
+│                  orca-multi-model             Orca 四模型协作，按规格派工、独立验收和复测
 ├── knowledge/     knowledge-map                陌生领域 → 知识地图 + 笔记树
 ├── install.py                                  一次装全部
 ├── evolution-log.md                            进化日志（每次改了什么、为什么）
@@ -25,6 +26,16 @@ z_SKILL/
 [全局协议](protocol/开场协议.md)按风险区分只读查询、局部修复、功能开发和重大变更。前两类不重复等确认；后两类按板块验收。更新旧安装时用 `python install.py --protocol` 同步 Claude 和 Codex，再用 `python install.py --protocol --check` 核对。
 
 每月从仓库根目录运行 `python -X utf8 tools/review_knowledge.py` 查看[知识复核清单](engineering/owner-engineering-playbook/references/知识复核.md)。未登记不等于过期，满 30 天提醒复核，不自动清理。
+
+## Orca 四模型协作
+
+在源库根目录运行 `python install.py --skill orca-multi-model`，再用 `python install.py --skill orca-multi-model --check` 核对链接。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py doctor` 检查 Orca 本机运行时、模型目录和桌面能力。
+
+在目标项目的 Orca 工作区打开 Fable 5.2 会话，说「用 orca-multi-model 和我讨论这个功能的产品与交互方案，定稿前不派工」。Fable 维护规格和验收清单，Codex 实现核心逻辑，Gemini 做前端，DeepSeek 在整合版本上做独立验收。详见[协作技能](engineering/orca-multi-model/SKILL.md)。
+
+## 工作流评测室
+
+用 `python -X utf8 evals/lab.py check` 运行五个离线参考场景。按[评测室指南](evals/README.md)固定 4 组 × 5 题 × 3 次试验计划，记录验收证据、人工时间、漏检和成本。脚本不会自动派工。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py plan --level L2 --scope core` 预览本轮所需角色。
 
 ## 知识地图与工程判断
 
