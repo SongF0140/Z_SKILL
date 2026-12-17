@@ -10,6 +10,12 @@
 
 学习入口已整合李继刚的伴读、概念拆解、体验教学、机制研究、关系图。[五个方法与许可](workflows/learning/good-learning/README.md)随技能离线提供，个人学习记录存入自己的笔记库。
 
+## 专业领域层与三种合作模式
+
+在软件工程之外，[专业领域层](domains/README.md)按领域沉淀可复用工作流线，现已启用 **3D 建模与动画**（[good-modeling](domains/3d-art/good-modeling/SKILL.md)）和 **机械与 CAD**（[mechanical-design](domains/mechanical-engineering/mechanical-design/SKILL.md)），并预留嵌入式与硬件电路等方向。通过 `good-learning` 持续学习并跑通实践的新领域，经明确授权后也可逐步演进为独立领域线。
+
+所有专业领域统一支持三种合作模式：**代做模式**（AI 执行、用户审结果）、**陪做模式**（AI 操作并解释决策，按需把术语同步进知识地图）、**教学模式**（AI 示范拆练习、用户动手、AI 纠错）。安装 3D 建模组合运行 `python -X utf8 install.py --profile 3d-art`，规划与检查作品门禁见 [pipeline.py](domains/3d-art/good-modeling/scripts/pipeline.py)。
+
 ## Windows 快速安装
 
 准备 [Python 3.10+](https://www.python.org/downloads/) 和至少一个已启动过的客户端。用 [Git](https://git-scm.com/downloads) 克隆一次到长期保留的目录，双击 [setup.cmd](setup.cmd)。只体验也可解压 ZIP，但 ZIP 没有 Git 历史。重开客户端会话确认技能出现。
@@ -105,6 +111,7 @@ python install.py --setup --check
 | 实验报告 | [Word](https://www.microsoft.com/microsoft-365/word) 或 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/)，按 [报告技能](documents/lab-report-docx/SKILL.md) 配置依赖 | 打开 DOCX 核对分页 |
 | GitHub | [GitHub CLI](https://cli.github.com/)，需要时自行 `gh auth login` | 本地查看 `gh auth status`，不分享凭据 |
 | Windows 桌面 | 在 [Codex](https://openai.com/codex/) 中查找 Computer Use，按客户端提示授权。缓存存在不代表已启用 | 先只读查看一个测试窗口 |
+| 3D 建模与动画 | 按[技术美术技能](domains/3d-art/technical-art/SKILL.md)选配 [Blender MCP](https://github.com/ahujasid/mcp-for-blender) 与 [Sculta](https://github.com/devutilities/sculta-3d)，运行 `python -X utf8 install.py --doctor` 查看本机线索 | 生成粗模多视角预览并核对输出文件 |
 
 ## 两条硬规矩
 

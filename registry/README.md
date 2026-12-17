@@ -7,7 +7,7 @@
 | [学习](../workflows/learning/README.md) | 六模式、素材、应试、地图 |
 | [开发](../workflows/development/README.md) | 工程判断、可执行门禁 |
 | [协作](../workflows/collaboration/README.md) | 多模型协作 |
-| [专业领域](../domains/mechanical-engineering/mechanical-design/SKILL.md) | 设计意图与约束 |
+| [专业领域](../domains/README.md) | 3D 建模与动画、机械设计及三种合作模式，随学习演进 |
 | [软件操作](../applications/cad/cad-sketch/SKILL.md) | CAD 练习、SVG 几何核验 |
 | [连接器](../connectors/README.md) | 本地依赖诊断，单独验证授权 |
 | [交付](../deliverables/README.md) | 实验报告、演示录屏 |
@@ -17,7 +17,7 @@
 
 旧技能通过分类入口访问，保留 documents、knowledge、engineering 下的原路径和历史，避免现有联接失效。新源文件按 workflows、domains、applications、connectors 下的“子类/技能名/SKILL.md”放置。deliverables 使用“技能名/SKILL.md”。重名按大小写不敏感处理。统一发现、复核与提交检查以 tools/catalog.py 为准。catalog.json 登记能力、依赖、标签和组合。新增后跑完整测试。
 
-在长期源库初始化门禁后使用 `python -X utf8 install.py --scope codex --profile student`，加 --check 只读验证。组合 core、student、developer、mechanical、researcher、creator 是增量选择，不移除其他已有技能。单个 --skill 不递归装依赖。部署时若遇其他来源的链接，先核对原始目标和目录，再显式用 --relink-from，切勿通过覆盖目录修复。
+在长期源库初始化门禁后使用 `python -X utf8 install.py --scope codex --profile student`，加 --check 只读验证。组合 core、student、developer、mechanical、3d-art、researcher、creator 是增量选择，不移除其他已有技能。单个 --skill 不递归装依赖。部署时若遇其他来源的链接，先核对原始目标和目录，再显式用 --relink-from，切勿通过覆盖目录修复。
 
 ```text
 python -X utf8 install.py --scope codex --skill good-learning --relink-from "原技能目录"

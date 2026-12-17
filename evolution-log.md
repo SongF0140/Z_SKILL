@@ -37,3 +37,8 @@
 | 2026-12-18 | orca-multi-model | 直接读取统一交付单。临时空项目曾因 briefs 父目录缺失而失败，补建目录后实现者和验收者可按同一份标准分开交接。 | engineering/orca-multi-model、tests/test_feature.py |
 | 2026-12-18 | orca-multi-model | Fable 开始产品设计或切换新想法时先原样询问是否采访，续谈和执行不重复问。同步全局协议、技能入口与启动提示。 | protocol/开场协议.md、engineering/orca-multi-model/ |
 | 2026-12-18 | orca-multi-model | 旧默认让紧耦合功能多一次交接。默认改为全栈交付和独立验收，显式 full 才拆分。事前独立提案与质疑单列，L3 复核核对同一构建。岗位盲测分开统计漏检和误报，收益待实测。 | engineering/orca-multi-model、tests/test_orca_multi_model.py、evals/roles.py、tests/test_roles.py |
+| 2026-12-18 | good-learning | 新增学习成果向专业领域工作流线演进的沉淀路径，明确经实战验证与用户授权后才进入 domains/，个人学习记录不进技能源库。 | workflows/learning/good-learning/SKILL.md、domains/README.md、protocol/开场协议.md |
+| 2026-12-18 | good-modeling | 新增 3D 建模与成片统一入口及 pipeline.py：支持代做/陪做/教学三模式、按作品类型路由 Sculta 与 Blender、Orca 岗位映射，并拦截未填占位符和待确认设计推测。 | domains/3d-art/good-modeling/、registry/catalog.json、tests/test_modeling.py |
+| 2026-12-18 | concept-to-3d | 新增原画视觉拆解与粗模 Blockout 技能，强制将单张原画未展示结构标为设计推测交由原作者选定，确认轮廓后再进入精细建模。 | domains/3d-art/concept-to-3d/SKILL.md |
+| 2026-12-18 | technical-art | 新增 3D 技术美术技能与工具参考，梳理 Sculta 与 Blender MCP 选型、资产技术检查清单，并登记 connectors/3d 只读连接器探测。 | domains/3d-art/technical-art/、connectors/3d/catalog.json、tests/test_connectors.py |
+| 2026-12-18 | animation-director | 新增绑定测试、分镜预演 Playblast、单帧定调与序列帧渲染成片流程，防止未确认节奏直接高成本渲染返工。 | domains/3d-art/animation-director/SKILL.md |

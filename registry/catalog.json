@@ -89,6 +89,45 @@
       "requires": [
         "mechanical-design"
       ]
+    },
+    "concept-to-3d": {
+      "category": "domains/3d-art",
+      "tags": [
+        "3D",
+        "原画分析",
+        "粗模"
+      ]
+    },
+    "technical-art": {
+      "category": "domains/3d-art",
+      "tags": [
+        "3D",
+        "技术美术",
+        "Blender",
+        "Sculta"
+      ]
+    },
+    "animation-director": {
+      "category": "domains/3d-art",
+      "tags": [
+        "3D",
+        "动画",
+        "镜头",
+        "渲染"
+      ]
+    },
+    "good-modeling": {
+      "category": "domains/3d-art",
+      "requires": [
+        "concept-to-3d",
+        "technical-art",
+        "animation-director"
+      ],
+      "tags": [
+        "3D",
+        "建模入口",
+        "三模式"
+      ]
     }
   },
   "profiles": {
@@ -115,6 +154,10 @@
     "mechanical": [
       "good-learning",
       "cad-sketch"
+    ],
+    "3d-art": [
+      "good-learning",
+      "good-modeling"
     ]
   }
 }

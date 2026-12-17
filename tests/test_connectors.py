@@ -12,6 +12,8 @@ class ConnectorsTest(unittest.TestCase):
             entries = list(inventory(Path(__file__).resolve().parents[1]))
             self.assertIn(("knowledge", "Obsidian", None), entries)
             self.assertIn(("desktop", "FreeCAD", None), entries)
+            self.assertIn(("3d", "Blender", None), entries)
+            self.assertIn(("3d", "Sculta", None), entries)
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
             self.assertIn("未找到", vault_status(vault))
