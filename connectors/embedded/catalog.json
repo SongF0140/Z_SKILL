@@ -1,0 +1,7 @@
+{
+  "ESP-IDF": "idf.py",
+  "CMake": "cmake",
+  "esptool": "esptool",
+  "OpenOCD": "openocd",
+  "ARM GCC": "arm-none-eabi-gcc"
+}

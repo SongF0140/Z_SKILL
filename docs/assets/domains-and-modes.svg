@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 530" width="1120" height="530" role="img" aria-label="三种合作模式与专业领域工作流演进图">
+  <defs>
+    <style>
+      .font { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .badge { font-size: 11.5px; font-weight: 700; }
+      .step-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .item { font-size: 11.5px; fill: #334155; }
+      .muted { font-size: 11px; fill: #64748B; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1120" height="530" rx="16" fill="url(#bgGrad)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="font title">专业领域层：三种合作模式 · 3D 创作门禁线 · 领域演进路径</text>
+  <text x="32" y="61" class="font subtitle">开场选定合作模式，不要求填表 · 领域方法与具体软件解耦 · 学习成果经实战验证后孵化为新领域线</text>
+
+  <!-- SECTION 1: Three Collaboration Modes -->
+  <rect x="28" y="78" width="1064" height="134" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <text x="44" y="100" class="font sec-lbl">1. 三种合作模式（所有 domains/ 入口统一支持）</text>
+
+  <!-- Mode 1: 代做模式 -->
+  <rect x="44" y="112" width="334" height="86" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <rect x="56" y="122" width="76" height="20" rx="5" fill="#4338CA"/>
+  <text x="94" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">代做模式</text>
+  <text x="142" y="136" class="font muted">目标：尽快获得可验收成品</text>
+  <text x="56" y="159" class="font item">• AI 主导推进，每阶段给预览图与回退点</text>
+  <text x="56" y="177" class="font item">• 用户确认推测与验收；默认不写学习笔记</text>
+
+  <!-- Mode 2: 陪做模式 -->
+  <rect x="394" y="112" width="334" height="86" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <rect x="406" y="122" width="76" height="20" rx="5" fill="#047857"/>
+  <text x="444" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">陪做模式</text>
+  <text x="492" y="136" class="font muted">目标：边做真实项目边建认知</text>
+  <text x="406" y="159" class="font item">• AI 执行 + 白话解释决策取舍与核心术语</text>
+  <text x="406" y="177" class="font item">• 按偏好将已验证概念同步到 knowledge-map</text>
+
+  <!-- Mode 3: 教学模式 -->
+  <rect x="744" y="112" width="332" height="86" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <rect x="756" y="122" width="76" height="20" rx="5" fill="#B45309"/>
+  <text x="794" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">教学模式</text>
+  <text x="842" y="136" class="font muted">目标：系统掌握并能独立迁移</text>
+  <text x="756" y="159" class="font item">• AI 示范最小步骤或拆练习，等用户实操纠错</text>
+  <text x="756" y="177" class="font item">• 联动 good-learning，只凭真实作答记掌握度</text>
+
+  <!-- SECTION 2: 3D Modeling Pipeline -->
+  <rect x="28" y="228" width="1064" height="172" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <text x="44" y="250" class="font sec-lbl">2. 3D 建模与动画端到端门禁线（domains/3d-art/ · --profile 3d-art）</text>
+  <text x="756" y="250" class="font muted">Orca 映射：Fable 导演 · Gemini 美指 · Codex TA · DeepSeek 质检</text>
+
+  <!-- Step 1 -->
+  <rect x="44" y="266" width="184" height="118" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="56" y="286" class="font step-title">① 采访与立项</text>
+  <text x="56" y="302" class="mono muted" fill="#C2410C">good-modeling</text>
+  <text x="56" y="322" class="font item">单题白话采访创作意图</text>
+  <text x="56" y="340" class="font item">按作品类型定工具路线</text>
+  <text x="56" y="358" class="mono muted">pipeline.py plan/init</text>
+  <text x="56" y="374" class="font muted">生成 brief + speculations</text>
+
+  <line x1="228" y1="325" x2="250" y2="325" stroke="#EA580C" stroke-width="2" marker-end="url(#arrOrange)"/>
+
+  <!-- Step 2 -->
+  <rect x="252" y="266" width="188" height="118" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="264" y="286" class="font step-title">② 原画拆解与粗模</text>
+  <text x="264" y="302" class="mono muted" fill="#C2410C">concept-to-3d</text>
+  <text x="264" y="322" class="font item">原画五项视觉拆解</text>
+  <text x="264" y="340" class="font item">背面/遮挡强制标「推测」</text>
+  <text x="264" y="358" class="font item">粗模 Blockout 多视角</text>
+  <text x="264" y="374" class="font muted">作者确认大轮廓与比例</text>
+
+  <line x1="440" y1="325" x2="462" y2="325" stroke="#EA580C" stroke-width="2" marker-end="url(#arrOrange)"/>
+
+  <!-- Gate -->
+  <rect x="464" y="266" width="186" height="118" rx="8" fill="#FFF1F2" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="476" y="274" width="90" height="20" rx="5" fill="#E11D48"/>
+  <text x="521" y="288" text-anchor="middle" class="font badge" fill="#FFFFFF">③ 门禁拦截</text>
+  <text x="476" y="310" class="mono muted" fill="#9F1239">pipeline.py check</text>
+  <text x="476" y="330" class="font item">拦截未填占位符</text>
+  <text x="476" y="348" class="font item">拦截「待确认」设计推测</text>
+  <text x="476" y="366" class="font item">拦截重复 SP 编号 → 阻塞</text>
+
+  <line x1="650" y1="325" x2="672" y2="325" stroke="#EA580C" stroke-width="2" marker-end="url(#arrOrange)"/>
+
+  <!-- Step 4 -->
+  <rect x="674" y="266" width="188" height="118" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="686" y="286" class="font step-title">④ 精细化与技术美术</text>
+  <text x="686" y="302" class="mono muted" fill="#C2410C">technical-art</text>
+  <text x="686" y="322" class="font item">硬表面：Sculta 参数化</text>
+  <text x="686" y="340" class="font item">有机/材质：Blender MCP</text>
+  <text x="686" y="358" class="font item">拓扑、法线、水密性检查</text>
+  <text x="686" y="374" class="font muted">每阶段留可回退快照</text>
+
+  <line x1="862" y1="325" x2="884" y2="325" stroke="#EA580C" stroke-width="2" marker-end="url(#arrOrange)"/>
+
+  <!-- Step 5 -->
+  <rect x="886" y="266" width="190" height="118" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="898" y="286" class="font step-title">⑤ 绑定、预演与成片</text>
+  <text x="898" y="302" class="mono muted" fill="#C2410C">animation-director</text>
+  <text x="898" y="322" class="font item">骨骼绑定极限姿态测试</text>
+  <text x="898" y="340" class="font item">分镜表 + Playblast 预演</text>
+  <text x="898" y="358" class="font item">单帧 Lookdev 定调</text>
+  <text x="898" y="374" class="font muted">序列帧渲染与 FFmpeg 合成</text>
+
+  <!-- SECTION 3: Evolution from Learning to New Domain -->
+  <rect x="28" y="416" width="1064" height="90" rx="12" fill="#F0FDFA" stroke="#99F6E4" filter="url(#shadow)"/>
+  <text x="44" y="438" class="font sec-lbl" fill="#115E59">3. 从个人学习演进为专业领域线（已启用 3D / 机械 CAD / 嵌入式起步，后续随实战持续扩充）</text>
+
+  <rect x="44" y="450" width="224" height="42" rx="7" fill="#FFFFFF" stroke="#5EEAD4"/>
+  <text x="156" y="468" text-anchor="middle" class="font item" fill="#0F766E"><tspan font-weight="700">good-learning</tspan> 个人学习</text>
+  <text x="156" y="484" text-anchor="middle" class="font muted">笔记与图谱留在个人 Obsidian 库</text>
+
+  <line x1="268" y1="471" x2="298" y2="471" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="300" y="450" width="248" height="42" rx="7" fill="#FFFFFF" stroke="#5EEAD4"/>
+  <text x="424" y="468" text-anchor="middle" class="font item" fill="#0F766E">跑通 ≥1 次真实任务闭环</text>
+  <text x="424" y="484" text-anchor="middle" class="font muted">沉淀阶段划分、核心术语与真实踩坑</text>
+
+  <line x1="548" y1="471" x2="578" y2="471" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="580" y="450" width="228" height="42" rx="7" fill="#FFFFFF" stroke="#5EEAD4"/>
+  <text x="694" y="468" text-anchor="middle" class="font item" fill="#0F766E">领域方法与工具解耦 + 授权</text>
+  <text x="694" y="484" text-anchor="middle" class="font muted">接入三模式、connectors/ 与测试</text>
+
+  <line x1="808" y1="471" x2="838" y2="471" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="840" y="450" width="236" height="42" rx="7" fill="#0F766E"/>
+  <text x="958" y="468" text-anchor="middle" class="mono badge" style="fill:#FFFFFF;">domains/&lt;domain&gt;/</text>
+  <text x="958" y="484" text-anchor="middle" class="font" style="font-size:10.5px;fill:#CCFBF1;">注册 catalog.json · 写入 evolution-log</text>
+</svg>

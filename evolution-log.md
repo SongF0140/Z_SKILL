@@ -43,3 +43,4 @@
 | 2026-12-18 | technical-art | 新增 3D 技术美术技能与工具参考，梳理 Sculta 与 Blender MCP 选型、资产技术检查清单，并登记 connectors/3d 只读连接器探测。 | domains/3d-art/technical-art/、connectors/3d/catalog.json、tests/test_connectors.py |
 | 2026-12-18 | animation-director | 新增绑定测试、分镜预演 Playblast、单帧定调与序列帧渲染成片流程，防止未确认节奏直接高成本渲染返工。 | domains/3d-art/animation-director/SKILL.md |
 | 2026-12-18 | knowledge-map | 去掉 gen_knowledge_map.py 多余 shebang（始终用 python 调用，文件无执行位），修复 CI EXE001；新增根级 ruff.toml 固定 target-version=py310，避免 3.13 任务按解释器推断版本误报 UP017 而破坏 3.10 兼容。 | knowledge/knowledge-map/scripts/gen_knowledge_map.py、ruff.toml |
+| 2026-12-18 | embedded-dev | 基于个人嵌入式与通信协议笔记脉络新增嵌入式领域轻量探索起步技能及只读连接器，预留后续随实战演进的空间。 | domains/embedded-hardware/embedded-dev/SKILL.md、connectors/embedded/catalog.json、registry/catalog.json |

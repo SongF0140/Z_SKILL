@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-label="z_SKILL 整体架构与单源多端共享图">
+  <defs>
+    <style>
+      .font { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .sec-label { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .card-sub { font-size: 11.5px; fill: #475569; }
+      .item-name { font-size: 12px; font-weight: 600; fill: #1E293B; }
+      .item-desc { font-size: 11px; fill: #64748B; }
+      .pill { font-size: 11px; font-weight: 600; }
+      .small { font-size: 11px; fill: #475569; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#ECFEFF"/>
+    </linearGradient>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="0" y="0" width="1120" height="680" rx="16" fill="url(#bgGrad)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="font title">z_SKILL 整体架构：一个 Git 源库，多个可写客户端入口</text>
+  <text x="32" y="61" class="font subtitle">协议与门禁统一约束 · 16 个内置技能与 8 套组合按需装配 · Windows Junction / Unix Symlink 多端共享</text>
+  <rect x="900" y="22" width="192" height="32" rx="16" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="996" y="42" text-anchor="middle" class="mono pill" fill="#4338CA">Python 3.10+ · 零外部依赖</text>
+
+  <!-- LAYER 1: Global Protocol & Governance -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="80" width="1064" height="94" rx="12" fill="url(#topBar)" stroke="#C7D2FE" stroke-width="1.2"/>
+  </g>
+  <rect x="44" y="92" width="142" height="22" rx="6" fill="#4F46E5"/>
+  <text x="115" y="107" text-anchor="middle" class="font sec-label" fill="#FFFFFF">全局协议与质量门禁</text>
+
+  <!-- Protocol Box -->
+  <rect x="44" y="122" width="490" height="40" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="58" y="140" class="mono item-name" fill="#312E81">protocol/开场协议.md</text>
+  <text x="218" y="140" class="font item-desc">单题采访 · L0–L3 分级 · 证据先行 · 三种合作模式</text>
+  <text x="58" y="155" class="font item-desc">通过 <tspan class="mono" fill="#4338CA">install.py --protocol</tspan> 以标记块幂等注入全局指令，不覆盖个人配置</text>
+
+  <!-- Governance Box -->
+  <rect x="550" y="122" width="526" height="40" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="564" y="140" class="mono item-name" fill="#0F766E">.githooks/pre-commit + GitHub Actions</text>
+  <text x="844" y="140" class="font item-desc">双系统测试 + Ruff (py310)</text>
+  <text x="564" y="155" class="font item-desc">改 skill 必须追加 <tspan class="mono" fill="#0F766E">evolution-log.md</tspan> · 每月 <tspan class="mono" fill="#0F766E">review_knowledge.py</tspan> 复核</text>
+
+  <!-- LAYER 2: Unified Skill Catalog -->
+  <rect x="28" y="190" width="1064" height="296" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#shadow)"/>
+  <rect x="44" y="202" width="236" height="22" rx="6" fill="#0F172A"/>
+  <text x="162" y="217" text-anchor="middle" class="font sec-label" fill="#FFFFFF">统一能力目录 · registry/catalog.json</text>
+  <text x="296" y="217" class="font small">8 套组合：core · developer · creator · student · researcher · mechanical · 3d-art · embedded</text>
+
+  <!-- Col 1: Learning & Knowledge -->
+  <rect x="44" y="236" width="248" height="236" rx="10" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <rect x="56" y="248" width="106" height="22" rx="5" fill="#15803D"/>
+  <text x="109" y="263" text-anchor="middle" class="font sec-label" fill="#FFFFFF">学习与知识系统</text>
+  <text x="169" y="263" class="mono" style="font-size:10px;fill:#166534;">--profile student</text>
+
+  <rect x="56" y="280" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#DCFCE7"/>
+  <text x="66" y="296" class="mono item-name">good-learning</text>
+  <text x="66" y="310" class="font item-desc">六路径校准 · 整合李继刚五法</text>
+
+  <rect x="56" y="322" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#DCFCE7"/>
+  <text x="66" y="338" class="mono item-name">domain-learning</text>
+  <text x="66" y="352" class="font item-desc">领域教学 · 迁移自检与复测</text>
+
+  <rect x="56" y="364" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#DCFCE7"/>
+  <text x="66" y="380" class="mono item-name">study-material-workflow</text>
+  <text x="66" y="394" class="font item-desc">视频/文档素材摄取与来源定位</text>
+
+  <rect x="56" y="406" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#DCFCE7"/>
+  <text x="66" y="422" class="mono item-name">knowledge-map</text>
+  <text x="66" y="436" class="font item-desc">Obsidian Excalidraw 增量图谱</text>
+
+  <text x="58" y="462" class="font item-desc" fill="#166534">个人记录留在用户 Obsidian 库</text>
+
+  <!-- Col 2: Software Engineering & Multi-model -->
+  <rect x="306" y="236" width="248" height="236" rx="10" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <rect x="318" y="248" width="106" height="22" rx="5" fill="#4338CA"/>
+  <text x="371" y="263" text-anchor="middle" class="font sec-label" fill="#FFFFFF">软件工程与协作</text>
+  <text x="431" y="263" class="mono" style="font-size:10px;fill:#3730A3;">--profile developer</text>
+
+  <rect x="318" y="280" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#E0E7FF"/>
+  <text x="328" y="296" class="mono item-name">owner-engineering-playbook</text>
+  <text x="328" y="310" class="font item-desc">一句话需求 → 功能交付单与踩坑库</text>
+
+  <rect x="318" y="322" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#E0E7FF"/>
+  <text x="328" y="338" class="mono item-name">orca-multi-model</text>
+  <text x="328" y="352" class="font item-desc">Fable/Codex/Gemini/DeepSeek 派工</text>
+
+  <rect x="318" y="364" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#E0E7FF"/>
+  <text x="328" y="380" class="mono item-name">agents-md-guard</text>
+  <text x="328" y="394" class="font item-desc">软约束 → 可执行校验与提交门禁</text>
+
+  <rect x="318" y="406" width="224" height="36" rx="6" fill="#FFFFFF" stroke="#E0E7FF"/>
+  <text x="328" y="422" class="mono item-name">dsh-plugin-runtime-diagnosis</text>
+  <text x="328" y="436" class="font item-desc">DSH 插件分层排查与恢复脚本</text>
+
+  <text x="320" y="462" class="font item-desc" fill="#3730A3">单模型与 Orca 共用同一交付契约</text>
+
+  <!-- Col 3: Professional Domains -->
+  <rect x="568" y="236" width="256" height="236" rx="10" fill="#FFF7ED" stroke="#FED7AA"/>
+  <rect x="580" y="248" width="128" height="22" rx="5" fill="#C2410C"/>
+  <text x="644" y="263" text-anchor="middle" class="font sec-label" fill="#FFFFFF">专业领域工作流线</text>
+  <text x="716" y="263" class="mono item-desc" fill="#9A3412">domains/</text>
+
+  <rect x="580" y="280" width="232" height="78" rx="6" fill="#FFFFFF" stroke="#FFEDD5"/>
+  <text x="590" y="296" class="font item-name" style="fill:#9A3412;">3D 建模与动画 (--profile 3d-art)</text>
+  <text x="590" y="313" class="mono" style="font-size:10px;fill:#64748B;">good-modeling · concept-to-3d</text>
+  <text x="590" y="328" class="mono" style="font-size:10px;fill:#64748B;">technical-art · animation-director</text>
+  <text x="590" y="346" class="font item-desc">三模式 · pipeline.py 门禁 · Sculta/Blender</text>
+
+  <rect x="580" y="366" width="232" height="52" rx="6" fill="#FFFFFF" stroke="#FFEDD5"/>
+  <text x="590" y="382" class="font item-name" fill="#9A3412">机械与 CAD (--profile mechanical)</text>
+  <text x="590" y="398" class="mono item-desc">mechanical-design + cad-sketch</text>
+  <text x="590" y="412" class="font item-desc">设计意图与软件命令分离 · SVG 几何核验</text>
+
+  <rect x="580" y="424" width="232" height="40" rx="6" fill="#FFFFFF" stroke="#FFEDD5"/>
+  <text x="590" y="440" class="font item-name" style="fill:#9A3412;">嵌入式与硬件 (--profile embedded)</text>
+  <text x="590" y="455" class="font item-desc">embedded-dev · 探索起步 · 随实战演进</text>
+
+  <!-- Col 4: Deliverables, Connectors & Evals -->
+  <rect x="838" y="236" width="238" height="236" rx="10" fill="#F0FDFA" stroke="#99F6E4"/>
+  <rect x="850" y="248" width="142" height="22" rx="5" fill="#0F766E"/>
+  <text x="921" y="263" text-anchor="middle" class="font sec-label" fill="#FFFFFF">交付 · 连接器 · 评测</text>
+
+  <rect x="850" y="280" width="214" height="52" rx="6" fill="#FFFFFF" stroke="#CCFBF1"/>
+  <text x="860" y="296" class="mono item-name">lab-report-docx</text>
+  <text x="860" y="311" class="font item-desc">Markdown → 课程模板 DOCX</text>
+  <text x="860" y="325" class="font item-desc">含建稿/校验/审计脚本（含可选扩展）</text>
+
+  <rect x="850" y="340" width="214" height="56" rx="6" fill="#FFFFFF" stroke="#CCFBF1"/>
+  <text x="860" y="356" class="mono item-name">connectors/* (7 组只读探测)</text>
+  <text x="860" y="371" class="font item-desc">3d · embedded · knowledge</text>
+  <text x="860" y="386" class="font item-desc">content · desktop · runtime · dev</text>
+
+  <rect x="850" y="404" width="214" height="56" rx="6" fill="#FFFFFF" stroke="#CCFBF1"/>
+  <text x="860" y="420" class="mono item-name">evals/ 工作流评测室</text>
+  <text x="860" y="435" class="font item-desc">lab.py 对照 · roles.py 盲测</text>
+  <text x="860" y="450" class="font item-desc">learning.py 7 天复测保持率</text>
+
+  <!-- Connector arrows from Layer 2 to Layer 3 -->
+  <line x1="560" y1="486" x2="560" y2="518" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <rect x="352" y="492" width="416" height="22" rx="11" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="560" y="507" text-anchor="middle" class="mono pill" fill="#3730A3">install.py --setup / --profile / --skill / --protocol / --check</text>
+
+  <!-- LAYER 3: Multi-Client Shared Sync -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="524" width="1064" height="132" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  </g>
+  <rect x="44" y="536" width="218" height="22" rx="6" fill="#0F766E"/>
+  <text x="153" y="551" text-anchor="middle" class="font sec-label" fill="#FFFFFF">单源多端链接层 · 5 个客户端入口</text>
+  <text x="278" y="551" class="font small">默认逐技能建目录联接（Junction / Symlink）共享源库；--copy 可切独立副本，--backup-existing 安全备份迁移</text>
+
+  <!-- 5 Client Cards -->
+  <rect x="44" y="570" width="194" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="141" y="592" text-anchor="middle" class="font card-title">Claude Code</text>
+  <text x="141" y="610" text-anchor="middle" class="mono item-desc">~/.claude/skills</text>
+  <text x="141" y="628" text-anchor="middle" class="font item-desc" fill="#4338CA">+ ~/.claude/CLAUDE.md</text>
+
+  <rect x="254" y="570" width="194" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="351" y="592" text-anchor="middle" class="font card-title">Codex</text>
+  <text x="351" y="610" text-anchor="middle" class="mono item-desc">~/.codex/skills</text>
+  <text x="351" y="628" text-anchor="middle" class="font item-desc" fill="#4338CA">+ ~/.codex/AGENTS.md</text>
+
+  <rect x="464" y="570" width="194" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="561" y="592" text-anchor="middle" class="font card-title">DSH</text>
+  <text x="561" y="610" text-anchor="middle" class="mono item-desc">$DSH_HOME/skills</text>
+  <text x="561" y="628" text-anchor="middle" class="font item-desc" fill="#0F766E">+ --workspace AGENTS.md</text>
+
+  <rect x="674" y="570" width="194" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="771" y="592" text-anchor="middle" class="font card-title">Trae</text>
+  <text x="771" y="610" text-anchor="middle" class="mono item-desc">~/.trae-cn/skills</text>
+  <text x="771" y="628" text-anchor="middle" class="font item-desc">逐技能目录联接共享</text>
+
+  <rect x="884" y="570" width="192" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="980" y="592" text-anchor="middle" class="font card-title">Agents / 自定义</text>
+  <text x="980" y="610" text-anchor="middle" class="mono item-desc">~/.agents/skills</text>
+  <text x="980" y="628" text-anchor="middle" class="font item-desc">或 --dest &lt;任意目录&gt;</text>
+</svg>

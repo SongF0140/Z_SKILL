@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="风险分级与 Orca 四模型协作流图">
+  <defs>
+    <style>
+      .font { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .badge { font-size: 11.5px; font-weight: 700; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .item { font-size: 11.5px; fill: #334155; }
+      .muted { font-size: 11px; fill: #64748B; }
+      .flow-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="url(#bgGrad)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="font title">L0–L3 任务风险分级 与 Orca 四模型独立验收闭环</text>
+  <text x="32" y="61" class="font subtitle">按最高影响分级而非文件数 · 规格与验收标准前置 · 实现者自评与独立验收严格隔离</text>
+
+  <!-- SECTION 1: L0-L3 Risk Levels -->
+  <rect x="28" y="78" width="1064" height="122" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <text x="44" y="100" class="font badge" fill="#0F172A">1. 风险分级路由（决定是否派工与验收强度）</text>
+
+  <!-- L0 -->
+  <rect x="44" y="112" width="244" height="74" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="54" y="122" width="66" height="20" rx="5" fill="#64748B"/>
+  <text x="87" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">L0 只读</text>
+  <text x="128" y="136" class="font muted">查询 / 解释 / 审查</text>
+  <text x="54" y="158" class="font item">当前协调者直接查证回答</text>
+  <text x="54" y="176" class="font muted">不改文件 · 不派工 · 不等确认</text>
+
+  <!-- L1 -->
+  <rect x="304" y="112" width="244" height="74" rx="8" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <rect x="314" y="122" width="66" height="20" rx="5" fill="#16A34A"/>
+  <text x="347" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">L1 局部</text>
+  <text x="388" y="136" class="font muted">可逆修复 / 文案</text>
+  <text x="314" y="158" class="font item">Codex (core) 或 Gemini (ui)</text>
+  <text x="314" y="176" class="font muted">一句话披露依据 · 针对性自测交付</text>
+
+  <!-- L2 -->
+  <rect x="564" y="112" width="252" height="74" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <rect x="574" y="122" width="66" height="20" rx="5" fill="#4F46E5"/>
+  <text x="607" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">L2 功能</text>
+  <text x="648" y="136" class="font muted">新功能 / 兼容扩展</text>
+  <text x="574" y="158" class="font item">先定契约 → Codex 全栈 + DeepSeek 验收</text>
+  <text x="574" y="176" class="font muted">显式 --scope full 时拆 Gemini 前端并行</text>
+
+  <!-- L3 -->
+  <rect x="832" y="112" width="244" height="74" rx="8" fill="#FFF1F2" stroke="#FECDD3"/>
+  <rect x="842" y="122" width="66" height="20" rx="5" fill="#E11D48"/>
+  <text x="875" y="136" text-anchor="middle" class="font badge" fill="#FFFFFF">L3 重大</text>
+  <text x="916" y="136" class="font muted">架构 / 权限 / 迁移</text>
+  <text x="842" y="158" class="font item">事前独立提案与质疑 + 明确授权</text>
+  <text x="842" y="176" class="font muted">初验外另派独立 Reviewer 双重放行</text>
+
+  <!-- SECTION 2: 4-Model Collaboration Workflow -->
+  <rect x="28" y="216" width="1064" height="320" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <text x="44" y="238" class="font badge" fill="#0F172A">2. Orca 四模型岗位分工与闭环（team.py 负责规格检查与任务书生成，不越权派工）</text>
+
+  <!-- Role 1: Fable -->
+  <rect x="44" y="256" width="230" height="196" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.3"/>
+  <rect x="56" y="268" width="90" height="22" rx="5" fill="#4338CA"/>
+  <text x="101" y="283" text-anchor="middle" class="font badge" fill="#FFFFFF">协调 · Fable</text>
+  <text x="153" y="283" class="mono" style="font-size:10.5px;fill:#475569;">claude-fable-5-2</text>
+  <line x1="56" y1="298" x2="262" y2="298" stroke="#C7D2FE"/>
+  <text x="58" y="318" class="font item">• 单题采访，补齐专业术语</text>
+  <text x="58" y="338" class="font item">• 维护功能交付单 / spec.md</text>
+  <text x="58" y="358" class="font item">• 编写可复测验收清单 AC-N</text>
+  <text x="58" y="378" class="font item">• 对照定稿前提案与质疑</text>
+  <text x="58" y="398" class="font item">• 整合改动并汇报未测项</text>
+  <rect x="56" y="414" width="206" height="26" rx="6" fill="#FFFFFF" stroke="#C7D2FE"/>
+  <text x="159" y="431" text-anchor="middle" class="font muted" fill="#3730A3">定稿与高风险决策须用户确认</text>
+
+  <!-- Role 2: Gemini -->
+  <rect x="312" y="256" width="230" height="196" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.3"/>
+  <rect x="324" y="268" width="102" height="22" rx="5" fill="#B45309"/>
+  <text x="375" y="283" text-anchor="middle" class="font badge" fill="#FFFFFF">专项 · Gemini</text>
+  <text x="432" y="283" class="mono muted">gemini-4-neon</text>
+  <line x1="324" y1="298" x2="530" y2="298" stroke="#FDE68A"/>
+  <text x="326" y="318" class="font item">• 定稿前独立第二方案提案</text>
+  <text x="326" y="338" class="font item">• 独立调研与交互原型探索</text>
+  <text x="326" y="358" class="font item">• 视觉、界面与交互专项</text>
+  <text x="326" y="378" class="font item">• --scope full 时并行前端</text>
+  <text x="326" y="398" class="font item">• L3 独立复核 (auto / core)</text>
+  <rect x="324" y="414" width="206" height="26" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
+  <text x="427" y="431" text-anchor="middle" class="font muted" fill="#92400E">并行时用 --base 隔离工作树</text>
+
+  <!-- Role 3: Codex -->
+  <rect x="580" y="256" width="230" height="196" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
+  <rect x="592" y="268" width="96" height="22" rx="5" fill="#047857"/>
+  <text x="640" y="283" text-anchor="middle" class="font badge" fill="#FFFFFF">技术 · Codex</text>
+  <text x="694" y="283" class="mono muted">gpt-6.3-astra</text>
+  <line x1="592" y1="298" x2="798" y2="298" stroke="#A7F3D0"/>
+  <text x="594" y="318" class="font item">• 定稿前可行性与事前质疑</text>
+  <text x="594" y="338" class="font item">• 默认 L2 全栈端到端实现</text>
+  <text x="594" y="358" class="font item">• 联调、自动化回归与 lint</text>
+  <text x="594" y="378" class="font item">• 接收产品缺陷并定点返修</text>
+  <text x="594" y="398" class="font item">• L3 独立复核 (ui 专项)</text>
+  <rect x="592" y="414" width="206" height="26" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+  <text x="695" y="431" text-anchor="middle" class="font muted" fill="#065F46">按可写路径约束，禁止夹带自评</text>
+
+  <!-- Role 4: DeepSeek -->
+  <rect x="848" y="256" width="228" height="196" rx="10" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.3"/>
+  <rect x="860" y="268" width="106" height="22" rx="5" fill="#BE123C"/>
+  <text x="913" y="283" text-anchor="middle" class="font badge" fill="#FFFFFF">评估 · DeepSeek</text>
+  <text x="973" y="283" class="mono" style="font-size:10.5px;fill:#475569;">v4-flash / dsh</text>
+  <line x1="860" y1="298" x2="1064" y2="298" stroke="#FECDD3"/>
+  <text x="862" y="318" class="font item">• 独立新会话，盲态核验</text>
+  <text x="862" y="338" class="font item">• 只看脱敏原话 + AC + 构建</text>
+  <text x="862" y="358" class="font item">• 实机操作与 Computer Use</text>
+  <text x="862" y="378" class="font item">• 逐条输出 report.md 与证据</text>
+  <text x="862" y="398" class="font item">• 不改业务代码，只写报告</text>
+  <rect x="860" y="414" width="204" height="26" rx="6" fill="#FFFFFF" stroke="#FECDD3"/>
+  <text x="962" y="431" text-anchor="middle" class="font muted" fill="#9F1239">无证据写阻塞 · 没跑写未测</text>
+
+  <!-- Forward Arrows between Roles -->
+  <line x1="274" y1="330" x2="310" y2="330" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="542" y1="330" x2="578" y2="330" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="810" y1="330" x2="846" y2="330" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrBlue)"/>
+
+  <!-- Feedback Loop Bar at bottom of Section 2 -->
+  <!-- Defect Return: DeepSeek -> Codex -->
+  <path d="M 930 452 L 930 478 L 695 478 L 695 456" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrRose)"/>
+  <rect x="730" y="466" width="176" height="22" rx="11" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="818" y="481" text-anchor="middle" class="font flow-lbl" fill="#BE123C">产品缺陷 → 发回实现者返修</text>
+
+  <!-- Dispute / Pass Return: DeepSeek -> Fable -->
+  <path d="M 992 452 L 992 508 L 159 508 L 159 456" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <rect x="260" y="496" width="388" height="22" rx="11" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="454" y="511" text-anchor="middle" class="font flow-lbl" fill="#065F46">通过 / 口径争议 → 回交 Fable 与用户裁决（连续失败 3 次熔断停机）</text>
+</svg>

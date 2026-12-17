@@ -19,7 +19,7 @@
 | 软件工程 | 已启用 | [engineering](../workflows/development/README.md) · [协作](../workflows/collaboration/README.md) | Git、GitHub、Orca、DSH | `--profile developer` |
 | 3D 建模与动画 | 已启用 | [3d-art](3d-art/good-modeling/SKILL.md) | Blender MCP、Sculta、FFmpeg（`connectors/3d`） | `--profile 3d-art` |
 | 机械与 CAD | 已启用 | [mechanical-design](mechanical-engineering/mechanical-design/SKILL.md) | [cad-sketch](../applications/cad/cad-sketch/SKILL.md)、FreeCAD / AutoCAD / SolidWorks | `--profile mechanical` |
-| 嵌入式与硬件电路 | 演进预留 | 待实战沉淀（`domains/embedded-hardware/`） | 随真实项目补充工具与连接器 | 按需新增 |
+| 嵌入式与硬件电路 | 已启用（探索起步） | [embedded-dev](embedded-hardware/embedded-dev/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC（`connectors/embedded`） | `--profile embedded` |
 | 新学领域 | 持续演进 | 由 `good-learning` 学习并经实战验证后孵化 | 按领域需求登记到 `connectors/` | 按需新增 |
 
 ## 从 `good-learning` 演进为新领域线

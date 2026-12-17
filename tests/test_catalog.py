@@ -15,6 +15,8 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(catalog.owner(item.relative_to(install.SKILL_ROOT) / "SKILL.md"), item.name)
         for name in data["profiles"]:
             self.assertTrue(catalog.select(data, items, name))
+        embedded = {p.name for p in catalog.select(data, items, "embedded")}
+        self.assertTrue({"embedded-dev", "good-learning", "knowledge-map"}.issubset(embedded))
         with self.assertRaises(ValueError):
             catalog.select(data, items, "unknown")
 

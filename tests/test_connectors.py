@@ -14,6 +14,8 @@ class ConnectorsTest(unittest.TestCase):
             self.assertIn(("desktop", "FreeCAD", None), entries)
             self.assertIn(("3d", "Blender", None), entries)
             self.assertIn(("3d", "Sculta", None), entries)
+            self.assertIn(("embedded", "ESP-IDF", None), entries)
+            self.assertIn(("embedded", "CMake", None), entries)
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
             self.assertIn("未找到", vault_status(vault))

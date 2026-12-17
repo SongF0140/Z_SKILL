@@ -128,6 +128,15 @@
         "建模入口",
         "三模式"
       ]
+    },
+    "embedded-dev": {
+      "category": "domains/embedded-hardware",
+      "tags": [
+        "嵌入式",
+        "硬件",
+        "ESP32",
+        "通信协议"
+      ]
     }
   },
   "profiles": {
@@ -158,6 +167,10 @@
     "3d-art": [
       "good-learning",
       "good-modeling"
+    ],
+    "embedded": [
+      "good-learning",
+      "embedded-dev"
     ]
   }
 }
