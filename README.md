@@ -1,5 +1,15 @@
 # z_SKILL
 
+## 学习与能力目录
+
+在新会话说「带我学一个新领域」或「继续上次的 RAG」。[good-learning](workflows/learning/good-learning/SKILL.md) 先做单题校准，在探索、系统、项目、应试、研究和答疑中选路径。知识地图先读取原图，再在独立轨迹上增量学习。安装组合、连接器检查和恢复方法见[能力目录](registry/README.md)。学习进度另见[评测室](evals/README.md)。
+
+## 一句话开始工程需求
+
+讲清你想改变的结果即可。AI 根据现有项目补齐[功能交付单](engineering/owner-engineering-playbook/assets/功能交付模板.md)，把实现步骤与验收编号对应起来。[续学示例](engineering/owner-engineering-playbook/assets/功能交付示例.md)展示从原话到可复测标准的全过程。单模型和 Orca 共用一份，审查时另记证据。
+
+学习入口已整合李继刚的伴读、概念拆解、体验教学、机制研究、关系图。[五个方法与许可](workflows/learning/good-learning/README.md)随技能离线提供，个人学习记录存入自己的笔记库。
+
 ## Windows 快速安装
 
 准备 [Python 3.10+](https://www.python.org/downloads/) 和至少一个已启动过的客户端。用 [Git](https://git-scm.com/downloads) 克隆一次到长期保留的目录，双击 [setup.cmd](setup.cmd)。只体验也可解压 ZIP，但 ZIP 没有 Git 历史。重开客户端会话确认技能出现。

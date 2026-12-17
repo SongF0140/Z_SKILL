@@ -27,6 +27,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tools import catalog as registry
+
 SKILL_ROOT = Path(__file__).resolve().parent
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "node_modules")
 
@@ -70,9 +72,10 @@ def scope_dir(scope: str) -> Path:
 
 
 def discover() -> list[Path]:
-    """找出 z_SKILL 下所有含 SKILL.md 的目录（按 <分类>/<skill> 两层的约定）。"""
-    found = sorted(md.parent for section in ('documents', 'engineering', 'knowledge')
-                   for md in (SKILL_ROOT / section).glob('*/SKILL.md') if md.is_file())
+    try:
+        found = sorted(registry.discover(SKILL_ROOT))
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     if not found or len({s.name.casefold() for s in found}) != len(found):
         raise SystemExit('没有找到技能或存在重名技能，请检查源目录。')
     return found
@@ -301,7 +304,30 @@ def main() -> None:
     ap.add_argument("--init", action="store_true", help="只做仓库初始化：启用 .githooks 提交门禁")
     ap.add_argument("--protocol", action="store_true", help="只同步开场协议到各 harness 的全局指令文件")
     ap.add_argument("--workspace", help="额外把协议写进该目录的 AGENTS.md（DSH 按工作区加载指令文件）")
+    ap.add_argument('--profile', help='按能力组合安装，包含依赖')
+    ap.add_argument('--relink-from', type=Path, help='仅替换指向指定旧源的单个入口，保留旧链接')
+    ap.add_argument('--list', action='store_true', help='查看分类、源路径和组合')
+    ap.add_argument('--doctor', action='store_true', help='只读诊断连接器')
+    ap.add_argument('--vault', type=Path, help='配合 --doctor 检查笔记库')
     a = ap.parse_args()
+    if a.doctor:
+        from tools import check_connectors
+        return check_connectors.main(['--vault', str(a.vault)] if a.vault else [])
+    if a.vault:
+        ap.error('--vault 仅配合 --doctor 使用')
+    if a.relink_from and (not a.skill or (not a.dest and a.scope in ('auto', 'all')) or
+                          a.check or a.copy or a.backup_existing or a.list or a.force):
+        ap.error('--relink-from 需要 --skill 和一个确定的 --scope 或 --dest，不能混用其他安装模式')
+    if a.profile is not None and (a.skill is not None or a.init or a.setup or a.protocol or a.list):
+        ap.error('--profile 不与 --skill、--init、--setup、--protocol、--list 合用')
+    if a.list:
+        data = registry.catalog(SKILL_ROOT)
+        for src in discover():
+            info = data["skills"].get(src.name, {})
+            print(info.get('category', '未分类'), src.name, ' '.join(info.get('tags', [])), src.relative_to(SKILL_ROOT))
+        for name, members in data["profiles"].items():
+            print(name, ', '.join(members))
+        return
     if a.skill is not None and (a.init or a.protocol or a.setup):
         ap.error('--skill 仅用于技能安装与检查，不能与 --init、--protocol 或 --setup 合用')
     if a.backup_existing and (a.copy or a.check or a.init or a.protocol):
@@ -320,6 +346,11 @@ def main() -> None:
 
     catalog = discover()
     skills = [s for s in catalog if a.skill is None or s.name == a.skill]
+    if a.profile is not None:
+        try:
+            skills = registry.select(registry.catalog(SKILL_ROOT), catalog, a.profile)
+        except (ValueError, KeyError, OSError) as exc:
+            ap.error(str(exc))
     if not skills:
         ap.error(f'找不到技能 {a.skill!r}，可选：' + ', '.join(s.name for s in catalog))
 
@@ -385,6 +416,12 @@ def main() -> None:
         for s in skills:
             target = root / s.name
             st = status(s, target)
+            if a.relink_from and st != expected:
+                if not _is_linklike(target) or status(a.relink_from, target) != 'linked':
+                    ap.error('旧链接目标不匹配，拒绝更改')
+                replace_skill(s, target, link=True, keep=True)
+                print(f'已切换并保留旧入口 {target}')
+                continue
             if st == expected:
                 print(f"   = 跳过（已一致）  {s.name}")
                 continue

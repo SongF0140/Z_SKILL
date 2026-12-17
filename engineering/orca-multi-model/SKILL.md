@@ -18,6 +18,8 @@ description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协
 
 ## 讨论与定稿
 
+已有统一功能交付单时，跳过下方 init 和重复填表。每份 brief 加相同的 `--feature R-012-resume.md`，从目标项目 specs/requirements 读取该文件，需安装同级 owner-engineering-playbook。核实定稿、角色边界和整合入口后才派工。项目进度沿用 specs/status.md，派工回执可写 docs/orca/status.md 并在项目进度中链接。旧流程仍可读取原 spec.md 和 acceptance.md。
+
 1. 读目标项目规则、`specs/status.md` 或最近决策、已存在的 `docs/orca/status.md`。续做先核对已派任务和证据，避免重复发起。已有规格仍为依据，只摘录本轮必要内容并注明来源及版本。
 2. Fable 先弄清用户、场景和目标。新项目给三个有实质差异的方向与代价，已选方向直接细化。用一个具体操作说明界面怎样变化、失败后如何恢复，和用户确认取舍。
 3. 获准在项目落盘时，用 Python 3.10+ 运行本技能的 [team.py](scripts/team.py)。下文 `TEAM` 替换为脚本的绝对路径，在业务项目根目录执行。脚本不派工、不操作 Git。

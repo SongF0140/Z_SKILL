@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/lijigang/ljg-skills",
+  "branch": "md",
+  "revision": "c84ca0d027db6442d408f1124d8553dcc6b2b29d",
+  "files": {
+    "LICENSE": {
+      "path": "LICENSE",
+      "source_sha256": "24807dd5a0d4ef9f3c94e197e80ad2b6198b3381339b9bc3ab78cfc36eee4502",
+      "local_sha256": "24807dd5a0d4ef9f3c94e197e80ad2b6198b3381339b9bc3ab78cfc36eee4502"
+    },
+    "ljg-learn/method.md": {
+      "path": "skills/ljg-learn/SKILL.md",
+      "source_sha256": "a478b2c4944650d45f46411cb4a95be625490f49c376e76be24f4ffb88860ba2",
+      "local_sha256": "1e8b959d1dc1102e67ccb43d4c4a9253d20bec3bf334ec69d2d2012864e49f91"
+    },
+    "ljg-map/Examples.md": {
+      "path": "skills/ljg-map/Examples.md",
+      "source_sha256": "7fb867293472831f6944632a786a2985d4fca070ad385751eed1aaf73f591138",
+      "local_sha256": "7fb867293472831f6944632a786a2985d4fca070ad385751eed1aaf73f591138"
+    },
+    "ljg-map/method.md": {
+      "path": "skills/ljg-map/SKILL.md",
+      "source_sha256": "01e771e77553094a45e92dcff98c66ee226f204f2465a913a0f1e0b3bf2fc70e",
+      "local_sha256": "01e771e77553094a45e92dcff98c66ee226f204f2465a913a0f1e0b3bf2fc70e"
+    },
+    "ljg-map/Workflows/Map.md": {
+      "path": "skills/ljg-map/Workflows/Map.md",
+      "source_sha256": "e1ea4be0bec5e1eb75e685fa8d01fff59a459252cded01af30499c12544e2fdd",
+      "local_sha256": "e1ea4be0bec5e1eb75e685fa8d01fff59a459252cded01af30499c12544e2fdd"
+    },
+    "ljg-mechanism/method.md": {
+      "path": "skills/ljg-mechanism/SKILL.md",
+      "source_sha256": "fdc947928969431b373f5d3a5c47bb841008e118ceecfc827f1fb4de453eaf2a",
+      "local_sha256": "fdc947928969431b373f5d3a5c47bb841008e118ceecfc827f1fb4de453eaf2a"
+    },
+    "ljg-mechanism/Workflows/DiscoverMechanism.md": {
+      "path": "skills/ljg-mechanism/Workflows/DiscoverMechanism.md",
+      "source_sha256": "47793ec8508cfc33b41d748b2b24a570360061c16b3ff317c081ccfd241997a4",
+      "local_sha256": "47793ec8508cfc33b41d748b2b24a570360061c16b3ff317c081ccfd241997a4"
+    },
+    "ljg-read/method.md": {
+      "path": "skills/ljg-read/SKILL.md",
+      "source_sha256": "9d43696fda001c439971dc9feaa6219ff57ea4c0a56713a71d0e2dc653da11af",
+      "local_sha256": "9d43696fda001c439971dc9feaa6219ff57ea4c0a56713a71d0e2dc653da11af"
+    },
+    "ljg-teach/method.md": {
+      "path": "skills/ljg-teach/SKILL.md",
+      "source_sha256": "4779426d84bff6e96273ca538e800bbdff4c68bb22b8203dcf3d92c475d7b31f",
+      "local_sha256": "4779426d84bff6e96273ca538e800bbdff4c68bb22b8203dcf3d92c475d7b31f"
+    }
+  }
+}

@@ -24,9 +24,9 @@ class EvolutionTest(unittest.TestCase):
         self.root = Path(tmp.name)
         self.git('init', '-q')
         self.git('config', 'core.hooksPath', '.githooks')
-        for path in ('.githooks/pre-commit', 'tools/check_evolution.py'):
+        for path in ('.githooks/pre-commit', 'tools/check_evolution.py', 'tools/catalog.py'):
             target = self.root / path
-            target.parent.mkdir()
+            target.parent.mkdir(exist_ok=True)
             shutil.copyfile(ROOT / path, target)
             target.chmod(0o755)
         self.log = self.root / 'evolution-log.md'

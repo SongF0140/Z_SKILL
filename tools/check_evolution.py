@@ -4,8 +4,13 @@ import subprocess
 import sys
 from datetime import date
 
+if __package__:
+    from .catalog import owner
+else:
+    from catalog import owner
+
 LOG = 'evolution-log.md'
-SECTIONS = {'documents', 'engineering', 'knowledge'}
+
 
 
 def git(*args):
@@ -17,9 +22,8 @@ def check(base=None, head=None):
     paths = git('diff', '--no-renames', '--name-only', '-z', *refs, '--').split('\0')
     changed = {}
     for path in paths:
-        parts = path.split('/')
-        if len(parts) >= 3 and parts[0] in SECTIONS:
-            changed.setdefault(parts[1], path)
+        if name := owner(path):
+            changed.setdefault(name, path)
     if not changed:
         return
     if LOG not in paths:

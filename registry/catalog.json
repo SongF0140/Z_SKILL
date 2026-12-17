@@ -1,0 +1,120 @@
+{
+  "skills": {
+    "agents-md-guard": {
+      "category": "workflows/development",
+      "tags": [
+        "门禁"
+      ]
+    },
+    "owner-engineering-playbook": {
+      "category": "workflows/development",
+      "tags": [
+        "软件工程"
+      ]
+    },
+    "orca-multi-model": {
+      "category": "workflows/collaboration",
+      "tags": [
+        "派工",
+        "验收"
+      ]
+    },
+    "lab-report-docx": {
+      "category": "deliverables",
+      "tags": [
+        "报告"
+      ]
+    },
+    "demo-video": {
+      "category": "deliverables",
+      "tags": [
+        "录像"
+      ],
+      "optional": true
+    },
+    "dsh-plugin-runtime-diagnosis": {
+      "category": "connectors/runtime",
+      "tags": [
+        "DSH"
+      ]
+    },
+    "knowledge-map": {
+      "category": "workflows/learning",
+      "tags": [
+        "Obsidian",
+        "领域地图"
+      ]
+    },
+    "study-material-workflow": {
+      "category": "workflows/learning",
+      "requires": [
+        "knowledge-map"
+      ],
+      "tags": [
+        "学习"
+      ]
+    },
+    "domain-learning": {
+      "category": "workflows/learning",
+      "requires": [
+        "knowledge-map"
+      ],
+      "tags": [
+        "学习"
+      ]
+    },
+    "good-learning": {
+      "category": "workflows/learning",
+      "requires": [
+        "domain-learning",
+        "study-material-workflow"
+      ],
+      "tags": [
+        "学习"
+      ]
+    },
+    "mechanical-design": {
+      "category": "domains/mechanical-engineering",
+      "tags": [
+        "设计意图",
+        "机械"
+      ]
+    },
+    "cad-sketch": {
+      "category": "applications/cad",
+      "tags": [
+        "CAD",
+        "草图"
+      ],
+      "requires": [
+        "mechanical-design"
+      ]
+    }
+  },
+  "profiles": {
+    "core": [
+      "agents-md-guard",
+      "owner-engineering-playbook"
+    ],
+    "developer": [
+      "owner-engineering-playbook",
+      "agents-md-guard",
+      "orca-multi-model",
+      "dsh-plugin-runtime-diagnosis"
+    ],
+    "creator": [
+      "lab-report-docx"
+    ],
+    "student": [
+      "good-learning"
+    ],
+    "researcher": [
+      "good-learning",
+      "lab-report-docx"
+    ],
+    "mechanical": [
+      "good-learning",
+      "cad-sketch"
+    ]
+  }
+}

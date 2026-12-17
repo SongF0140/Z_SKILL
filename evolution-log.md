@@ -23,3 +23,15 @@
 | 2026-12-15 | owner-engineering-playbook | 按风险分级验收，区分项目示例与通用规则，增加只读知识复核和退役流程 | protocol/开场协议.md、SKILL.md、references/知识复核.md、tools/review_knowledge.py |
 | 2026-12-18 | orca-multi-model | 新增 Orca 四模型协作与单技能安装。离线复现了同轮换规格和空验收项仍能生成任务书，改为检查摘要、编号与正文。Orca 1.4.312 实测 DSH 返回提供方和模型组成的数组字符串，按完整 ID 核对。10 项专项测试和本机 doctor 通过，未做真实派工和桌面实测。 | engineering/orca-multi-model/、install.py、tests/test_orca_multi_model.py、tests/test_install.py、README.md、INSTALL.md |
 | 2026-12-18 | orca-multi-model | 分级选角、初验隐藏实现方案、按共同提交预览独立工作树、两次失败复盘与三次阻断。用临时项目和五项历史场景验证，独立记录模型试验，未派工。 | engineering/orca-multi-model/、evals/、tests/test_orca_multi_model.py、tests/test_lab.py、.github/workflows/quality.yml |
+| 2026-12-18 | knowledge-map | 旧导航生成器直接重写同名文件，现拒绝覆盖。学习模式只读旧图、增量写独立轨迹，保留人工修改。两个真实主题的六张图在临时副本测试中哈希未变。 | knowledge/knowledge-map、tests/test_learning.py、evals/learning.py |
+| 2026-12-18 | good-learning | 整合 MIT 应试模块与六模式单题校准，新增分类、组合与定向保留旧链接迁移。 | workflows/learning/good-learning、protocol、registry、install.py、tools、tests |
+| 2026-12-18 | domain-learning | 将选择、解释、反例和迁移复测接入非应试教学，按证据跟踪七日复测。 | workflows/learning/domain-learning、evals、tests/test_outcomes.py |
+| 2026-12-18 | study-material-workflow | 按本库学习入口转交，不再优先使用旧的外置应试路径。 | knowledge/study-material-workflow |
+| 2026-12-18 | mechanical-design | 将对称双孔板的尺寸约束与软件命令分离，添加设计变式。 | domains/mechanical-engineering/mechanical-design |
+| 2026-12-18 | cad-sketch | 加入可重跑的参数化 SVG 练习，验证两种板宽和孔相切等非法输入。 | applications/cad/cad-sketch、tests/test_plate.py |
+| 2026-12-18 | good-learning | 引入李继刚 md 分支 c84ca0d 的五个方法及 MIT 许可，统一保存位置，校验文件摘要和篡改拒绝。 | workflows/learning/good-learning、tests/test_ljg.py |
+| 2026-12-18 | domain-learning | 教学按需读伴读、拆概念、机制、地图和体验教学方法，沿用同课目标。 | workflows/learning/domain-learning/SKILL.md |
+| 2026-12-18 | study-material-workflow | 已取到正文的学习任务从来源定位转入伴读、关系判断和练习。 | knowledge/study-material-workflow/SKILL.md |
+| 2026-12-18 | knowledge-map | 新增带条件和依据的关系记录，临时库验证更新关系保留旧图与掌握度，错误引用被拦截。 | knowledge/knowledge-map、tests/test_ljg.py |
+| 2026-12-18 | owner-engineering-playbook | 将需求简报并入单份交付模板，修正重复提问和自动提交冲突。补充白话复述、术语、理想结果与证据。缺少覆盖的验收项由脚本拦截。 | protocol、engineering/owner-engineering-playbook、tests/test_feature.py |
+| 2026-12-18 | orca-multi-model | 直接读取统一交付单。临时空项目曾因 briefs 父目录缺失而失败，补建目录后实现者和验收者可按同一份标准分开交接。 | engineering/orca-multi-model、tests/test_feature.py |

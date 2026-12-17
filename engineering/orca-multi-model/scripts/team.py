@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -160,7 +161,13 @@ def brief(root, args):
                 raise ValueError("本地找不到指定的基线提交")
             placement = f"new-child --name r{number}-{role}-{args.base[:8]} --base-branch {args.base}"
     folder = local(root, "docs/orca")
-    spec, ac = snapshot(folder)
+    if args.feature:
+        reader = ASSETS.parents[1] / "owner-engineering-playbook/scripts/检查/feature.py"
+        if not reader.is_file():
+            raise ValueError("请同时安装 owner-engineering-playbook 以读取统一模板")
+        spec, ac = runpy.run_path(str(reader))["snapshot"](root, args.feature)
+    else:
+        spec, ac = snapshot(folder)
     contract = [spec, ac, args.level, args.scope, args.base, args.approval, args.failures, args.diagnosis]
     digest = hashlib.sha256(json.dumps(contract).encode()).hexdigest()[:12]
     body = spec + "\n\n" + ac + "\n"
@@ -188,7 +195,7 @@ def brief(root, args):
             instructions += f"\n返修复盘与新实验：{args.diagnosis}"
     rel = f"docs/orca/briefs/r{number}-{role}.md"
     path = local(root, rel)
-    path.parent.mkdir(exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         raise ValueError(f"{rel} 已存在，先核对原任务和回执，返修请用新轮次")
     for other in path.parent.glob(f"r{number}-*.md"):
@@ -218,6 +225,7 @@ def main(argv=None):
     task = commands.add_parser("brief", help="归档单个任务说明并预览命令，不派工")
     task.add_argument("project", type=Path)
     task.add_argument("role", choices=[r for r in ROLES if r != "coordinator"])
+    task.add_argument("--feature", help="直接读取 specs/requirements 下的功能交付文件名")
     task.add_argument("--round", type=int, required=True)
     task.add_argument("--build", help="整合版本与实际入口，验收必填")
     for mode in (plan, task, check):

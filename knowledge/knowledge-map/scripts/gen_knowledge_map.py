@@ -268,7 +268,11 @@ def main():
 
     if ov:
         sys.exit(f'重叠 {ov}，未写入，请拆分子图')
-    Path(out).write_text(json.dumps(doc, ensure_ascii=False), encoding='utf-8')
+    try:
+        with Path(out).open('x', encoding='utf-8') as stream:
+            json.dump(doc, stream, ensure_ascii=False)
+    except FileExistsError:
+        sys.exit('已有全景图，使用 learn.py 续图，或另选目录生成新版本')
     print(f"图: {out}")
     print(f"板块 {nb} | 子节点 {ns} | 矩形 {len(rects)} | 重叠 {ov}")
 

@@ -4,6 +4,11 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from .catalog import discover
+else:
+    from catalog import discover
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -25,11 +30,10 @@ def classify(header: str, today: date) -> str:
 
 
 def scan(root: Path, today: date):
-    for section in ('documents', 'engineering', 'knowledge'):
-        for skill in sorted((root / section).glob('*/SKILL.md')):
-            for path in sorted((skill.parent / 'references').rglob('*.md')):
-                with path.open(encoding='utf-8-sig') as doc:
-                    yield path.relative_to(root), classify(doc.readline(), today)
+    for skill in discover(root):
+        for path in sorted((skill / 'references').rglob('*.md')):
+            with path.open(encoding='utf-8-sig') as doc:
+                yield path.relative_to(root), classify(doc.readline(), today)
 
 
 def main():

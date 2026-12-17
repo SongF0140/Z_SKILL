@@ -1,9 +1,22 @@
 ---
 name: owner-engineering-playbook
-description: Owner's engineering judgment, project kickoff and PR workflow with self-check scripts. Use at session start, when starting a new project, judging acceptance failures, or preparing a PR. Do not use for generic coding help.
+description: 用户描述新产品、项目或功能需求时，从自然语言整理需求、实现步骤和验收标准。也用于项目启动、工程判断、验收整改及 PR 自检。普通编程问答不强制建档。
 ---
 
 # 业主工程判断手册
+
+## 一句话需求入口
+
+用户直接描述想做的事即可。按[需求对话协议](references/需求对话协议.md)提取已知事实、推荐最小闭环，只问影响范围或验收的缺口。L0/L1 不强制建档。L2/L3 优先沿用项目已有规格；无现成结构时，按[功能交付模板](assets/功能交付模板.md)整理一份，参照[已填示例](assets/功能交付示例.md)。只讨论时在对话展示草案。每个 T 对应一个或多个 AC，验收人不接收实现者自评。
+
+获准写入项目后，以下 FEATURE 替换成本技能 scripts/检查/feature.py 的绝对路径。new 只创建草案，AI 负责补全。核对用户决定后填写定稿依据，不能根据脚本成功推定获批。按需复制 T 和 AC 小节并顺序编号。每个 AC 的五个字段各写一行，证据放实际路径或操作方法，长说明可链接附件。
+
+```text
+python -X utf8 "FEATURE" new . R-012-resume.md --request "继续学习时找回上次的卡点"
+python -X utf8 "FEATURE" check . R-012-resume.md
+```
+
+按依赖顺序实现并逐步验证。实测结果另写[审查记录](assets/审查记录模板.md)，用同一 AC 编号对照。需要 Orca 时给 team.py brief 添加 `--feature R-012-resume.md`，无需另抄规格。需求变更后重核相关步骤、测试与 AC，派工另开轮次。
 
 只放硬规则、速查与索引；通用知识在 `references/` 根目录，通用踩坑按分类放 `references/通用踩坑/`，项目专属内容放 `references/板块/`。
 
@@ -99,7 +112,7 @@ scripts/
 ├── 日志/    new_run_log.py（运行日志 + 问题总结）
 ├── 压测/    preflight-load-test.ps1（token/后端/worker/端口/访问日志）
 ├── 冒烟/    smoke-backend.ps1  smoke-frontend.ps1  smoke-agent.ps1
-└── 检查/    check-repo-hygiene.ps1  check-review-record.ps1  check-evidence-freshness.ps1
+└── 检查/    feature.py  check-repo-hygiene.ps1  check-review-record.ps1  check-evidence-freshness.ps1
 ```
 
 新增脚本时放进对应目录，并同步 `scripts/骨架/scaffold_skill.py` 的清单与本节。
@@ -171,7 +184,7 @@ scripts/
 - [审查记录模板](./assets/审查记录模板.md)：设计依据 / 验证记录 / 决策说明。
 - [方案评估模板](./assets/方案评估模板.md)：领域速览 / 三方案对比 / 推荐 / 本机验证 / 代价与确认。
 - [问题总结模板](./assets/问题总结模板.md)：每个功能的结论、阻塞、根因与下一步。
-- [需求简报模板](./assets/需求简报模板.md)：grill 结束后的固定格式。
+- [功能交付模板](./assets/功能交付模板.md)和[示例](./assets/功能交付示例.md)适用于单模型和多模型协作。
 - [决策日志模板](./assets/决策日志模板.md)：背景 / 选项与代价 / 结论 / 待验证。
 - [ADR模板](./assets/ADR模板.md)：决策、后果、放弃方案、影响面。
 - [PR描述模板](./assets/PR描述模板.md)：变更摘要、证据、回滚、未覆盖项。

@@ -4,7 +4,7 @@
 
 ## 这是什么
 
-技能来自 `documents/`、`engineering/`、`knowledge/` 三个分类目录，每个技能目录一个 `SKILL.md`。
+技能按[能力目录](registry/README.md)分类。旧路径保持兼容，新技能使用分层目录，每个技能目录一个 `SKILL.md`。查看 `python -X utf8 install.py --list`，首次安装先初始化门禁。仅装学习组合用 `python -X utf8 install.py --profile student`，再加 `--check` 核对。组合包含依赖，单个 --skill 仍保持精确筛选。
 默认逐技能链接到原仓库。各客户端在权限范围内共享写入。提交更新请用 Git 克隆版。
 
 ## 三步，按顺序
