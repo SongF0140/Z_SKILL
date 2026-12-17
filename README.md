@@ -39,13 +39,13 @@ z_SKILL/
 
 ## Orca 四模型协作
 
-在源库根目录运行 `python install.py --skill orca-multi-model`，再用 `python install.py --skill orca-multi-model --check` 核对链接。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py doctor` 检查 Orca 本机运行时、模型目录和桌面能力。
+在源库根目录运行 `python install.py --skill orca-multi-model`，再用 `python install.py --skill orca-multi-model --check` 核对链接。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py doctor` 检查本轮所需模型和桌面能力。加 `--scope full` 检查全部四个模型。
 
-在目标项目的 Orca 工作区打开 Fable 5.2 会话，说「用 orca-multi-model 和我讨论这个功能的产品与交互方案，定稿前不派工」。Fable 维护规格和验收清单，Codex 实现核心逻辑，Gemini 做前端，DeepSeek 在整合版本上做独立验收。详见[协作技能](engineering/orca-multi-model/SKILL.md)。
+在目标项目的 Orca 工作区打开 Fable 5.2 会话，说「用 orca-multi-model 和我讨论这个功能的产品与交互方案，定稿前不派工」。Fable 维护规格和验收清单，默认由 Codex 全栈交付、DeepSeek 独立验收。Gemini 可给第二方案或负责专项视觉。重大任务另做事前质疑与独立复核。详见[协作技能](engineering/orca-multi-model/SKILL.md)。
 
 ## 工作流评测室
 
-用 `python -X utf8 evals/lab.py check` 运行五个离线参考场景。按[评测室指南](evals/README.md)固定 4 组 × 5 题 × 3 次试验计划，记录验收证据、人工时间、漏检和成本。脚本不会自动派工。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py plan --level L2 --scope core` 预览本轮所需角色。
+用 `python -X utf8 evals/lab.py check` 运行五个离线参考场景。按[评测室指南](evals/README.md)固定 4 组 × 5 题 × 3 次试验计划，记录验收证据、人工时间、漏检和成本。脚本不会自动派工。用 `python -X utf8 engineering/orca-multi-model/scripts/team.py plan` 预览默认分工。岗位盲测另用 `python evals/roles.py list` 查看七类试题。
 
 ## 知识地图与工程判断
 

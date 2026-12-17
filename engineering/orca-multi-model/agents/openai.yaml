@@ -1,4 +1,4 @@
 interface:
   display_name: "Orca 四模型协作"
-  short_description: "用 Fable 讨论产品，分派 Codex 和 Gemini 实现，由 DeepSeek 独立验收"
-  default_prompt: "用 $orca-multi-model 和我讨论当前项目的产品方案，先不派工。"
+  short_description: "Fable 梳理目标，Codex 全栈交付，Gemini 按需提案或做视觉，DeepSeek 独立验收"
+  default_prompt: "用 $orca-multi-model 和我讨论当前项目的产品方案，先按 Fable 产品设计开场询问是否采访，等我回答，不派工。"

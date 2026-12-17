@@ -35,3 +35,5 @@
 | 2026-12-18 | knowledge-map | 新增带条件和依据的关系记录，临时库验证更新关系保留旧图与掌握度，错误引用被拦截。 | knowledge/knowledge-map、tests/test_ljg.py |
 | 2026-12-18 | owner-engineering-playbook | 将需求简报并入单份交付模板，修正重复提问和自动提交冲突。补充白话复述、术语、理想结果与证据。缺少覆盖的验收项由脚本拦截。 | protocol、engineering/owner-engineering-playbook、tests/test_feature.py |
 | 2026-12-18 | orca-multi-model | 直接读取统一交付单。临时空项目曾因 briefs 父目录缺失而失败，补建目录后实现者和验收者可按同一份标准分开交接。 | engineering/orca-multi-model、tests/test_feature.py |
+| 2026-12-18 | orca-multi-model | Fable 开始产品设计或切换新想法时先原样询问是否采访，续谈和执行不重复问。同步全局协议、技能入口与启动提示。 | protocol/开场协议.md、engineering/orca-multi-model/ |
+| 2026-12-18 | orca-multi-model | 旧默认让紧耦合功能多一次交接。默认改为全栈交付和独立验收，显式 full 才拆分。事前独立提案与质疑单列，L3 复核核对同一构建。岗位盲测分开统计漏检和误报，收益待实测。 | engineering/orca-multi-model、tests/test_orca_multi_model.py、evals/roles.py、tests/test_roles.py |

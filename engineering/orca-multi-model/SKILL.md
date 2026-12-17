@@ -1,6 +1,6 @@
 ---
 name: orca-multi-model
-description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协作。用于讨论产品设计、按契约分派技术和前端任务、独立评估与 computer use 验收、返修复测或恢复这一流程。普通单模型开发和 Orca 插件开发无需启用。
+description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协作。用于讨论产品设计、定稿前独立提案和质疑、按任务分派全栈或专项工作、独立评估与 computer use 验收、返修复测或恢复这一流程。普通单模型开发和 Orca 插件开发无需启用。
 ---
 
 # Orca 四模型协作
@@ -9,14 +9,22 @@ description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协
 
 | 角色 | Orca agent 与指定模型 | 负责范围 |
 |---|---|---|
-| 协调 | `claude` · `claude-fable-5-2` | 和用户讨论产品及设计、维护规格与验收标准、派工、整合与复盘 |
-| 技术 | `codex` · `gpt-6.3-astra` | 核心实现、接口和对应测试 |
-| 前端 | `antigravity` · `gemini-4-neon` | 交互、视觉、状态和前端测试 |
+| 协调 | `claude` · `claude-fable-5-2` | 和用户讨论产品及设计、架构决策、维护规格与验收标准、整合分歧与复盘 |
+| 技术 | `codex` · `gpt-6.3-astra` | 可行性与事前质疑、全栈实现、联调与回归 |
+| 专项 | `antigravity` · `gemini-4-neon` | 独立调研和原型、视觉与交互专项、按需前端测试 |
 | 评估 | `dsh` · `deepseek-official/deepseek-v4-flash` | 独立验收、实机操作、留证与复测，只写报告和证据 |
 
 **入口**　在目标项目的 Orca 工作区使用 Fable 5.2 对话。技能不会切换当前模型。在其他模型中可先检查环境或准备交接材料。需要转交产品讨论时，按用户意愿接续已有 Fable 会话，或按 [本机派工指南](references/orca.md) 开新对话。不能将当前模型冒充指定角色，不能擅自更换模型。
 
 ## 讨论与定稿
+
+Fable 每次开始产品设计讨论或换新产品想法，先执行全局协议的「Fable 产品设计开场」，等用户回答。已经问过就沿用本轮选择。若未加载全局协议，使用以下原话作为开场。
+
+这次要我按下面的方式陪你梳理产品吗？
+
+> 我有个很疯狂的想法，但不知道怎么描述。你先采访我，帮我找到专业术语，基于实际证据判断可行性，然后整理成产品需求、实现流程和验收标准。
+
+同意后逐题采访、补充术语、用证据检验可行性，并整理产品需求、实现流程和验收标准。跳过采访就按现有信息讨论。续谈、派工和验收不重复问。
 
 已有统一功能交付单时，跳过下方 init 和重复填表。每份 brief 加相同的 `--feature R-012-resume.md`，从目标项目 specs/requirements 读取该文件，需安装同级 owner-engineering-playbook。核实定稿、角色边界和整合入口后才派工。项目进度沿用 specs/status.md，派工回执可写 docs/orca/status.md 并在项目进度中链接。旧流程仍可读取原 spec.md 和 acceptance.md。
 
@@ -28,16 +36,29 @@ description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协
    ```
    Fable 填写 `docs/orca/spec.md` 和 `acceptance.md`，移除「〔填写…〕」。逐角色列可写路径，约定接口样例、状态变化、权限和验证命令。每条验收用 `## AC-1 标题` 格式，写前置条件、操作、预期和证据。无关角色注明本轮不派。用户定稿后才填写「定稿依据」，记录实际确认内容。脚本只做格式检查，确认和授权由协调者核对。
 
+### 定稿前独立判断
+
+普通明确任务直接选最少角色。产品探索由 Fable 先独立构思，必要时让 Gemini 给第二种方案。重要产品在定稿前增加 Codex 事前质疑。只有获得准备授权才用以下命令。只讨论时留在对话中。两人使用完全相同的脱敏事实，各开新会话，隐藏推荐方案、评分和别人的结论。材料有变化就换轮次。草案不需要定稿，不授予开发权限。
+
+```text
+python -X utf8 "TEAM" plan --design
+python -X utf8 "TEAM" doctor --design
+python -X utf8 "TEAM" explore . proposal --round 1 --request "用户原话、已有证据、限制"
+python -X utf8 "TEAM" explore . challenge --round 1 --request "用户原话、已有证据、限制"
+```
+
+先独立交回答案，再由 Fable 对照方案、失败条件和最便宜的验证实验。对选定方案另查验收遗漏和回退路径，记录关键分歧、证据及用户决定。重要缺口未解决前不派实现任务。任务书分别在 docs/orca/design 和 docs/orca/briefs，脚本只分开输入，不能阻止共享目录的读取。严谨盲测另用干净环境。
+
 ## 分级与隔离
 
-运行 `python -X utf8 "TEAM" plan --level L2 --scope core` 预览角色。给 plan、doctor 和每份 brief 传相同的等级与范围。省略时沿用 L2 full，默认串行。doctor 在无需桌面操作时可加 `--no-desktop`。
+运行 `python -X utf8 "TEAM" plan --level L2 --scope core` 预览角色。给 plan、doctor 和每份 brief 传相同的等级与范围。省略时用 L2 auto，默认串行。auto 为轻量默认值，由协调者按下表判断并传参，不会读取对话自动猜等级。旧版双实现者命令请显式加 --scope full。doctor 在无需桌面操作时可加 `--no-desktop`。
 
 | 等级 | 工作方式 |
 |---|---|
 | L0 | 当前协调者只读回答，不派工 |
-| L1 | core 只用技术，ui 只用前端，做针对性检查。简单任务直接处理 |
-| L2 | 协调者、指定实现者、独立评估。full 包含两名实现者 |
-| L3 | 在 L2 基础上先独立审查方案和回退路径，由用户决定关键取舍。每份 brief 加 `--approval "确认记录位置"` |
+| L1 | auto 或 core 只用 Codex，ui 只用 Gemini，做针对性检查 |
+| L2 | auto 默认 Codex 端到端实现 + DeepSeek 验收，无需另启协调者。需要 Fable 协调时，core 由 Codex 负责，ui 专项由 Gemini 负责。只有界面可独立交付且接口明确才选 full 双实现者 |
+| L3 | Fable 协调。先独立审查方案和回退路径，由用户决定关键取舍。每份 brief 加 `--review "事前审查位置" --approval "确认记录位置"`。初验外另派 reviewer |
 
 跨端并行时，取已核对的共同提交 `git rev-parse HEAD`，给当轮所有 brief 追加 `--base 完整提交哈希`。两名实现者分别预览 new-child，脚本检查本地提交并为各角色分配不同名称和数据前缀。先在规格写清不重叠的路径、端口、临时目录、构建输出与测试库。启动前核对这些配置确实生效，缺少隔离条件就改为串行。工作树不会自动隔离外部服务或带上未提交代码。协调者在整合区收回并审查两侧改动，重新构建。评估者始终指向整合区 current。
 
@@ -48,13 +69,14 @@ description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协
 | 时点 | 生成任务书并预览命令 |
 |---|---|
 | 契约明确后 | `python -X utf8 "TEAM" brief . implementer --round 1` |
-| 核对技术交付后 | `python -X utf8 "TEAM" brief . frontend --round 1` |
-| 前后端已整合且目标可定位 | `python -X utf8 "TEAM" brief . evaluator --round 1 --build "实际构建标识及测试入口"` |
+| 仅 full 示例，同轮所有命令均加 --scope full | `python -X utf8 "TEAM" brief . frontend --scope full --round 1` |
+| 完成联调和自动化回归后 | `python -X utf8 "TEAM" brief . evaluator --round 1 --build "实际构建标识及测试入口"` |
 
-- 只派本轮需要的角色。实现者任务书含规格和 AC。初验另开独立会话，只给脱敏的用户原始需求、AC、实测入口与必要操作说明。旧项目需在 spec.md 补一行「用户原始需求：…」。将测试数据与启动方法写进 AC 或 --build，禁止夹带实现者自评。脚本核对同轮摘要并拒绝覆盖。核对任务内容、可写范围、敏感信息和目标工作区后，再执行预览的派工命令。任务详情及真实回执记在 status.md。
+- 只派本轮需要的角色。ui 模式仅给 frontend 和 evaluator 添加 --scope ui。实现者任务书含规格和 AC。初验另开独立会话，只给脱敏的用户原始需求、AC、实测入口与必要操作说明。旧项目需在 spec.md 补一行「用户原始需求：…」。将测试数据与启动方法写进 AC 或 --build，禁止夹带实现者自评。脚本核对同轮摘要并拒绝覆盖。核对任务内容、可写范围、敏感信息和目标工作区后，再执行预览的派工命令。任务详情及真实回执记在 status.md。
 - 逐个审阅文件差异、测试及 lint 输出。缺证据或失败先定位并暂停依赖步骤。并行只在需要且能隔离时使用，先把双方改动整合到同一可测版本。工作区中有未提交改动时记录文件差异或构建标识，不能单凭 HEAD 推断版本。
 - DeepSeek 按 [评估说明](assets/evaluator.md) 测真实入口，逐条输出 `reports/orca/r轮次/report.md` 和证据。用户要求实机操作时不以单测代替。产品缺陷发回原实现者，口径争议交给 Fable 和用户决定。修复后重新整合，按原 AC 复测并检查受影响路径。
-- Fable 核对每条 AC、实测版本和证据。全部必验项通过才宣布本板块通过。交付说明包含未测项、阻塞、证据位置和后续决定。未获连续执行授权时等用户确认再进入下一板块。未经明确授权不提交、不推送、不对外发布。
+- L3 另用与 evaluator 一致的参数和 --build 生成 reviewer 任务书。auto/core 由 Gemini 复核，ui 由 Codex 复核，full 由全新 Fable 会话复核。只看原始需求、AC 和构建入口，先在 reports/orca/review-r轮次 独立留证再对照结果。两份报告均通过且风险已由用户确认才能放行。
+- Fable 或当前负责人核对每条 AC、实测版本和证据。全部必验项通过才宣布本板块通过。交付说明包含未测项、阻塞、证据位置和后续决定。未获连续执行授权时等用户确认再进入下一板块。未经明确授权不提交、不推送、不对外发布。
 
 ## 迭代
 

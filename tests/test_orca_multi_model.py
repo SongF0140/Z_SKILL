@@ -52,18 +52,18 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse((self.docs / "spec.md").exists())
 
     def test_draft_and_duplicate_ac_are_blocked(self):
-        self.run_cli("brief", "frontend", "--round", "1", expected=1)
+        self.run_cli("brief", "frontend", "--round", "1", "--scope", "full", expected=1)
         self.approve()
         with (self.docs / "acceptance.md").open("a", encoding="utf-8") as f:
             f.write("\n## AC-1 有结果\n显示列表")
-        self.run_cli("brief", "frontend", "--round", "1", expected=1)
+        self.run_cli("brief", "frontend", "--round", "1", "--scope", "full", expected=1)
         self.assertFalse((self.docs / "briefs").exists())
 
     def test_three_standalone_briefs_without_execution(self):
         self.approve()
         for role in ("implementer", "frontend", "evaluator"):
             extra = ("--build", "build-17 localhost") if role == "evaluator" else ()
-            cmd = self.run_cli("brief", role, "--round", "2", *extra)
+            cmd = self.run_cli("brief", role, "--round", "2", "--scope", "full", *extra)
             agent, model = team.ROLES[role]
             self.assertIn(f"--agent {agent} --model {model}", cmd)
             self.assertIn("--environment local --worktree current", cmd)
@@ -76,7 +76,7 @@ class HandoffTests(unittest.TestCase):
             if role == "evaluator":
                 self.assertIn("build-17 localhost", body)
                 self.assertIn("reports/orca/r2/report.md", body)
-            self.run_cli("brief", role, "--round", "2", *extra, expected=1)
+            self.run_cli("brief", role, "--round", "2", "--scope", "full", *extra, expected=1)
             self.assertEqual(body, path.read_text(encoding="utf-8"))
 
     def test_evaluation_requires_build_and_preserves_reports(self):
@@ -90,12 +90,12 @@ class HandoffTests(unittest.TestCase):
 
     def test_changed_spec_needs_new_round(self):
         self.approve()
-        self.run_cli("brief", "implementer", "--round", "1")
+        self.run_cli("brief", "implementer", "--round", "1", "--scope", "full")
         with (self.docs / "spec.md").open("a", encoding="utf-8") as stream:
             stream.write("\n新增权限要求")
-        self.run_cli("brief", "frontend", "--round", "1", expected=1)
+        self.run_cli("brief", "frontend", "--round", "1", "--scope", "full", expected=1)
         self.assertFalse((self.docs / "briefs/r1-frontend.md").exists())
-        self.run_cli("brief", "frontend", "--round", "2")
+        self.run_cli("brief", "frontend", "--round", "2", "--scope", "full")
 
     def test_empty_acceptance_item_is_not_a_case(self):
         self.approve()
@@ -110,7 +110,42 @@ class HandoffTests(unittest.TestCase):
         self.assertNotIn("frontend", team.routing("L2", "core"))
         self.run_cli("brief", "frontend", "--round", "1", "--scope", "core", expected=1)
         self.run_cli("brief", "implementer", "--round", "1", "--level", "L3", expected=1)
-        self.run_cli("brief", "implementer", "--round", "1", "--level", "L3", "--approval", "ADR-1")
+        self.run_cli("brief", "implementer", "--round", "1", "--level", "L3", "--approval", "ADR-1", expected=1)
+
+    def test_lean_default_and_design_isolation(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(team.main(["plan"]), 0)
+        self.assertEqual(output.getvalue().splitlines()[0], "implementer → evaluator")
+        self.assertEqual(team.routing("L1", "auto"), ("implementer",))
+        flags = ("--round", "1", "--request", "学习进度恢复")
+        self.assertIn("gemini-4-neon", self.run_cli("explore", "proposal", *flags))
+        self.run_cli("explore", "challenge", "--round", "1", "--request", "其他", expected=1)
+        self.assertIn("gpt-6.3-astra", self.run_cli("explore", "challenge", *flags))
+        self.run_cli("explore", "challenge", *flags, expected=1)
+        self.run_cli("brief", "implementer", "--round", "1", expected=1)
+        self.approve()
+        self.run_cli("brief", "implementer", "--round", "1")
+        self.run_cli("brief", "frontend", "--round", "2", expected=1)
+        self.run_cli("brief", "reviewer", "--round", "1", "--build", "b", expected=1)
+
+    def test_fresh_review_on_same_build(self):
+        self.approve()
+        for idx, scope in enumerate(("auto", "core", "ui", "full"), 1):
+            roles = team.routing("L3", scope)
+            self.assertIn("reviewer", roles)
+            for writer in set(roles).intersection(("frontend", "implementer")):
+                self.assertNotEqual(team.assignment("reviewer", scope), team.ROLES[writer])
+            flags = ("--round", str(idx), "--level", "L3", "--scope", scope, "--review", "risk-notes",
+                     "--approval", "ADR-1", "--diagnosis", "private")
+            self.run_cli("brief", "implementer" if scope != "ui" else "frontend", *flags)
+            self.run_cli("brief", "evaluator", *flags, "--build", "b1")
+            self.run_cli("brief", "reviewer", *flags, "--build", "b2", expected=1)
+            self.run_cli("brief", "reviewer", *flags, "--build", "b1")
+            body = (self.docs / f"briefs/r{idx}-reviewer.md").read_text("utf8")
+            self.assertIn(f"review-r{idx}/report.md", body)
+            for hidden in ("GET /items", "private", "ADR-1", "risk-notes"):
+                self.assertNotIn(hidden, body)
 
     def test_requires_independent_request(self):
         self.approve()
@@ -133,11 +168,11 @@ class HandoffTests(unittest.TestCase):
             for role in ("implementer", "frontend"):
                 out = io.StringIO()
                 with redirect_stdout(out):
-                    self.assertEqual(team.main(["brief", str(self.root), role, "--round", "2", "--base", base]), 0)
+                    self.assertEqual(team.main(["brief", str(self.root), role, "--round", "2", "--scope", "full", "--base", base]), 0)
                 self.assertIn(f"new-child --name r2-{role}-{base[:8]} --base-branch {base}", out.getvalue())
                 text = (self.docs / f"briefs/r2-{role}.md").read_text(encoding="utf-8")
                 self.assertIn(f"r2_{role}_{base[:8]}", text)
-        flags = ("brief", "evaluator", "--round", "2", "--build", "integrated-1 localhost")
+        flags = ("brief", "evaluator", "--round", "2", "--scope", "full", "--build", "integrated-1 localhost")
         self.run_cli(*flags, expected=1)
         self.assertIn("--worktree current", self.run_cli(*flags, "--base", base))
 
@@ -193,4 +228,4 @@ class ProbeTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()),
                 redirect_stderr(io.StringIO()),
             ):
-                self.assertEqual(team.main(["doctor"]), 0 if case == "ok" else 1)
+                self.assertEqual(team.main(["doctor", "--scope", "full"]), 0 if case == "ok" else 1)
