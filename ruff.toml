@@ -1,0 +1,4 @@
+# Ruff 配置：固定最低支持版本为 Python 3.10（见 README 与 CI 矩阵）。
+# 不固定时，ruff 会按运行它的解释器推断目标版本：本地/CI 的 3.10 任务不报 UP017，
+# 而 3.13 任务会建议 datetime.UTC（3.11+ 才有），照改会在 3.10 上运行时 ImportError。
+target-version = "py310"

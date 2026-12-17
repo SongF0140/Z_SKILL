@@ -42,3 +42,4 @@
 | 2026-12-18 | concept-to-3d | 新增原画视觉拆解与粗模 Blockout 技能，强制将单张原画未展示结构标为设计推测交由原作者选定，确认轮廓后再进入精细建模。 | domains/3d-art/concept-to-3d/SKILL.md |
 | 2026-12-18 | technical-art | 新增 3D 技术美术技能与工具参考，梳理 Sculta 与 Blender MCP 选型、资产技术检查清单，并登记 connectors/3d 只读连接器探测。 | domains/3d-art/technical-art/、connectors/3d/catalog.json、tests/test_connectors.py |
 | 2026-12-18 | animation-director | 新增绑定测试、分镜预演 Playblast、单帧定调与序列帧渲染成片流程，防止未确认节奏直接高成本渲染返工。 | domains/3d-art/animation-director/SKILL.md |
+| 2026-12-18 | knowledge-map | 去掉 gen_knowledge_map.py 多余 shebang（始终用 python 调用，文件无执行位），修复 CI EXE001；新增根级 ruff.toml 固定 target-version=py310，避免 3.13 任务按解释器推断版本误报 UP017 而破坏 3.10 兼容。 | knowledge/knowledge-map/scripts/gen_knowledge_map.py、ruff.toml |
