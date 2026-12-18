@@ -249,7 +249,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | **3D 领域线** | `technical-art` | [SKILL.md](domains/3d-art/technical-art/SKILL.md) | Sculta 与 Blender MCP 选型、精细化建模顺序与资产技术质检 | — |
 | **3D 领域线** | `animation-director` | [SKILL.md](domains/3d-art/animation-director/SKILL.md) | 骨骼极限测试、分镜预演 Playblast、单帧定调与序列帧合成 | — |
 | **机械领域线** | `mechanical-design` | [SKILL.md](domains/mechanical-engineering/mechanical-design/SKILL.md) | 机械零件设计意图与尺寸约束，与具体 CAD 软件命令分离 | — |
-| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [固件与采集](domains/embedded-hardware/embedded-dev/references/firmware.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
+| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [STM32](domains/embedded-hardware/embedded-dev/references/stm32.md)、[串口、Modbus 和 CAN](domains/embedded-hardware/embedded-dev/references/serial-can.md)、[ESP32-S3](domains/embedded-hardware/embedded-dev/references/firmware.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
 | **软件操作** | `cad-sketch` | [SKILL.md](applications/cad/cad-sketch/SKILL.md) | CAD 草图练习与参数化 SVG 几何核验脚本 | `mechanical-design` |
 | **交付物** | `lab-report-docx` | [SKILL.md](documents/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
 

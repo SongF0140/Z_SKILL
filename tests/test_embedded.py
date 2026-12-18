@@ -9,6 +9,45 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1] / "domains/embedded-hardware/embedded-dev"
 SCRIPT = SKILL / "scripts/lookup.py"
 INDEX = runpy.run_path(str(SCRIPT))
+RTU = runpy.run_path(str(SKILL / "scripts/rtu.py"))
+
+
+class RtuTests(unittest.TestCase):
+    request = "01 03 00 00 00 01 84 0A"
+    reply = "01 03 02 00 2A 39 9B"
+
+    def test_known_crc_and_big_endian_registers(self):
+        self.assertEqual(RTU["crc16"](b"123456789"), 0x4B37)
+        check = RTU["inspect"]
+        self.assertEqual(check(self.request, self.reply), (0, "站号 1，起始偏移 0，原始值 [42]"))
+        self.assertEqual(check("010300000002C40B", "010304002A0000DBFB")[1],
+                         "站号 1，起始偏移 0，原始值 [42, 0]")
+        self.assertEqual(check(self.request, "018302C0F1"), (1, "站号 1，异常码 02"))
+
+    def test_rejects_bad_or_mismatched_frames(self):
+        for reply, reason in [
+            ("01 03 02 00 2B 39 9B", "CRC"),
+            ("020302002A7D9B", "站号"),
+            ("010402002A38EF", "功能码"),
+            ("010304002AD99A", "字节数"),
+            ("010304002A0000DBFB", "字节数"),
+            ("01", "长度"),
+            ("0X", "十六进制"),
+        ]:
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, reason):
+                RTU["inspect"](self.request, reply)
+        for request in ("01030000000045CA", "01030000007EC5EA", "0103FFFF0002C42F"):
+            with self.subTest(request=request), self.assertRaisesRegex(ValueError, "越界"):
+                RTU["inspect"](request, self.reply)
+
+    def test_documented_command_and_exit_codes(self):
+        guide = (SKILL / "references/serial-can.md").read_text(encoding="utf-8")
+        self.assertIn(f'scripts/rtu.py "{self.request}" "{self.reply}"', guide)
+        for response, status in ((self.reply, 0), ("018302C0F1", 1), ("010302002B399B", 2)):
+            result = subprocess.run([sys.executable, "-X", "utf8", "scripts/rtu.py", self.request, response],
+                                    cwd=SKILL, capture_output=True, encoding="utf-8", check=False)
+            self.assertEqual(result.returncode, status)
+            self.assertEqual("原始值" in result.stdout, status == 0)
 
 
 class EmbeddedTests(unittest.TestCase):

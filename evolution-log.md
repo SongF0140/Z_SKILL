@@ -46,3 +46,4 @@
 | 2026-12-18 | embedded-dev | 基于个人嵌入式与通信协议笔记脉络新增嵌入式领域轻量探索起步技能及只读连接器，预留后续随实战演进的空间。 | domains/embedded-hardware/embedded-dev/SKILL.md、connectors/embedded/catalog.json、registry/catalog.json |
 | 2026-12-18 | embedded-dev | 将固件、总线和 Qt 上位机笔记提炼为按症状排查与离线回放步骤。IDF 任务栈按字节核对，Qt 官方 MCP 缺版时按实际 Kit 查本地文档。新增只读主题索引和 qmake6 探测。 | domains/embedded-hardware/embedded-dev/、connectors/embedded/catalog.json、tests/test_embedded.py、tests/test_connectors.py |
 | 2026-12-18 | embedded-dev | 参考 ESP32 Workbench、embeddedskills、Qt C++ 审查方法，新增只读的引脚与分区核对、崩溃构建匹配、串口与 CAN 记录分析和对象生命周期检查。记录上游版本，未安装插件。 | domains/embedded-hardware/embedded-dev/references/review.md、tests/test_embedded.py |
+| 2026-12-18 | embedded-dev | 新增 STM32F103C8 与 Keil SPL 排查入口，区分 HAL 和 LL。补充 UART 自环、RS-485 换向、Modbus RTU 功能码 03 离线校验和 CAN 回环与双节点验证。 | domains/embedded-hardware/embedded-dev/references/、domains/embedded-hardware/embedded-dev/scripts/rtu.py、tests/test_embedded.py |

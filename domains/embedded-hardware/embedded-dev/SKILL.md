@@ -1,6 +1,6 @@
 ---
 name: embedded-dev
-description: 嵌入式固件、硬件联调和设备上位机开发。适用于 ESP32-S3、ESP-IDF、FreeRTOS、ADC/DMA、I2C、SPI、串口、Modbus、CAN、Wi-Fi、BLE，以及用 Qt 6 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
+description: 嵌入式固件、硬件联调和设备上位机开发。适用于 STM32F103、Keil、标准外设库、HAL、ESP32-S3、ESP-IDF、FreeRTOS、ADC/DMA、I2C、SPI、串口调试、RS-485、Modbus RTU/TCP、CAN、Wi-Fi、BLE，以及用 Qt 6 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
 ---
 
 # 嵌入式开发与联调
@@ -19,6 +19,9 @@ description: 嵌入式固件、硬件联调和设备上位机开发。适用于 
 ## 按症状选一条路径
 
 收到固件评审、引脚分配、分区容量、崩溃定位、串口/CAN 记录分析或上位机代码审查请求时，先按[只读审查](references/review.md)核对现有证据。只读审查不触发下面的板级实验、构建和写入。
+
+- **STM32 工程**先看 [Keil 与 STM32F103](references/stm32.md)。区分标准外设库、HAL 和 LL，按本项目核对时钟、启动文件和引脚。下表中的 ESP-IDF 配置只适用于 ESP 项目。
+- **串口、RS-485、Modbus 或 CAN 初次联调**先用[基础调试步骤](references/serial-can.md)。有 RTU 功能码 03 的成对报文时，可用 `scripts/rtu.py` 在本地核对，不接触设备。
 
 | 用户看到的现象 | 先做的区分实验 | 参考与检索主题 |
 |---|---|---|
