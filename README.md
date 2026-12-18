@@ -201,7 +201,7 @@ python -X utf8 knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/kn
 | **软件工程** | 已启用 | [owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) · [orca-multi-model](engineering/orca-multi-model/SKILL.md) | Git、GitHub CLI、Orca、DSH | `--profile developer` |
 | **3D 建模与动画** | 已启用 | [good-modeling](domains/3d-art/good-modeling/SKILL.md)（串联 `concept-to-3d` / `technical-art` / `animation-director`） | Sculta、Blender MCP、FFmpeg（`connectors/3d`） | `--profile 3d-art` |
 | **机械与 CAD** | 已启用 | [mechanical-design](domains/mechanical-engineering/mechanical-design/SKILL.md) | [cad-sketch](applications/cad/cad-sketch/SKILL.md)（SVG 几何核验）、FreeCAD / AutoCAD / SolidWorks | `--profile mechanical` |
-| **嵌入式与硬件电路** | 已启用（探索起步） | [embedded-dev](domains/embedded-hardware/embedded-dev/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC（`connectors/embedded`） | `--profile embedded` |
+| **嵌入式与硬件电路** | 已启用 | [embedded-dev](domains/embedded-hardware/embedded-dev/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC、qmake6（`connectors/embedded`） | `--profile embedded` |
 
 #### 3D 建模与动画工作流命令速查
 
@@ -249,7 +249,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | **3D 领域线** | `technical-art` | [SKILL.md](domains/3d-art/technical-art/SKILL.md) | Sculta 与 Blender MCP 选型、精细化建模顺序与资产技术质检 | — |
 | **3D 领域线** | `animation-director` | [SKILL.md](domains/3d-art/animation-director/SKILL.md) | 骨骼极限测试、分镜预演 Playblast、单帧定调与序列帧合成 | — |
 | **机械领域线** | `mechanical-design` | [SKILL.md](domains/mechanical-engineering/mechanical-design/SKILL.md) | 机械零件设计意图与尺寸约束，与具体 CAD 软件命令分离 | — |
-| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | 嵌入式与硬件轻量探索入口：四项硬件事实对齐、安全红线与后续实战演进 | — |
+| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [固件与采集](domains/embedded-hardware/embedded-dev/references/firmware.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
 | **软件操作** | `cad-sketch` | [SKILL.md](applications/cad/cad-sketch/SKILL.md) | CAD 草图练习与参数化 SVG 几何核验脚本 | `mechanical-design` |
 | **交付物** | `lab-report-docx` | [SKILL.md](documents/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
 
@@ -311,7 +311,7 @@ python -X utf8 tools/check_connectors.py --vault "你的 Obsidian 笔记库路�
 | **GitHub 协作** | [GitHub CLI](https://cli.github.com/)，按需自行 `gh auth login` | 本地运行 `gh auth status` 确认状态（不分享凭据） |
 | **Windows 桌面验收** | 在 [Codex](https://openai.com/codex/) 中启用并授权 Computer Use（本地缓存存在不代表已授权） | 先对单个测试窗口做只读观察验证 |
 | **3D 建模与动画** | 按 [技术美术参考](domains/3d-art/technical-art/references/工具与连接.md) 选配 [Blender MCP](https://github.com/ahujasid/mcp-for-blender)、[Sculta](https://github.com/devutilities/sculta-3d) 与 FFmpeg | 实际生成粗模多视角预览并核对输出文件 |
-| **嵌入式与硬件** | 按需安装 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/)、CMake、esptool、OpenOCD / ARM GCC，运行 `install.py --doctor` 查看本机线索 | 实机烧录最小工程并核对串口日志或波形输出 |
+| **嵌入式与硬件** | 按需安装 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/)、CMake、esptool、OpenOCD / ARM GCC，运行 `install.py --doctor` 查看本机线索 | 分开记录编译、离线回放与实机证据。获准烧录后再核对串口日志或波形 |
 
 ---
 
@@ -339,7 +339,7 @@ z_SKILL/
 │   ├── README.md                          专业领域层架构、三模式与新领域孵化门槛
 │   ├── 3d-art/                            good-modeling（含 pipeline.py）、concept-to-3d、technical-art、animation-director
 │   ├── mechanical-engineering/            mechanical-design
-│   └── embedded-hardware/                 embedded-dev（嵌入式与硬件轻量探索起步）
+│   └── embedded-hardware/                 embedded-dev（固件、通信协议与 Qt 上位机）
 ├── applications/
 │   └── cad/cad-sketch/                    CAD 草图练习与 SVG 几何核验脚本
 ├── engineering/                           兼容旧路径的工程技能：owner-engineering-playbook、agents-md-guard、

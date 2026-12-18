@@ -3,5 +3,6 @@
   "CMake": "cmake",
   "esptool": "esptool",
   "OpenOCD": "openocd",
-  "ARM GCC": "arm-none-eabi-gcc"
+  "ARM GCC": "arm-none-eabi-gcc",
+  "Qt 6 qmake": "qmake6"
 }

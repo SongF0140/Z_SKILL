@@ -136,7 +136,7 @@
 
   <rect x="580" y="424" width="232" height="40" rx="6" fill="#FFFFFF" stroke="#FFEDD5"/>
   <text x="590" y="440" class="font item-name" style="fill:#9A3412;">嵌入式与硬件 (--profile embedded)</text>
-  <text x="590" y="455" class="font item-desc">embedded-dev · 探索起步 · 随实战演进</text>
+  <text x="590" y="455" class="font item-desc">embedded-dev · ESP32-S3 / 总线 / Qt 6</text>
 
   <!-- Col 4: Deliverables, Connectors & Evals -->
   <rect x="838" y="236" width="238" height="236" rx="10" fill="#F0FDFA" stroke="#99F6E4"/>

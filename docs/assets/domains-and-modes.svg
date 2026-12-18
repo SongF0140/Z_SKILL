@@ -121,7 +121,7 @@
 
   <!-- SECTION 3: Evolution from Learning to New Domain -->
   <rect x="28" y="416" width="1064" height="90" rx="12" fill="#F0FDFA" stroke="#99F6E4" filter="url(#shadow)"/>
-  <text x="44" y="438" class="font sec-lbl" fill="#115E59">3. 从个人学习演进为专业领域线（已启用 3D / 机械 CAD / 嵌入式起步，后续随实战持续扩充）</text>
+  <text x="44" y="438" class="font sec-lbl" fill="#115E59">3. 从个人学习演进为专业领域线（已启用 3D / 机械 CAD / 嵌入式，后续随实战持续扩充）</text>
 
   <rect x="44" y="450" width="224" height="42" rx="7" fill="#FFFFFF" stroke="#5EEAD4"/>
   <text x="156" y="468" text-anchor="middle" class="font item" fill="#0F766E"><tspan font-weight="700">good-learning</tspan> 个人学习</text>
