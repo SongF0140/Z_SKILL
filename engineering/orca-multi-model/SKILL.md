@@ -1,6 +1,6 @@
 ---
 name: orca-multi-model
-description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协作。用于讨论产品设计、定稿前独立提案和质疑、按任务分派全栈或专项工作、独立评估与 computer use 验收、返修复测或恢复这一流程。普通单模型开发和 Orca 插件开发无需启用。
+description: 跨 CLI 任务调度、离线回放、Token 用量与费用核对。多模型编排 SOP、omp 任务分流和交叉审查。在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协作。用于讨论产品设计、定稿前独立提案和质疑、按任务分派全栈或专项工作、独立评估与 computer use 验收、返修复测或恢复这一流程。普通单模型开发和 Orca 插件开发无需启用。
 ---
 
 # Orca 四模型协作
@@ -15,6 +15,12 @@ description: 在 Orca 中组织 Fable、Codex、Gemini 和 DeepSeek 四模型协
 | 评估 | `dsh` · `deepseek-official/deepseek-v4-flash` | 独立验收、实机操作、留证与复测，只写报告和证据 |
 
 **入口**　在目标项目的 Orca 工作区使用 Fable 5.2 对话。技能不会切换当前模型。在其他模型中可先检查环境或准备交接材料。需要转交产品讨论时，按用户意愿接续已有 Fable 会话，或按 [本机派工指南](references/orca.md) 开新对话。不能将当前模型冒充指定角色，不能擅自更换模型。
+
+## 按任务选择协作方式
+
+先按影响定 L0–L3。涉及 omp、同题评审、只审、重构或批处理时，读[编排与裁决](references/omp.md)。可复用事实核对清单，派工仍需授权。下文角色表仅用于 Orca。
+
+需要跨 CLI 的文本编排、并行依赖或 Token 与费用统计时，读[文本调度与用量账本](references/dispatch.md)。dispatch.py 默认预览，--replay 完全离线，真实派工另核外发与预算授权。team.py 保持原职责。
 
 ## 讨论与定稿
 

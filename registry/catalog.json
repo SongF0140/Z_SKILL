@@ -136,12 +136,15 @@
         "硬件",
         "ESP32",
         "STM32",
+        "STM32CubeMX",
+        "CC3200",
         "串口",
         "CAN",
         "通信协议",
         "FreeRTOS",
         "Modbus",
-        "Qt 6 上位机"
+        "Qt 6 上位机",
+        "Qt 6 CMake"
       ]
     }
   },

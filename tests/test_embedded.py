@@ -51,6 +51,14 @@ class RtuTests(unittest.TestCase):
 
 
 class EmbeddedTests(unittest.TestCase):
+    def test_cc3200_experiment_index_and_evidence_gaps(self):
+        guide = (SKILL / "references/cc3200.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| (\d+\.\d+) \| ([^|\n]+) \| ([^|\n]+) \|$", guide, re.MULTILINE)
+        expected = [f"1.{n}" for n in range(1, 12)] + [f"2.{n}" for n in range(1, 9)]
+        self.assertEqual([number for number, _, _ in rows], expected)
+        plans = {number: name for number, name, evidence in rows if evidence.startswith("仅方案")}
+        self.assertEqual(plans, {"2.3": "EasyLink 配网", "2.6": "MQTT", "2.8": "串口与 Wi-Fi 透传"})
+
     def test_references_resolve_from_installed_skill(self):
         pending = [SKILL / "SKILL.md"]
         seen = set()

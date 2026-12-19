@@ -111,6 +111,8 @@ python -X utf8 install.py --setup --check
 
 [protocol/开场协议.md](protocol/开场协议.md) 是所有会话生效的底层行为准则，核心解决三个常见问题：**需求没对齐就瞎写、小改动过度流程化、大改动缺证据硬上**。
 
+先按想得到的结果选择主流程。只看日志就分析现有证据，明确说“陪我做”就直接沿用陪做模式，明确要求上课才进入教学校准。完整例子见[交互验收样例](evals/interaction.md)。对话里的选择不会自动授予硬件写入、派工或发布权限。
+
 - **一句话启动工程需求**：用户只需描述「想改变什么结果」。[owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) 自行查证项目现状，把口语想法补齐为统一的 [功能交付单](engineering/owner-engineering-playbook/assets/功能交付模板.md)（参考 [续学示例](engineering/owner-engineering-playbook/assets/功能交付示例.md)），把实现步骤与可复测验收编号（`AC-N`）一一绑定。单模型开发和 Orca 多模型协作共用同一份交付单。
 - **按最高影响分级（而非按文件数）**：
 
@@ -186,7 +188,7 @@ python -X utf8 knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/kn
 
 ![三种合作模式与专业领域工作流演进](docs/assets/domains-and-modes.svg)
 
-在软件工程之外，[domains/](domains/README.md) 按专业领域沉淀可复用工作流线，**把领域方法与具体客户端软件（`applications/`、`connectors/`）解耦**，并在所有领域入口统一支持三种合作模式（开场确认一次，不填表）：
+在软件工程之外，[domains/](domains/README.md) 按专业领域组织可复用工作流，把领域方法与客户端软件（`applications/`、`connectors/`）分开维护。专业实作支持三种合作模式，用户已说明分工时直接沿用，只有分工不明才询问。
 
 | 合作模式 | AI 怎么工作 | 每阶段交付 | 与学习系统联动 |
 |---|---|---|---|
@@ -249,7 +251,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | **3D 领域线** | `technical-art` | [SKILL.md](domains/3d-art/technical-art/SKILL.md) | Sculta 与 Blender MCP 选型、精细化建模顺序与资产技术质检 | — |
 | **3D 领域线** | `animation-director` | [SKILL.md](domains/3d-art/animation-director/SKILL.md) | 骨骼极限测试、分镜预演 Playblast、单帧定调与序列帧合成 | — |
 | **机械领域线** | `mechanical-design` | [SKILL.md](domains/mechanical-engineering/mechanical-design/SKILL.md) | 机械零件设计意图与尺寸约束，与具体 CAD 软件命令分离 | — |
-| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [STM32](domains/embedded-hardware/embedded-dev/references/stm32.md)、[串口、Modbus 和 CAN](domains/embedded-hardware/embedded-dev/references/serial-can.md)、[ESP32-S3](domains/embedded-hardware/embedded-dev/references/firmware.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
+| **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [STM32 与 CubeMX](domains/embedded-hardware/embedded-dev/references/stm32.md)、[串口、Modbus 和 CAN](domains/embedded-hardware/embedded-dev/references/serial-can.md)、[ESP32-S3](domains/embedded-hardware/embedded-dev/references/firmware.md)、[CC3200 课程实验](domains/embedded-hardware/embedded-dev/references/cc3200.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机与 CMake](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
 | **软件操作** | `cad-sketch` | [SKILL.md](applications/cad/cad-sketch/SKILL.md) | CAD 草图练习与参数化 SVG 几何核验脚本 | `mechanical-design` |
 | **交付物** | `lab-report-docx` | [SKILL.md](documents/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
 

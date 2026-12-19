@@ -47,3 +47,14 @@
 | 2026-12-18 | embedded-dev | 将固件、总线和 Qt 上位机笔记提炼为按症状排查与离线回放步骤。IDF 任务栈按字节核对，Qt 官方 MCP 缺版时按实际 Kit 查本地文档。新增只读主题索引和 qmake6 探测。 | domains/embedded-hardware/embedded-dev/、connectors/embedded/catalog.json、tests/test_embedded.py、tests/test_connectors.py |
 | 2026-12-18 | embedded-dev | 参考 ESP32 Workbench、embeddedskills、Qt C++ 审查方法，新增只读的引脚与分区核对、崩溃构建匹配、串口与 CAN 记录分析和对象生命周期检查。记录上游版本，未安装插件。 | domains/embedded-hardware/embedded-dev/references/review.md、tests/test_embedded.py |
 | 2026-12-18 | embedded-dev | 新增 STM32F103C8 与 Keil SPL 排查入口，区分 HAL 和 LL。补充 UART 自环、RS-485 换向、Modbus RTU 功能码 03 离线校验和 CAN 回环与双节点验证。 | domains/embedded-hardware/embedded-dev/references/、domains/embedded-hardware/embedded-dev/scripts/rtu.py、tests/test_embedded.py |
+| 2024-12-18 | owner-engineering-playbook | 融合 awesome-design-md 和 OpenUI 理念，在 UI 设计阶段增加视觉设计系统部分，新增 DESIGN.md 模板、视觉设计系统参考文档和 awesome-design-md 快速索引 | references/视觉设计系统.md, references/awesome-design-md索引.md, assets/DESIGN.md模板.md, references/设计工作流.md |
+| 2026-12-18 | embedded-dev | 新项目优先 CubeMX 与 Qt 6 CMake，保留既有工具链。按编号提炼 19 项 CC3200 实验证据，单列三项仅有方案的实验，报告与答辩沿用同一证据。 | domains/embedded-hardware/embedded-dev/、tests/test_embedded.py、tests/test_interaction.py |
+| 2026-12-18 | good-learning | 区分短稿、模拟答辩和系统备考，教学沿用本课校准。补充从代码到现象的口头说明与追问方法。 | workflows/learning/good-learning/SKILL.md、workflows/learning/good-learning/references/答辩.md |
+| 2026-12-18 | good-modeling | 复核作品与术语查询直接处理，实作只补分工和创作意图的缺口。 | domains/3d-art/good-modeling/SKILL.md |
+| 2026-12-18 | owner-engineering-playbook | 补充 Qt 6 通用项目构建偏好，新建默认 CMake，保留明确指定和既有工程的方式。 | engineering/owner-engineering-playbook/SKILL.md |
+| 2026-12-19 | orca-multi-model | 融合本地多模型编排 SOP，按影响选路，区分代码审查与黑盒初验，隔离 omp 和 Orca 授权。 | engineering/orca-multi-model/、tests/test_orca_sop.py |
+| 2026-12-19 | embedded-dev | 融合 Soul454/mcu-firmware-skill 的固件验证方法，新增可选七层静态初筛和正反例。 | domains/embedded-hardware/embedded-dev/、tests/test_embedded_layers.py |
+| 2026-12-19 | embedded-dev | 从 Qt 与视觉适配切入，加入七层 C 工程、模拟硬件、交叉构建、容量门禁、工具诊断与故障定位。验证 MinGW 的 ARM 链接模式，未上板。 | domains/embedded-hardware/embedded-dev/、tests/test_embedded_lab.py |
+| 2026-12-19 | orca-multi-model | 补充跨 CLI 文本任务依赖调度、受控分享、用量与成本记录、取消和失败隔离，新增离线回放及本地子进程测试。 | engineering/orca-multi-model/、tests/test_orca_dispatch.py |
+| 2026-12-19 | embedded-dev | 增加分段串口回执、错误校验静默与观察窗口核验，Qt 命令行显式输出结果。 | domains/embedded-hardware/embedded-dev/assets/vision-link/、tests/test_embedded_lab.py |
+| 2026-12-19 | embedded-dev | 深度融合 LeoKemp223/embed-ai-tool（工程画像契约、7 类失败分流、GDB 条件断点决策树、RTOS 内核符号、逻辑分析仪/串口 Shell 核查、MISRA-C 2012 速查），新增离线 GCC/Keil `.map` 内存与增量报告脚本。 | domains/embedded-hardware/embedded-dev/references/embed-toolchain.md、domains/embedded-hardware/embedded-dev/scripts/map_report.py、domains/embedded-hardware/embedded-dev/SKILL.md、tests/test_embedded_map.py |

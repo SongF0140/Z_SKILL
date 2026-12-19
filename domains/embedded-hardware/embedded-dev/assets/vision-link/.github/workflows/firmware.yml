@@ -1,0 +1,14 @@
+name: Vision firmware
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y gcc clang llvm lld
+      - run: python3 gate.py ci
+      - run: cat build/build.json

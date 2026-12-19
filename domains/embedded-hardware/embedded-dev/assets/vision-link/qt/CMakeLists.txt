@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(VisionTrace LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+add_executable(vision_trace main.cpp)
+target_link_libraries(vision_trace PRIVATE Qt6::Core)
+target_compile_features(vision_trace PRIVATE cxx_std_17)

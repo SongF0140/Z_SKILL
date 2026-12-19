@@ -18,6 +18,8 @@ python -X utf8 "FEATURE" check . R-012-resume.md
 
 按依赖顺序实现并逐步验证。实测结果另写[审查记录](assets/审查记录模板.md)，用同一 AC 编号对照。需要 Orca 时给 team.py brief 添加 `--feature R-012-resume.md`，无需另抄规格。需求变更后重核相关步骤、测试与 AC，派工另开轮次。
 
+**选构建工具时**，优先按用户本次指定，其次沿用既有工程。Qt 6 新项目和示例未指定时优先 CMake。保留 qmake 等路径，排查问题时不主动迁移。
+
 只放硬规则、速查与索引；通用知识在 `references/` 根目录，通用踩坑按分类放 `references/通用踩坑/`，项目专属内容放 `references/板块/`。
 
 ## 开场协议 → 已移到全局指令文件
