@@ -1,0 +1,106 @@
+{
+  "budget_usd": "0.30",
+  "parallel": 2,
+  "jobs": [
+    {
+      "id": "design",
+      "backend": "codex",
+      "model": "demo-codex",
+      "cap_usd": "0.10",
+      "timeout": 15,
+      "prompt": "独立给出串口分帧测试。",
+      "usd_per_million": [
+        "2",
+        "10",
+        "0.5",
+        "2"
+      ],
+      "replay": [
+        {
+          "type": "item.completed",
+          "item": {
+            "type": "agent_message",
+            "text": "拆开同步头，半帧时不应出现回执。"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 1000,
+            "cached_input_tokens": 200,
+            "output_tokens": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "challenge",
+      "backend": "claude",
+      "model": "claude-demo",
+      "cap_usd": "0.10",
+      "timeout": 15,
+      "prompt": "独立找一条可以反驳串口分帧方案的输入。",
+      "replay": [
+        {
+          "type": "system",
+          "subtype": "init",
+          "model": "claude-demo"
+        },
+        {
+          "type": "result",
+          "subtype": "success",
+          "result": "丢失 CRC 字节后紧跟完整帧，应能恢复。",
+          "total_cost_usd": 0.003,
+          "usage": {
+            "input_tokens": 300,
+            "cache_read_input_tokens": 100,
+            "output_tokens": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "backend": "omp",
+      "model": "local/demo-review",
+      "cap_usd": "0.05",
+      "timeout": 15,
+      "prompt": "逐项列测试输入与预期，不运行工具。",
+      "needs": [
+        "design",
+        "challenge"
+      ],
+      "share": [
+        "design",
+        "challenge"
+      ],
+      "replay": [
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "model": "demo-review",
+            "content": [
+              {
+                "type": "text",
+                "text": "核验半帧零回执，丢字节后仅正确帧回执。"
+              }
+            ],
+            "usage": {
+              "input": 400,
+              "output": 40,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "total": 0.001
+              }
+            }
+          }
+        },
+        {
+          "type": "agent_end"
+        }
+      ]
+    }
+  ]
+}

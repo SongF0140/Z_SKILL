@@ -47,3 +47,16 @@
 | 2026-12-18 | embedded-dev | 将固件、总线和 Qt 上位机笔记提炼为按症状排查与离线回放步骤。IDF 任务栈按字节核对，Qt 官方 MCP 缺版时按实际 Kit 查本地文档。新增只读主题索引和 qmake6 探测。 | domains/embedded-hardware/embedded-dev/、connectors/embedded/catalog.json、tests/test_embedded.py、tests/test_connectors.py |
 | 2026-12-18 | embedded-dev | 参考 ESP32 Workbench、embeddedskills、Qt C++ 审查方法，新增只读的引脚与分区核对、崩溃构建匹配、串口与 CAN 记录分析和对象生命周期检查。记录上游版本，未安装插件。 | domains/embedded-hardware/embedded-dev/references/review.md、tests/test_embedded.py |
 | 2026-12-18 | embedded-dev | 新增 STM32F103C8 与 Keil SPL 排查入口，区分 HAL 和 LL。补充 UART 自环、RS-485 换向、Modbus RTU 功能码 03 离线校验和 CAN 回环与双节点验证。 | domains/embedded-hardware/embedded-dev/references/、domains/embedded-hardware/embedded-dev/scripts/rtu.py、tests/test_embedded.py |
+| 2026-12-15 | owner-engineering-playbook | 本轮实战踩坑回写：校验层序（放宽上限没解决问题，该改的是归一放在 schema 之前）、按 zod issue code 分级降级（类型错可降级 / 越界必须硬失败）、幂等分支吞掉状态不一致、收尾三件事原子性、部署目录落后仓库的全量对齐、远程长脚本走 base64 分块、低配机构建堆上限 | references/通用踩坑/流程与工具.md |
+| 2026-12-15 | owner-engineering-playbook | 数据库侧：唯一键冲突冒 500、审批状态与执行结果不一致被静默返回 200、收尾三写非原子、凭记忆猜表名列名 | references/通用踩坑/数据库与事务.md |
+| 2026-12-15 | owner-engineering-playbook | 环境侧：只同步改动文件的部署陷阱、远端执行通道对引号换行的处理、raw.githubusercontent 超时改 contents API、生产环境无 pytest、Verification 脚本必须自带还原 | references/通用踩坑/环境与数据.md |
+| 2026-12-15 | owner-engineering-playbook | BFF 流式：event-stream 被契约判定拦成 502、流式路由复用 60s 超时、代理缓冲导致一次性吐完 | references/通用踩坑/前端与BFF.md |
+| 2026-12-15 | owner-engineering-playbook | 日志定位：按事件名而非错误类型分组（同一错误类型跨事件复用会串台）、软失败要单独计数、单条日志不足时回查落库字段；新增「端到端验证要打真实入口」一节 | references/日志与问题定位.md |
+| 2026-12-16 | demo-video | 新增技能：把 CampusOverflow 结项演示视频的制作与三轮返修沉淀为「演示视频」技能——先写词再录；提权交互桌面 + mss 区域抓帧；旁白按动作拆句、逐句落位并自检重叠/空档（最长 3.1s）；底部 120px 黑带单行字幕（像素抽检）；失败功能分段补录 + 同页同态衔接；逐 0.5s 旁白/截断核对 | documents/demo-video/**、README.md |
+| 2026-12-16 | demo-video | 讲清边界：本技能是真机录屏（画面 100% 来自真实系统操作）+ TTS 配音 + 字幕，不是 AI 生成视频/文生视频/数字人；AI 只用于台词、配音与校验；补「录屏 vs 生成视频」对照、为何结项验收必须录屏、对流程的影响 | SKILL.md、references/02-录屏与现场.md、references/05-案例-CampusOverflow.md、README.md |
+| 2026-12-17 | study-material-workflow | 新增学习素材入口：复用视频笔记和文档读取，串联 knowledge-map 与 good-learning，保留来源定位和依赖降级路径。 | knowledge/study-material-workflow/SKILL.md |
+| 2026-12-19 | orca-multi-model | 融合本地多模型编排 SOP，按影响选路，区分代码审查与黑盒初验，隔离 omp 和 Orca 授权。 | engineering/orca-multi-model/、tests/test_orca_sop.py |
+| 2026-12-19 | embedded-dev | 融合 Soul454/mcu-firmware-skill 的固件验证方法，新增可选七层静态初筛和正反例。 | domains/embedded-hardware/embedded-dev/、tests/test_embedded_layers.py |
+| 2026-12-19 | embedded-dev | 从 Qt 与视觉适配切入，加入七层 C 工程、模拟硬件、交叉构建、容量门禁、工具诊断与故障定位。验证 MinGW 的 ARM 链接模式，未上板。 | domains/embedded-hardware/embedded-dev/、tests/test_embedded_lab.py |
+| 2026-12-19 | orca-multi-model | 补充跨 CLI 文本任务依赖调度、受控分享、用量与成本记录、取消和失败隔离，新增离线回放及本地子进程测试。 | engineering/orca-multi-model/、tests/test_orca_dispatch.py |
+| 2026-12-19 | embedded-dev | 增加分段串口回执、错误校验静默与观察窗口核验，Qt 命令行显式输出结果。 | domains/embedded-hardware/embedded-dev/assets/vision-link/、tests/test_embedded_lab.py |

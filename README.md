@@ -308,6 +308,7 @@ python -X utf8 tools/check_connectors.py --vault "你的 Obsidian 笔记库路�
 |---|---|---|
 | **知识地图** | [Obsidian](https://obsidian.md/download) + 社区插件 [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin)，将笔记库路径告知客户端 | 打开生成的全景图并点击跳转子笔记链接 |
 | **实验报告** | [Word](https://www.microsoft.com/microsoft-365/word) 或 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/)，按 [报告技能](documents/lab-report-docx/SKILL.md) 配置 | 打开生成的 DOCX 核对封面、样式与分页 |
+| **演示视频** | ffmpeg / Node + Playwright（Chrome）/ Python（mss、edge-tts、Pillow），按 [演示视频技能](documents/demo-video/SKILL.md) 配置；**真机录屏**（画面来自真实系统操作，不是 AI 生成视频） | 出一条成片并跑 `check_audio.py` / `check_subs.py` 验收 |
 | **GitHub 协作** | [GitHub CLI](https://cli.github.com/)，按需自行 `gh auth login` | 本地运行 `gh auth status` 确认状态（不分享凭据） |
 | **Windows 桌面验收** | 在 [Codex](https://openai.com/codex/) 中启用并授权 Computer Use（本地缓存存在不代表已授权） | 先对单个测试窗口做只读观察验证 |
 | **3D 建模与动画** | 按 [技术美术参考](domains/3d-art/technical-art/references/工具与连接.md) 选配 [Blender MCP](https://github.com/ahujasid/mcp-for-blender)、[Sculta](https://github.com/devutilities/sculta-3d) 与 FFmpeg | 实际生成粗模多视角预览并核对输出文件 |
@@ -346,7 +347,8 @@ z_SKILL/
 │                                          orca-multi-model（含 team.py）、dsh-plugin-runtime-diagnosis
 ├── knowledge/                             兼容旧路径的知识技能：knowledge-map（含 learn.py / gen_knowledge_map.py）、
 │                                          study-material-workflow
-├── documents/                             兼容旧路径的交付技能：lab-report-docx
+├── documents/                             兼容旧路径的交付技能：lab-report-docx、
+│                                          demo-video（真机录屏 + 配音 + 字幕，非 AI 生成视频）
 ├── deliverables/                          交付物分类说明
 ├── connectors/                            7 组只读环境探测清单（3d / embedded / knowledge / content / desktop / runtime / development）
 ├── evals/                                 工作流评测室（lab.py / roles.py / learning.py / cases.json）

@@ -33,3 +33,6 @@
 | 纯缓存逻辑耦合 `next/headers`，BFF 想失效被迫引入请求上下文 | 缓存与读 Cookie/调后端写在同一模块 | `server-me-cache.ts` 只放 Map 与 `read/write/invalidate/clear`；`server-auth.ts` 只保留 `next/headers` 读取与 fetch；BFF 只 import 缓存模块 |
 | 断线续接后回答文本重复出现 | 游标缺省 `after=0` 且上游某次未发 `id:`，续接从头发起重放；前端 `onDelta` 纯拼接无去重 | 服务端每条事件必须带自增 id；客户端按 id 去重（≤lastSeq 的 delta 丢弃）；续接截止时间从首连开始计时，而不是续接循环开始时；醒目标注"续接正确性依赖上游始终发 id" |
 | 同一项目两个 BFF，一个白名单加固、一个被当任意代理 | 加固只做在业务 BFF，Agent BFF 直接 `path.join` 拼目标、段不编码 | 抽 `createUpstreamProxy({origin, allowedPrefixes})` 工厂两处共用；对每个前缀跑同一组路径矩阵测试（`/internal` 前缀、`..`、`%2F`、`%3F`、双重编码） |
+| SSE 接口经 BFF 变成 502 | BFF 的“上游 2xx 但非 JSON 即契约异常”判定把 `text/event-stream` 当成坏响应 | 判定里先放行流式 Content-Type（`isStream`）；流式分支原样透传 `resp.body`，不要在中间 `arrayBuffer()`/`text()` |
+| 流式输出到一半被掐断 | 流式路由复用了普通请求的 60s `AbortSignal` | 流式路由单独给更长的超时（如 330s，覆盖后端任务上限）；按路径或 Content-Type 特判，别全局放宽 |
+| 中间层缓冲导致前端“一次性吐出全部内容” | 反向代理/网关默认缓冲响应 | 透传 `cache-control: no-store` 与 `x-accel-buffering: no`；`fetch` 要 `cache: 'no-store'` |

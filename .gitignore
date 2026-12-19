@@ -12,3 +12,6 @@ Thumbs.db
 # 生成物：报告、文档产物不纳入版本
 documents/lab-report-docx/**/out/
 **/*.tmp
+
+# 独立 git 项目，不纳入技能源库
+/orca_plugin/
