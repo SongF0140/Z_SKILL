@@ -66,3 +66,4 @@
 | 2026-12-18 | good-modeling | 复核作品与术语查询直接处理，实作只补分工和创作意图的缺口。 | domains/3d-art/good-modeling/SKILL.md |
 | 2026-12-18 | owner-engineering-playbook | 补充 Qt 6 通用项目构建偏好，新建默认 CMake，保留明确指定和既有工程的方式。 | engineering/owner-engineering-playbook/SKILL.md |
 | 2026-12-19 | embedded-dev | 深度融合 LeoKemp223/embed-ai-tool（工程画像契约、7 类失败分流、GDB 条件断点决策树、RTOS 内核符号、逻辑分析仪/串口 Shell 核查、MISRA-C 2012 速查），新增离线 GCC/Keil `.map` 内存与增量报告脚本。 | domains/embedded-hardware/embedded-dev/references/embed-toolchain.md、domains/embedded-hardware/embedded-dev/scripts/map_report.py、domains/embedded-hardware/embedded-dev/SKILL.md、tests/test_embedded_map.py |
+| 2026-12-19 | embedded-dev | 修复 CI windows-latest 下 8.3 短路径（RUNNER~1）被 `folder.resolve() != folder` 误判为链接的问题，改为逐级检查 symlink/junction；将 `test_embedded_map.py` 改为 `unittest.TestCase` 以纳入 CI 发现执行。 | domains/embedded-hardware/embedded-dev/scripts/mcu.py、tests/test_embedded_map.py |

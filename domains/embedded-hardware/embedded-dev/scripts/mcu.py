@@ -13,9 +13,19 @@ HERE = Path(__file__).resolve().parent
 PROBES = re.compile("ST[- ]?LINK|WCH[- ]?Link|J-Link|CMSIS-DAP|DAPLink", re.IGNORECASE)
 
 
+def _has_link(path: Path) -> bool:
+    for p in (path, *path.parents):
+        if p.is_symlink():
+            return True
+        is_junction = getattr(p, "is_junction", None)
+        if is_junction and is_junction():
+            return True
+    return False
+
+
 def init(dest):
     folder = dest.absolute()
-    if folder.exists() or folder.resolve() != folder:
+    if folder.exists() or _has_link(folder):
         raise ValueError("需要未占用的普通路径，不覆盖已有工程")
     src = HERE.parent / "assets/vision-link"
     files = [

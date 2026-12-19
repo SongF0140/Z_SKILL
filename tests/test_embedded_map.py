@@ -1,6 +1,8 @@
 import json
 import subprocess
 import sys
+import tempfile
+import unittest
 from pathlib import Path
 
 SCRIPT = (
@@ -50,39 +52,46 @@ def run(*args):
     )
 
 
-def test_gcc_map_and_compare(tmp_path):
-    base = tmp_path / "base.map"
-    big = tmp_path / "big.map"
-    base.write_text(GCC_MAP_BASE, encoding="utf-8")
-    big.write_text(GCC_MAP_BIG, encoding="utf-8")
+class MapReportTests(unittest.TestCase):
+    def test_gcc_map_and_compare(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base = tmp_path / "base.map"
+            big = tmp_path / "big.map"
+            base.write_text(GCC_MAP_BASE, encoding="utf-8")
+            big.write_text(GCC_MAP_BIG, encoding="utf-8")
 
-    r0 = run(str(base))
-    assert r0.returncode == 0
-    d0 = json.loads(r0.stdout)
-    assert d0["format"] == "gcc"
-    assert d0["flash_used"] == 0x1300
-    assert d0["ram_used"] == 0x500
+            r0 = run(str(base))
+            self.assertEqual(r0.returncode, 0)
+            d0 = json.loads(r0.stdout)
+            self.assertEqual(d0["format"], "gcc")
+            self.assertEqual(d0["flash_used"], 0x1300)
+            self.assertEqual(d0["ram_used"], 0x500)
 
-    r1 = run(str(big), "--compare", str(base))
-    assert r1.returncode == 1  # exceeds default 85% warn threshold
-    d1 = json.loads(r1.stdout)
-    assert d1["delta"]["flash_bytes"] == (0xE600 - 0x1300)
-    assert d1["warnings"]
+            r1 = run(str(big), "--compare", str(base))
+            self.assertEqual(r1.returncode, 1)  # exceeds default 85% warn threshold
+            d1 = json.loads(r1.stdout)
+            self.assertEqual(d1["delta"]["flash_bytes"], 0xE600 - 0x1300)
+            self.assertTrue(d1["warnings"])
+
+    def test_keil_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            k = Path(tmp) / "project.map"
+            k.write_text(KEIL_MAP, encoding="utf-8")
+            r = run(str(k), "--flash-bytes", "64K", "--ram-bytes", "20K")
+            self.assertEqual(r.returncode, 0)
+            d = json.loads(r.stdout)
+            self.assertEqual(d["format"], "keil")
+            self.assertEqual(d["flash_used"], 2892 + 268 + 52)
+            self.assertEqual(d["ram_used"], 52 + 2052)
+
+    def test_invalid_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.map"
+            bad.write_text("not a linker map\n", encoding="utf-8")
+            r = run(str(bad))
+            self.assertEqual(r.returncode, 2)
 
 
-def test_keil_map(tmp_path):
-    k = tmp_path / "project.map"
-    k.write_text(KEIL_MAP, encoding="utf-8")
-    r = run(str(k), "--flash-bytes", "64K", "--ram-bytes", "20K")
-    assert r.returncode == 0
-    d = json.loads(r.stdout)
-    assert d["format"] == "keil"
-    assert d["flash_used"] == 2892 + 268 + 52
-    assert d["ram_used"] == 52 + 2052
-
-
-def test_invalid_map(tmp_path):
-    bad = tmp_path / "bad.map"
-    bad.write_text("not a linker map\n", encoding="utf-8")
-    r = run(str(bad))
-    assert r.returncode == 2
+if __name__ == "__main__":
+    unittest.main()
