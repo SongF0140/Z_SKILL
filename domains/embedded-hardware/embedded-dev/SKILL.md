@@ -1,13 +1,15 @@
 ---
 name: embedded-dev
-description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 离线解析与固件 CI。MCU 固件分层、GD32、CH32、HardFault、主机单测和 HIL。嵌入式固件、硬件联调和设备上位机开发。适用于 STM32F103、Keil、标准外设库、HAL、ESP32-S3、ESP-IDF、FreeRTOS、ADC/DMA、I2C、SPI、串口调试、RS-485、Modbus RTU/TCP、CAN、Wi-Fi、BLE，以及用 Qt 6 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
+description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 离线解析与固件 CI。MCU 固件分层、GD32、CH32、HardFault、主机单测和 HIL。嵌入式固件、硬件联调和设备上位机开发。适用于 STM32、CubeMX、Keil、标准外设库、HAL、ESP32-S3、ESP-IDF、CC3200 LaunchPad 实验、FreeRTOS、ADC/DMA、I2C、SPI、串口调试、RS-485、Modbus RTU/TCP、CAN、Wi-Fi、BLE，以及用 Qt 6 和 CMake 或 qmake 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
 ---
 
 # 嵌入式开发与联调
 
 ## 先确定本次要证明什么
 
-首次进入任务先确认合作模式，已选定就沿用。**代做**交可复核结果和回退点，**陪做**解释本阶段取舍并等确认，**教学**联动 `good-learning` 和 `knowledge-map`，只凭真实作答更新进度。个人笔记、作答和现场日志留在本地。
+查询、读日志或整理已有证据时直接处理。实作沿用用户表明的分工，意图不明才推荐一种并等选择。**代做**交可复核结果和回退点，**陪做**解释本阶段取舍并等确认，**教学**由 `good-learning` 校准一次，按真实作答更新进度。个人笔记、作答和现场日志留在本地。
+
+**工具选择**。本次明确指定优先，已有工程沿用实际配置。新建或举例且未指定时，STM32 优先用 STM32CubeMX 配置外设和生成代码，Qt 6 优先用 CMake 构建。保留其他工具路径，单次例外不改长期偏好。切换既有工程需另有迁移意图。
 
 先读项目配置、原理图和已有日志，再一次只问一个影响方案的缺口。按任务核实四项事实。
 
@@ -22,7 +24,9 @@ description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 
 
 - **软件开发者第一次写固件、从 Qt 或 YOLO 对接 MCU、生成示例、检查工具链/探针、搭建固件 CI 或解读异常栈**先走[视觉结果回放实验](references/vision-lab.md)。可先在 PC 验证，以原工程为准，保留板端验收缺口。
 - **MCU 新建、移植、主机单测、HardFault、DMA 竞态或升级验收**看[固件工程与板端验证](references/mcu.md)。先辨认内核和实际工程布局，已有项目按职责映射。
-- **STM32 工程**先看 [Keil 与 STM32F103](references/stm32.md)。区分标准外设库、HAL 和 LL，按本项目核对时钟、启动文件和引脚。下表中的 ESP-IDF 配置只适用于 ESP 项目。
+- **工具链画像、7 类失败分流、GDB 条件断点、RTOS 内核符号、离线 `.map` 内存报告或 MISRA-C 速查**看[工具链契约与调试决策](references/embed-toolchain.md)。有 GCC 或 Keil `.map` 文件时，可用 `scripts/map_report.py` 在本地输出 Flash/RAM 占用、Top-N 符号及基线增减。
+- **STM32 工程**先看 [CubeMX 与既有工程](references/stm32.md)。分开核对配置来源、驱动库和构建工具。下表中的 ESP-IDF 配置只适用于 ESP 项目。
+- **CC3200 LaunchPad 课程实验**按[实验号与证据](references/cc3200.md)选对应项。只给实验编号而课程不明时先核对课程，不套用其他板卡的参数。
 - **串口、RS-485、Modbus 或 CAN 初次联调**先用[基础调试步骤](references/serial-can.md)。有 RTU 功能码 03 的成对报文时，可用 `scripts/rtu.py` 在本地核对，不接触设备。
 
 | 用户看到的现象 | 先做的区分实验 | 参考与检索主题 |
@@ -39,6 +43,13 @@ description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 
 ## 可选的本地索引
 
 在本技能目录运行 `python -X utf8 scripts/lookup.py wire --notes "<笔记库>"`。优先传入 `blog_knowledge`，也可传入其上一级或单独指定博客的 `.content-source`。索引不会跟随指向库外的链接。一次只读相关章节，把笔记当作待核对的线索。未提供笔记库就使用上面的独立参考。主题为 `qt-io`、`qt-ui` 时可加 `--qt-docs "<与 Kit 对应的文档目录>"`。脚本只列文件位置和缺项，不读取正文、不联网。退出码 0 表示全部找到，1 表示有缺项，2 表示参数错误。
+
+## 实验转报告或答辩
+
+复用已知的实验目标、平台和构建、基线与改动、输入和观测、证据出处及缺口。只交接相关事实，不要求用户填表。资料作者的结果不算本次实测。总览与分项冲突时说明矛盾，缺少原始记录就标出证据边界。
+
+- **报告**。按当前课程模板组织已验证的结果。另列缺证据的项目，若要求说明未完成项，放在范围说明中。需要 Word 排版时交给 `lab-report-docx`，复用它的截图清单和证据分级。
+- **答辩**。先讲目标、原理、已有基础、本次改动和验证边界。短稿可直接借用 `good-learning` 的 `references/答辩.md`，需要练习再转教学。某个技能不可用时直接给可复用的事实摘要。
 
 ## 验收与边界
 
