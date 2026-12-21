@@ -146,6 +146,16 @@
         "Qt 6 上位机",
         "Qt 6 CMake"
       ]
+    },
+    "logisim-cpu-lab": {
+      "category": "domains/embedded-hardware",
+      "tags": [
+        "Logisim",
+        "数字逻辑",
+        "计算机组成",
+        "RV32I",
+        "实验报告"
+      ]
     }
   },
   "profiles": {
