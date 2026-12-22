@@ -82,3 +82,25 @@ class LogisimCpuLabTest(unittest.TestCase):
             patch_mod.patch_file(circ)
             errs, _ = audit_mod.audit_file(circ)
             self.assertEqual(errs, 1)
+
+    def test_audit_detects_hidden_subcircuit_clock(self):
+        audit_mod = _load_script("audit_circ")
+        patch_mod = _load_script("patch_toolbar")
+        hidden_clk_circ = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project source="2.7.1" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <main name="Top"/>
+  <circuit name="Reg">
+    <comp lib="0" loc="(100,100)" name="Clock"><a name="label" val="CLK"/></comp>
+  </circuit>
+  <circuit name="Top">
+    <comp loc="(200,100)" name="Reg"/>
+  </circuit>
+</project>
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            circ = Path(tmp) / "hidden_clk.circ"
+            circ.write_text(hidden_clk_circ, encoding="utf-8")
+            patch_mod.patch_file(circ)
+            errs, _ = audit_mod.audit_file(circ)
+            self.assertEqual(errs, 1)

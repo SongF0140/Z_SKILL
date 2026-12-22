@@ -28,6 +28,8 @@
 | `Register` | `width` 与上游一致，异步清零接 `Reset` | 避免上电不定态 |
 | `ROM` / `RAM` | `addrWidth`、`dataWidth`、`sel` 接常 1（或片选） | `sel` 悬空或不接有效时 ROM/RAM 无输出 |
 | `7-Segment Display` | `dp` 接常 0 且走线绕开 `c` 段隧道 | 防止常量块与 `c` 段隧道重叠 |
+| 子电路 `CLK` | 被复用子电路必须用 1 位输入 `Pin`（`label="CLK"`），不能放 `Clock` | Logisim 2.7.1 不把 `Clock` 当作子电路端口；仅顶层电路放 `Clock` 驱动 `Auto-Tick (Ctrl+K)` |
+| `<appear>` 引脚顺序 | 输出/输入引脚按**声明顺序**生成芯片两侧端口 | 重构子电路时保持原有 `Pin` 添加顺序，防止 `Q` 与 `NEXT_Q` 等端口上下对调 |
 
 ## 4. 默认工具栏与右键映射 XML
 

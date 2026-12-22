@@ -4,8 +4,9 @@ Checks:
   - <toolbar> (9 items) and <mappings> (3 items)
   - 10px grid alignment on component/wire coordinates
   - Tree-style intermediate tunnels (_L0_0, _s0_0, zb00, etc.)
+  - Subcircuits containing hidden Clock components (should expose CLK Pin instead)
   - Decoder components missing disabled="0"
-  - Multi-input OR/NOR gate & subcircuit reuse summary
+  - Multi-input OR/NOR gate, tunnel count & subcircuit reuse summary
 """
 from __future__ import annotations
 
@@ -47,14 +48,22 @@ def audit_file(path: Path) -> tuple[int, int]:
         errors += 1
 
     circuit_names = {c.attrib.get("name", "") for c in root.findall("circuit")}
+    subcircuit_used: set[str] = set()
+    for circ in root.findall("circuit"):
+        for comp in circ.findall("comp"):
+            nm = comp.attrib.get("name", "")
+            if nm in circuit_names and "lib" not in comp.attrib and nm != circ.attrib.get("name"):
+                subcircuit_used.add(nm)
 
     for circ in root.findall("circuit"):
         cname = circ.attrib.get("name", "<unnamed>")
         tree_tunnels: set[str] = set()
         offgrid_comps: list[str] = []
         bad_decoders: list[str] = []
+        hidden_clocks: list[str] = []
         gates: dict[tuple[str, int], int] = {}
         reused: set[str] = set()
+        tunnel_count = 0
 
         for comp in circ.findall("comp"):
             nm = comp.attrib.get("name", "")
@@ -70,11 +79,14 @@ def audit_file(path: Path) -> tuple[int, int]:
                         inp = int(a.attrib.get("val", "2"))
                 gates[(nm, inp)] = gates.get((nm, inp), 0) + 1
             elif nm == "Tunnel":
+                tunnel_count += 1
                 for a in comp.findall("a"):
                     if a.attrib.get("name") == "label":
                         lbl = a.attrib.get("val", "")
                         if TREE_TUNNEL_RE.search(lbl):
                             tree_tunnels.add(lbl)
+            elif nm == "Clock" and cname in subcircuit_used:
+                hidden_clocks.append(f"Clock@{loc}")
             elif nm == "Decoder":
                 dis = None
                 for a in comp.findall("a"):
@@ -88,6 +100,9 @@ def audit_file(path: Path) -> tuple[int, int]:
         if tree_tunnels:
             print(f"[ERROR] {path}::{cname}: tree tunnels found: {sorted(tree_tunnels)[:8]} (n={len(tree_tunnels)})")
             errors += 1
+        if hidden_clocks:
+            print(f"[ERROR] {path}::{cname}: subcircuit hides Clock {hidden_clocks} -> expose CLK input Pin instead")
+            errors += 1
         if offgrid_comps:
             print(f"[WARN]  {path}::{cname}: off-grid components: {offgrid_comps[:6]} (n={len(offgrid_comps)})")
             warns += 1
@@ -95,10 +110,11 @@ def audit_file(path: Path) -> tuple[int, int]:
             print(f"[WARN]  {path}::{cname}: Decoder without disabled='0': {bad_decoders}")
             warns += 1
 
-        if gates or reused:
+        if gates or reused or tunnel_count:
             g_str = ", ".join(f"{k[0].replace(' Gate', '')}({k[1]})x{v}" for k, v in sorted(gates.items()))
             r_str = f" | reuses={sorted(reused)}" if reused else ""
-            print(f"  [OK] {path.name}::{cname}: {g_str or 'no OR/NOR'}{r_str}")
+            t_str = f" | tunnels={tunnel_count}" if tunnel_count else ""
+            print(f"  [OK] {path.name}::{cname}: {g_str or 'no OR/NOR'}{t_str}{r_str}")
 
     return errors, warns
 
