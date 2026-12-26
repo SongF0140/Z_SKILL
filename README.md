@@ -35,7 +35,7 @@
 整个仓库分为四层协同运作：
 
 1. **全局协作协议与治理层**：[protocol/开场协议.md](protocol/开场协议.md) 定义跨项目通用行为（单题采访、L0–L3 风险分级、证据口径、三种合作模式、提交纪律）；[.githooks/pre-commit](.githooks/pre-commit) 与 GitHub Actions [quality.yml](.github/workflows/quality.yml) 强制校验进化日志、双平台单元测试与 Ruff (`py310`)。
-2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现 16 个内置技能与 8 套安装组合（按 `requires` 依赖图自动展开），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
+2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现 17 个内置技能与 8 套安装组合（按 `requires` 依赖图自动展开；目录合计 18 项，含可选扩展 `demo-video`），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
 3. **只读连接器与评测层**：`connectors/` 对 7 类外部依赖（3D、嵌入式、知识库、内容工具、桌面能力、运行时、开发工具）做只读线索探测；`evals/` 独立提供流程对照、岗位盲测与学习保持率三套离线计量工具。
 4. **单源多端安装层**：[install.py](install.py) 自动探测本机已存在的客户端，逐技能创建目录联接，支持 `--profile`、`--skill`、`--protocol`、`--relink-from`、`--backup-existing` 与 `--copy` 等安全维护模式。
 
@@ -203,7 +203,7 @@ python -X utf8 knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/kn
 | **软件工程** | 已启用 | [owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) · [orca-multi-model](engineering/orca-multi-model/SKILL.md) | Git、GitHub CLI、Orca、DSH | `--profile developer` |
 | **3D 建模与动画** | 已启用 | [good-modeling](domains/3d-art/good-modeling/SKILL.md)（串联 `concept-to-3d` / `technical-art` / `animation-director`） | Sculta、Blender MCP、FFmpeg（`connectors/3d`） | `--profile 3d-art` |
 | **机械与 CAD** | 已启用 | [mechanical-design](domains/mechanical-engineering/mechanical-design/SKILL.md) | [cad-sketch](applications/cad/cad-sketch/SKILL.md)（SVG 几何核验）、FreeCAD / AutoCAD / SolidWorks | `--profile mechanical` |
-| **嵌入式与硬件电路** | 已启用 | [embedded-dev](domains/embedded-hardware/embedded-dev/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC、qmake6（`connectors/embedded`） | `--profile embedded` |
+| **嵌入式与硬件电路** | 已启用 | [embedded-dev](domains/embedded-hardware/embedded-dev/SKILL.md) · [logisim-cpu-lab](domains/embedded-hardware/logisim-cpu-lab/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC、qmake6（`connectors/embedded`）、Logisim 2.7.1 | `--profile embedded`（含 `embedded-dev`）；`logisim-cpu-lab` 用 `--skill logisim-cpu-lab` |
 
 #### 3D 建模与动画工作流命令速查
 
@@ -234,7 +234,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 
 ## 完整技能与安装组合目录
 
-### 内置技能清单（16 项，以 `install.py --list` 为准）
+### 内置技能清单（17 项，以 `install.py --list` 为准）
 
 | 分类 | 技能名 | 入口文件 | 核心用途 | 显式依赖 |
 |---|---|---|---|---|
@@ -252,10 +252,11 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | **3D 领域线** | `animation-director` | [SKILL.md](domains/3d-art/animation-director/SKILL.md) | 骨骼极限测试、分镜预演 Playblast、单帧定调与序列帧合成 | — |
 | **机械领域线** | `mechanical-design` | [SKILL.md](domains/mechanical-engineering/mechanical-design/SKILL.md) | 机械零件设计意图与尺寸约束，与具体 CAD 软件命令分离 | — |
 | **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [STM32 与 CubeMX](domains/embedded-hardware/embedded-dev/references/stm32.md)、[串口、Modbus 和 CAN](domains/embedded-hardware/embedded-dev/references/serial-can.md)、[ESP32-S3](domains/embedded-hardware/embedded-dev/references/firmware.md)、[CC3200 课程实验](domains/embedded-hardware/embedded-dev/references/cc3200.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机与 CMake](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
+| **嵌入式领域线** | `logisim-cpu-lab` | [SKILL.md](domains/embedded-hardware/logisim-cpu-lab/SKILL.md) | Logisim 2.7.1 数字逻辑与计算机组成原理实验生产线：高耦合子电路设计规范、`.circ` 静态巡检、工具栏补全与 `.docx` 实验报告去 AI 味定点润色 | — |
 | **软件操作** | `cad-sketch` | [SKILL.md](applications/cad/cad-sketch/SKILL.md) | CAD 草图练习与参数化 SVG 几何核验脚本 | `mechanical-design` |
 | **交付物** | `lab-report-docx` | [SKILL.md](documents/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
 
-> 注：[registry/catalog.json](registry/catalog.json) 中还登记了可选本地扩展项 `demo-video`（`optional: true`，不随公共仓库默认分发）。
+> 注：[registry/catalog.json](registry/catalog.json) 共登记 18 项技能，其中还包含可选本地扩展项 `demo-video`（`optional: true`，不随公共仓库默认分发）。
 
 ### 安装组合（`--profile`）
 
@@ -271,6 +272,8 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | `mechanical` | `python -X utf8 install.py --profile mechanical` | `student` 全部 + `mechanical-design`, `cad-sketch` |
 | `3d-art` | `python -X utf8 install.py --profile 3d-art` | `student` 全部 + `good-modeling`, `concept-to-3d`, `technical-art`, `animation-director` |
 | `embedded` | `python -X utf8 install.py --profile embedded` | `student` 全部 + `embedded-dev` |
+
+> 注：`logisim-cpu-lab` 当前未纳入 `--profile embedded`，可单独安装：`python -X utf8 install.py --skill logisim-cpu-lab`。
 
 ---
 
@@ -342,7 +345,8 @@ z_SKILL/
 │   ├── README.md                          专业领域层架构、三模式与新领域孵化门槛
 │   ├── 3d-art/                            good-modeling（含 pipeline.py）、concept-to-3d、technical-art、animation-director
 │   ├── mechanical-engineering/            mechanical-design
-│   └── embedded-hardware/                 embedded-dev（固件、通信协议与 Qt 上位机）
+│   └── embedded-hardware/                 embedded-dev（固件、通信协议与 Qt 上位机）、
+│                                          logisim-cpu-lab（Logisim 计组与数电实验）
 ├── applications/
 │   └── cad/cad-sketch/                    CAD 草图练习与 SVG 几何核验脚本
 ├── engineering/                           兼容旧路径的工程技能：owner-engineering-playbook、agents-md-guard、
@@ -355,7 +359,7 @@ z_SKILL/
 ├── connectors/                            7 组只读环境探测清单（3d / embedded / knowledge / content / desktop / runtime / development）
 ├── evals/                                 工作流评测室（lab.py / roles.py / learning.py / cases.json）
 ├── tools/                                 catalog.py / check_evolution.py / check_connectors.py / review_knowledge.py
-├── tests/                                 67 项标准库单元测试（覆盖安装器、目录、门禁、评测与 3D 流水线）
+├── tests/                                 107 项标准库单元测试（覆盖安装器、目录、门禁、评测与 3D 流水线）
 ├── .githooks/pre-commit                   本地提交门禁（强制校验 evolution-log.md）
 └── .github/workflows/quality.yml          CI 门禁（Windows + Linux、Python 3.10 & 3.13 测试 + Ruff + 日志校验）
 ```
