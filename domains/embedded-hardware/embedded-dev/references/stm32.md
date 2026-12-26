@@ -1,5 +1,9 @@
-<!-- review: 2026-12-18 -->
+<!-- review: 2026-12-26 -->
 # STM32 工程起步与调试
+
+## 立创梁山派·天空星 STM32F407VET6
+
+已知是天空星或明确要查配套资料时，先按[天空星板级索引](skystar.md)选工程和板图。仅给出 F407 系列时，先核对后缀和板号。标准库例程、F407VG 的 CubeMX 验证工程与下文 F103C8 示例各有独立配置。
 
 ## 新建时先从 STM32CubeMX 开始
 
@@ -18,6 +22,18 @@
 | `LL_*` 或直接访问寄存器 | LL / 寄存器 | 使能时序、位定义、标志清除和外设所有权 |
 
 Keil 是开发环境。工程后缀不足以判断驱动库。混用库时先找出每个外设的实际初始化者，不为修复串口就迁移框架、升级编译器或重新生成工程。
+
+## 与 DSH `dsh-firmware` 的共用边界
+
+本机若同时装有 DSH 的 `dsh-firmware`（原 `dsh-stm32`），不是两套完全割裂的环境，而是**底座共用、后端分流**：
+
+| 维度 | `dsh-firmware`（CMake/GCC 路线） | Keil / `.uvprojx`（ARMCC/Armclang 路线） |
+|---|---|---|
+| 底层工具与数据 | 共用用户配置（`~/.dsh-firmware/config.json` 或兼容旧 `~/.dsh-stm32/config.json`）、CubeMX 与固件库、MSYS2（`arm-none-eabi-gcc`/`gdb-multiarch`/`openocd`） | 同机保留 Keil MDK 5 与 DFP；不改动 `dsh-firmware` 配置 |
+| 构建后端 | 仅支持工程自带 CMake Presets（Ninja + `arm-none-eabi-gcc`），无 Keil/UV4 后端 | 用本机 `UV4.exe` 按 `.uvprojx` / Target 构建（例如天空星 34 个标准库工程） |
+| 桌面壳子 | 调试台 UI、画布、斜杠命令、会话事件总线仅在 DSH 桌面端运行；`headless` profile 默认未装该插件 | 命令行脚本可直接调用 `dsh-firmware/lib/engine/*`（零外发、零额度）或 `UV4.exe` |
+
+使用 DSH CLI 时先核对实际命中版本（避免 PATH 指向旧版 `dsh.cmd` 而官方桌面版自带新版 CLI）。仅做本地体检、`.ioc` 解析或构建时，优先直接调引擎或本机脚本，不触发外部模型调用。
 
 ## Keil 与 STM32F103C8 示例
 

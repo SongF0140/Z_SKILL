@@ -1,6 +1,6 @@
 ---
 name: embedded-dev
-description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 离线解析与固件 CI。MCU 固件分层、GD32、CH32、HardFault、主机单测和 HIL。嵌入式固件、硬件联调和设备上位机开发。适用于 STM32、CubeMX、Keil、标准外设库、HAL、ESP32-S3、ESP-IDF、CC3200 LaunchPad 实验、FreeRTOS、ADC/DMA、I2C、SPI、串口调试、RS-485、Modbus RTU/TCP、CAN、Wi-Fi、BLE，以及用 Qt 6 和 CMake 或 qmake 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
+description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 离线解析与固件 CI。MCU 固件分层、GD32、CH32、HardFault、主机单测和 HIL。嵌入式固件、硬件联调和设备上位机开发。适用于 STM32、天空星 STM32F407VET6 模块移植、CubeMX、Keil、标准外设库、HAL、ESP32-S3、ESP-IDF、CC3200 LaunchPad 实验、FreeRTOS、ADC/DMA、I2C、SPI、串口调试、RS-485、Modbus RTU/TCP、CAN、Wi-Fi、BLE，以及用 Qt 6 和 CMake 或 qmake 接收、显示和保存设备数据。支持代做、陪做、教学。纯桌面 UI、纯后端和机械 CAD 不触发。
 ---
 
 # 嵌入式开发与联调
@@ -10,6 +10,8 @@ description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 
 查询、读日志或整理已有证据时直接处理。实作沿用用户表明的分工，意图不明才推荐一种并等选择。**代做**交可复核结果和回退点，**陪做**解释本阶段取舍并等确认，**教学**由 `good-learning` 校准一次，按真实作答更新进度。个人笔记、作答和现场日志留在本地。
 
 **工具选择**。本次明确指定优先，已有工程沿用实际配置。新建或举例且未指定时，STM32 优先用 STM32CubeMX 配置外设和生成代码，Qt 6 优先用 CMake 构建。保留其他工具路径，单次例外不改长期偏好。切换既有工程需另有迁移意图。
+
+**DSH 里装了 `dsh-firmware`（原 `dsh-stm32`）插件时**：两者共用底层本机工具链（MSYS2 GCC/GDB/OpenOCD、CubeMX、CMake/Ninja）与 `.dsh-firmware/`（兼容旧 `.dsh-stm32/`）配置。CMake + `arm-none-eabi-gcc` 工程的建工程、`.ioc` 事务、生成、编译、烧录、调试与寄存器回读交给它的 `firmware_*` / `stm32_*` 工具与 `/stm32-*` 命令（注意命令行 `dsh` 可能存在旧版与官方桌面版自带 CLI 分叉，`dsh-firmware` 默认仅装在 `desktop` profile）；本技能负责它不覆盖的部分（**Keil / `.uvprojx` / ARMCC 5 与标准外设库**、只读审查、GD32/CH32、ESP32 边界、离线验帧）和动手前的授权判断。
 
 先读项目配置、原理图和已有日志，再一次只问一个影响方案的缺口。按任务核实四项事实。
 
@@ -22,9 +24,12 @@ description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 
 
 收到固件评审、引脚分配、分区容量、崩溃定位、串口/CAN 记录分析或上位机代码审查请求时，先按[只读审查](references/review.md)核对现有证据。只读审查不触发下面的板级实验、构建和写入。
 
+- **首次上电、改接线、接探针/调试串口、插拔 CSI/DSI 排线、接 5V/1.8V 模块或驱动电机/继电器（MCU 与嵌入式 Linux 均适用）**先过[上电、接线与防烧板核对单](references/power-safety.md)：断电测短路、限流上电、防多电源倒灌、核对 `1.8V/3.3V/FT` 电平、FPC 方向与 PMIC/刷机风险。
+
 - **软件开发者第一次写固件、从 Qt 或 YOLO 对接 MCU、生成示例、检查工具链/探针、搭建固件 CI 或解读异常栈**先走[视觉结果回放实验](references/vision-lab.md)。可先在 PC 验证，以原工程为准，保留板端验收缺口。
 - **MCU 新建、移植、主机单测、HardFault、DMA 竞态或升级验收**看[固件工程与板端验证](references/mcu.md)。先辨认内核和实际工程布局，已有项目按职责映射。
 - **工具链画像、7 类失败分流、GDB 条件断点、RTOS 内核符号、离线 `.map` 内存报告或 MISRA-C 速查**看[工具链契约与调试决策](references/embed-toolchain.md)。有 GCC 或 Keil `.map` 文件时，可用 `scripts/map_report.py` 在本地输出 Flash/RAM 占用、Top-N 符号及基线增减。
+- **立创梁山派·天空星 STM32F407VET6、F407 标准库模板或配套模块移植**先查[天空星板图、例程与本机编译](references/skystar.md)。从型号找到实际工程和引脚定义，分清同名例程与其他 F407 板卡。
 - **STM32 工程**先看 [CubeMX 与既有工程](references/stm32.md)。分开核对配置来源、驱动库和构建工具。下表中的 ESP-IDF 配置只适用于 ESP 项目。
 - **CC3200 LaunchPad 课程实验**按[实验号与证据](references/cc3200.md)选对应项。只给实验编号而课程不明时先核对课程，不套用其他板卡的参数。
 - **串口、RS-485、Modbus 或 CAN 初次联调**先用[基础调试步骤](references/serial-can.md)。有 RTU 功能码 03 的成对报文时，可用 `scripts/rtu.py` 在本地核对，不接触设备。
@@ -55,5 +60,5 @@ description: Qt/YOLO 对接 MCU、生成固件工程、探针诊断、HardFault 
 
 - 每次只改一个变量。写明“输入与预期 → 实际证据 → 最先不一致的环节 → 下一项能排除假设的实验”。异常场景至少考虑一次超时、错误输入或重连。
 - ISR 只做有界操作并通过适用的 FromISR 接口移交。不得阻塞、延时、做重型日志或动态分配。回调要先辨别是在中断还是任务中运行。
-- 编译、离线回放、板端日志、总线波形、上位机结果分别报告。无板级证据写“未实机验证”。烧录、擦除、格式化、写设备寄存器或驱动执行器前核对目标、影响、授权与恢复路径。
+- 编译、离线回放、板端日志、总线波形、上位机结果分别报告。无板级证据写“未实机验证”。烧录、擦除、格式化、写设备寄存器或驱动执行器前核对目标、影响、授权与恢复路径（实机接线与上电先过[防烧板核对单](references/power-safety.md)）。
 - 如果任务已授权 Orca 分工，开发者记录固件与上位机构建标识、测试输入和预期值，复核者用同一构建和原始证据复查。对外查询仅用公开 API 名与版本，去掉凭据、代码、设备标识和私人笔记。
