@@ -84,3 +84,4 @@
 | 2026-12-27 | dsh-plugin-runtime-diagnosis | 压缩触发说明，将创建标记放到 metadata 以兼容技能校验。 | SKILL.md |
 | 2026-12-27 | lab-report-docx | 压缩触发说明，保留课程版式与核对要求。将创建标记放到 metadata，按仓库规则使用 LF。 | SKILL.md |
 | 2026-12-27 | logisim-cpu-lab | 本轮仅精简入口描述并将创建标记放到 metadata，保留实验与报告流程。 | SKILL.md |
+| 2026-12-27 | logisim-cpu-lab | 补记已有排障清单第 24–26 项，涵盖四向导线交汇、长线穿过端口和 32 位输出引脚重叠。 | domains/embedded-hardware/logisim-cpu-lab/references/02-踩坑清单.md |
