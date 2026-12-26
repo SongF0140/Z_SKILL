@@ -1,7 +1,8 @@
 ---
 name: dsh-plugin-runtime-diagnosis
-description: DSH 第三方插件「装了但不生效 / 读不到外部 CLI 账号 / 轮询持续报错」时的分层排查法。当插件已安装却无入口、插件调用 gh/git/npm 报鉴权失败、或状态正常但工单/任务不执行时使用。
-agent_created: true
+description: 排查 DSH 第三方插件安装后无入口、读不到外部 CLI 账号、gh/git/npm 鉴权失败、轮询报错或工单任务未执行。
+metadata:
+  agent_created: "true"
 ---
 
 # DSH 插件运行时排查

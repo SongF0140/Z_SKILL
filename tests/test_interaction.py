@@ -76,3 +76,46 @@ class ProtocolIsolationTests(unittest.TestCase):
         original = doc.read_bytes()
         self.assertEqual(self.run_install(), 1)
         self.assertEqual(doc.read_bytes(), original)
+
+    def test_protocol_changes_only_its_block_in_a_mixed_newline_file(self):
+        doc = self.targets[1]
+        doc.parent.mkdir()
+        prefix = b"\xef\xbb\xbf# My notes  \n\n"
+        suffix = b"\r\n\n<!-- Z_ROOT:auto:begin append owner hash -->\nkeep\n<!-- Z_ROOT:auto:end -->\n"
+        old = f"{install.MARK_BEGIN}\r\nold\r\n{install.MARK_END}".encode()
+        doc.write_bytes(prefix + old + suffix)
+        self.assertEqual(self.run_install(True), 1)
+        self.assertEqual(doc.read_bytes(), prefix + old + suffix)
+        self.assertEqual(self.run_install(), 0)
+        body = install.PROTOCOL_SRC.read_text(encoding="utf-8").strip()
+        expected = f"{install.MARK_BEGIN}\n{body}\n{install.MARK_END}".replace("\n", "\r\n").encode()
+        self.assertEqual(doc.read_bytes(), prefix + expected + suffix)
+        self.assertEqual(self.run_install(True), 0)
+        self.assertEqual(self.run_install(), 0)
+        self.assertEqual(doc.read_bytes(), prefix + expected + suffix)
+
+    def test_first_install_keeps_personal_trailing_whitespace(self):
+        cases = [(b"personal line  \n\n\n", b""), (b"note  \r\n", b"\r\n"), (b"note  ", b"\n\n")]
+        for target, (original, _) in zip(self.targets, cases):
+            target.parent.mkdir()
+            target.write_bytes(original)
+        self.assertEqual(self.run_install(), 0)
+        for target, (original, separator) in zip(self.targets, cases):
+            self.assertTrue(target.read_bytes().startswith(original + separator + install.MARK_BEGIN.encode()))
+        self.assertEqual(self.run_install(True), 0)
+
+    def test_protocol_does_not_overwrite_a_concurrent_edit(self):
+        doc = self.targets[1]
+        doc.parent.mkdir()
+        doc.write_bytes(b"my notes")
+        read = Path.read_bytes
+
+        def edit_after_read(path):
+            data = read(path)
+            if path == doc and data == b"my notes":
+                path.write_bytes(b"new notes")
+            return data
+
+        with patch.object(Path, "read_bytes", edit_after_read):
+            self.assertEqual(self.run_install(), 1)
+        self.assertEqual(doc.read_bytes(), b"new notes")

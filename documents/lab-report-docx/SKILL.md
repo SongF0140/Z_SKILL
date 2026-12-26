@@ -1,7 +1,8 @@
 ---
 name: lab-report-docx
-description: 把 Markdown 源稿生成为符合课程固定模板版式的 Word 实验报告（封面 + 七章 + 图片并排 + 代码灰底 + 图注自动编号），并提供源稿自检、成品页数核对与 docx 定点替换能力。当用户要写/排版/生成实验报告、按学校模板出 docx、把 md 稿转成报告 Word、核对报告图注与页数、或修改已交付的 docx 报告时使用。
-agent_created: true
+description: 按课程固定模板把 Markdown 转成 Word 实验报告，支持封面和七章排版、并排图片、代码灰底、图注编号、源稿自检、成品页数核对及 docx 定点替换。
+metadata:
+  agent_created: "true"
 ---
 
 # 实验报告 Word 生产线

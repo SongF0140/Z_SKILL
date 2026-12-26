@@ -1,28 +1,25 @@
 # 安装说明（写给 Agent 看的）
 
-用户把一个 skill 库丢给你，说"帮我装一下"。照这份做，不要自己发明步骤。
+按用户指定的技能、客户端和安装方式操作。只查状态用 `--check`，无需初始化或安装。
 
 ## 这是什么
 
 技能按[能力目录](registry/README.md)分类。旧路径保持兼容，新技能使用分层目录，每个技能目录一个 `SKILL.md`。查看 `python -X utf8 install.py --list`，首次安装先初始化门禁。仅装学习组合用 `python -X utf8 install.py --profile student`，再加 `--check` 核对。组合包含依赖，单个 --skill 仍保持精确筛选。
 默认逐技能链接到原仓库。各客户端在权限范围内共享写入。提交更新请用 Git 克隆版。
 
-## 三步，按顺序
+## 选择安装范围
 
-Windows 双击 `setup.cmd` 或运行 `python install.py --setup`。ZIP 跳过 Git 门禁。`--setup` 还同步所选 Claude/Codex 全局协议。DSH 工作区用 `python install.py --protocol --workspace <目录>`，此命令也会同步两处全局文件。
+仅安装技能时，先检查目标目录。Git 克隆首次使用 `python install.py --init` 配置本仓库的提交钩子，ZIP 跳过。以下以获准安装到 Codex 为例。
 
 ```bash
-# 1) 启用提交门禁（克隆不会带这个设置，跳过 = 门禁静默失效）
-python install.py --init
-
-# 2) 装。默认 --scope auto，会自动探测本机有哪些 harness 并全部装上
-python install.py --setup
-
-# 3) 核对每个 skill 是否已链接
-python install.py --setup --check
+python -X utf8 install.py --scope codex
+python -X utf8 install.py --scope codex --check
 ```
 
-`--check` 退出码是 0 才叫装好；非 0 说明有没装上的或漂移的，把输出贴给用户。
+- 只有同时获准安装技能、设置本仓库钩子和同步对应客户端的全局协议时，才使用 `--setup`。`setup.cmd` 使用自动范围。单独安装技能不改全局协议。
+- `python -X utf8 install.py --protocol --check` 只读检查两处协议。`--protocol` 写入 Claude 和 Codex，`--workspace <目录>` 额外写该目录的 `AGENTS.md`。单独运行 `--protocol` 时，`--scope` 不限制目标。先确认授权覆盖所有目标，保留备份，核对后再写。
+- 协议正文在 [protocol/开场协议.md](protocol/开场协议.md)。Fable 新产品讨论的[原话](engineering/orca-multi-model/references/fable.md)随 `orca-multi-model` 分发。仅装协议时可直接按源库路径读取，不自动启用协作。
+- 检查返回非零时根据输出区分缺失、漂移与异常，不强制覆盖。安装完成后从新会话验证实际加载。
 
 ## 先确认 python
 
@@ -54,8 +51,8 @@ python --version || python3 --version || py -3 --version
 只装一个技能时，核对 `--init` 后按完整目录名筛选。例如在仓库根目录执行
 
 ```bash
-python install.py --skill orca-multi-model
-python install.py --skill orca-multi-model --check
+python install.py --scope codex --skill orca-multi-model
+python install.py --scope codex --skill orca-multi-model --check
 ```
 
 `--skill` 可配合 `--scope`、`--dest` 或 `--copy`。名称区分大小写，找不到时终止。不与 `--init`、`--setup`、`--protocol` 合用。省略时仍处理全部技能。
@@ -80,7 +77,7 @@ python install.py --skill orca-multi-model --check
 
 - **不要手工 `cp` / `robocopy` 复制 skill 目录**。用 `install.py`，它会做哈希比对，手工复制无法检测漂移。
 - 链接内修改直接写入源库，先检查是否有其他客户端在编辑。不要在独立副本上维护。
-- **不要删 `evolution-log.md`**，也不要为了绕过钩子用 `--no-verify` 提交（除非用户明确要求）。
+- **不要删 `evolution-log.md`**，也不要为了绕过钩子用 `--no-verify` 提交。
 - **不要改 `.githooks/pre-commit`** 来放行自己。
 
 ## 给用户的一句话

@@ -1,7 +1,8 @@
 ---
 name: logisim-cpu-lab
-description: 面向 Logisim 2.7.1 的数字逻辑与计算机组成原理实验生产线：提供高耦合子电路设计规范、.circ 静态巡检（工具栏/离网引脚/多输入门树）、工具栏一键补全、以及遵循 humanizer-zh 去 AI 味规范的 Word 实验报告巡检与定点润色。当用户要搭建 Logisim 电路、排查红线 E/引脚断连/工具栏缺失、重构低耦合 2 输入门树、或编写/去 AI 味润色计组与数电实验报告时使用。
-agent_created: true
+description: 设计和排查 Logisim 2.7.1 计组与数电实验。用于 .circ 巡检、红线 E、引脚断连、工具栏补全、子电路和二输入门树重构，以及按 humanizer-zh 规范检查和润色相关 Word 报告。
+metadata:
+  agent_created: "true"
 ---
 
 # Logisim 计组与数电实验生产线

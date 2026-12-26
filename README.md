@@ -34,7 +34,7 @@
 
 整个仓库分为四层协同运作：
 
-1. **全局协作协议与治理层**：[protocol/开场协议.md](protocol/开场协议.md) 定义跨项目通用行为（单题采访、L0–L3 风险分级、证据口径、三种合作模式、提交纪律）；[.githooks/pre-commit](.githooks/pre-commit) 与 GitHub Actions [quality.yml](.github/workflows/quality.yml) 强制校验进化日志、双平台单元测试与 Ruff (`py310`)。
+1. **全局协作协议与治理层**：[protocol/开场协议.md](protocol/开场协议.md) 定义跨项目通用行为（按目标选流程、L0–L3 风险分级、授权边界与结果验证）；[.githooks/pre-commit](.githooks/pre-commit) 与 GitHub Actions [quality.yml](.github/workflows/quality.yml) 强制校验进化日志、双平台单元测试与 Ruff (`py310`)。
 2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现 16 个内置技能与 8 套安装组合（按 `requires` 依赖图自动展开），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
 3. **只读连接器与评测层**：`connectors/` 对 7 类外部依赖（3D、嵌入式、知识库、内容工具、桌面能力、运行时、开发工具）做只读线索探测；`evals/` 独立提供流程对照、岗位盲测与学习保持率三套离线计量工具。
 4. **单源多端安装层**：[install.py](install.py) 自动探测本机已存在的客户端，逐技能创建目录联接，支持 `--profile`、`--skill`、`--protocol`、`--relink-from`、`--backup-existing` 与 `--copy` 等安全维护模式。
@@ -109,23 +109,24 @@ python -X utf8 install.py --setup --check
 
 ### 1. 全局协议、L0–L3 风险分级与一句话工程需求
 
-[protocol/开场协议.md](protocol/开场协议.md) 是所有会话生效的底层行为准则，核心解决三个常见问题：**需求没对齐就瞎写、小改动过度流程化、大改动缺证据硬上**。
+[全局协议](protocol/开场协议.md) 只规定日常协作原则。已授权任务按目标推进，遇到可修复的失败先纠错并复测，局部阻塞时继续独立工作。需要用户做决定、超出授权或用户指定分段确认时暂停相应步骤。客户端的持续执行模式由用户按需选择。
 
-先按想得到的结果选择主流程。只看日志就分析现有证据，明确说“陪我做”就直接沿用陪做模式，明确要求上课才进入教学校准。完整例子见[交互验收样例](evals/interaction.md)。对话里的选择不会自动授予硬件写入、派工或发布权限。
+按任务读取详细规则。只有 Fable 开始或切换产品讨论时读取[采访开场](engineering/orca-multi-model/references/fable.md)。只看日志就分析现有证据，陪做按约定逐步确认，真正开课才校准。见[交互验收样例](evals/interaction.md)。合作模式不授予硬件写入、派工或发布权限。
 
-- **一句话启动工程需求**：用户只需描述「想改变什么结果」。[owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) 自行查证项目现状，把口语想法补齐为统一的 [功能交付单](engineering/owner-engineering-playbook/assets/功能交付模板.md)（参考 [续学示例](engineering/owner-engineering-playbook/assets/功能交付示例.md)），把实现步骤与可复测验收编号（`AC-N`）一一绑定。单模型开发和 Orca 多模型协作共用同一份交付单。
-- **按最高影响分级（而非按文件数）**：
+- **一句话启动工程需求**：用户只需描述「想改变什么结果」。[owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) 先查已有规格；需要结构化交付时才补齐 [功能交付单](engineering/owner-engineering-playbook/assets/功能交付模板.md)（参考 [续学示例](engineering/owner-engineering-playbook/assets/功能交付示例.md)），把实现步骤与可复测验收编号（`AC-N`）一一绑定。单模型开发和 Orca 多模型协作共用同一份交付单。
+按最高影响分级，普通单模型任务无需启动多模型协作。
 
 | 级别 | 适用场景 | 流程与验收要求 |
 |---|---|---|
 | **L0 只读** | 查询、解释、代码审查 | 直接查证并基于证据回答，不改文件、不派工、不要求阶段确认 |
-| **L1 局部** | 可逆且不改契约的修复、文案调整 | 一句话披露依据文档，修改并做针对性验证后直接交付 |
-| **L2 功能** | 新功能、共享逻辑、兼容接口扩展 | 先定契约与验收标准，再实现与回归；Orca 默认 Codex 全栈 + DeepSeek 独立验收 |
-| **L3 重大** | 新项目、架构变更、权限扩大、破坏性迁移 | 先给 3 个差异化方向与代价；定稿前独立提案与质疑；高风险操作须明确授权；初验外另派独立 Reviewer 双重放行 |
+| **L1 局部** | 可逆且不改契约的修复、文案调整 | 沿用现有约定，做针对性验证后直接交付 |
+| **L2 功能** | 新功能、共享逻辑、兼容接口扩展 | 先定契约与验收标准，按影响实现和回归。多模型分工须另获授权 |
+| **L3 重大** | 新项目、架构变更、权限扩大、破坏性迁移 | 方向未定才比较方案。说明影响与回退，关键选择和高风险操作须明确授权。已选 Orca 多模型流程时按下节独立复核 |
 
-更新旧安装上的全局协议：
+获准更新两处全局协议时，先检查当前状态，备份后同步，再核对。
 
 ```bash
+python -X utf8 install.py --protocol --check
 python -X utf8 install.py --protocol
 python -X utf8 install.py --protocol --check
 ```

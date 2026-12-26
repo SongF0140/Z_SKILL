@@ -74,3 +74,13 @@
 | 2026-12-26 | embedded-dev | 基于 ST AN2586/AN4488 与 GitHub 开源 bring-up 清单（`donghuixin/low-power-iot-hardware-design`、`tocksin/placard`、`Pikafu/pcb_design`），补齐上电、接线、5V 容忍、防倒灌与感性负载防烧板核对单。 | domains/embedded-hardware/embedded-dev/references/power-safety.md、domains/embedded-hardware/embedded-dev/SKILL.md |
 | 2026-12-26 | embedded-dev | 在防烧板核对单中补齐嵌入式 Linux 开发板/SoC（树莓派/香橙派/RK3506/i.MX）专项：`1.8V/3.3V` 电平与串口陷阱、PMIC 时序与禁双路供电、CSI/DSI FPC 禁热插拔、散热/电源功率、`sync; poweroff` 及 `dd`/`RKDevTool`/`i2cset` 防损。 | domains/embedded-hardware/embedded-dev/references/power-safety.md、domains/embedded-hardware/embedded-dev/SKILL.md |
 | 2026-12-26 | owner-engineering-playbook | 将首屏任务、设计值来源和实测例接入 UI 设计。修正助手会自动遵循文件的假设、18px 与 18pt 混用及白字主按钮对比不足。区分 WCAG 2.2 AA 目标尺寸及例外与 48px 触控建议。 | references/设计工作流.md、references/视觉设计系统.md、assets/DESIGN.md模板.md |
+| 2026-12-27 | protocol | 缩短常驻规则，按需读取细则。授权内修复并复测，保留关键决定和高风险边界。同步时保留协议段外的换行、空格和并发编辑。 | protocol/开场协议.md、AGENTS.md、README.md、INSTALL.md、install.py、tests/test_interaction.py、evals/interaction.md |
+| 2026-12-27 | owner-engineering-playbook | 合并工程判断和验收入口，按需读取案例、工具与模板。已定方向直接推进，保留接口、权限和可复核证据。 | SKILL.md、assets/方案评估模板.md、references/项目结构骨架.md、项目启动工作流.md、需求对话协议.md、陌生领域方案协议.md、设计工作流.md、新功能流程.md、知识复核.md、知识时效与检索.md、证据规范.md、文档与忽略维护.md、PR规范.md |
+| 2026-12-27 | orca-multi-model | Fable 新产品开场原文移到按需读取的参考。续谈和执行不重问，区分本地修复与再次派工。 | SKILL.md、references/fable.md |
+| 2026-12-27 | agents-md-guard | 精简重复检查项，按项目现状选择验证方式。说明暂存路径筛选和工作区读取的区别，将创建标记放到 metadata。 | SKILL.md、references/接入与运行.md |
+| 2026-12-27 | good-learning | 合并单题校准与续课说明。用户可跳过，课程中仅在获准后写入个人库。 | SKILL.md |
+| 2026-12-27 | knowledge-map | 区分只读续接、对话内画图和获准落盘。写后读回，按需呈现变化，保留掌握度证据要求。 | SKILL.md |
+| 2026-12-27 | good-modeling | 陪做保留预览、回退与阶段确认，按需讲术语。学习记录和派工分别遵守授权范围。 | SKILL.md |
+| 2026-12-27 | dsh-plugin-runtime-diagnosis | 压缩触发说明，将创建标记放到 metadata 以兼容技能校验。 | SKILL.md |
+| 2026-12-27 | lab-report-docx | 压缩触发说明，保留课程版式与核对要求。将创建标记放到 metadata，按仓库规则使用 LF。 | SKILL.md |
+| 2026-12-27 | logisim-cpu-lab | 本轮仅精简入口描述并将创建标记放到 metadata，保留实验与报告流程。 | SKILL.md |

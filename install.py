@@ -238,13 +238,15 @@ def install_protocol(workspace: str | None, check_only: bool = False, scopes=Non
         print(f"✗ 找不到协议源文件：{PROTOCOL_SRC}")
         return 1
     body = PROTOCOL_SRC.read_text(encoding="utf-8").strip()
-    block = f"{MARK_BEGIN}\n{body}\n{MARK_END}\n"
+    block = f"{MARK_BEGIN}\n{body}\n{MARK_END}"
 
     failed = 0
     for name, path in protocol_targets(workspace):
         if scopes is not None and name not in scopes:
             continue
-        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        # Other clients can manage adjacent blocks with different line endings.
+        original = path.read_bytes() if path.exists() else None
+        existing = original.decode("utf-8") if original is not None else ""
         counts = existing.count(MARK_BEGIN), existing.count(MARK_END)
         if counts not in ((0, 0), (1, 1)) or existing.find(MARK_BEGIN) > existing.find(MARK_END):
             print(f'协议标记异常，保留原文件：{path}')
@@ -253,20 +255,29 @@ def install_protocol(workspace: str | None, check_only: bool = False, scopes=Non
         if MARK_BEGIN in existing and MARK_END in existing:
             head, rest = existing.split(MARK_BEGIN, 1)
             mid, tail = rest.split(MARK_END, 1)
-            same = (MARK_BEGIN + mid + MARK_END).strip() == block.strip()
-            new = head + block.rstrip('\n') + tail
+            eol = "\r\n" if mid.startswith("\r\n") else "\n"
+            new = head + block.replace("\n", eol) + tail
+            same = new == existing
             state = "= 一致" if same else "≠ 已漂移"
-        elif existing.strip():
-            # 已有内容但没有标记块：追加，不覆盖用户写的东西
-            new = existing.rstrip() + "\n\n" + block
-            state = "· 未同步（追加）"
         else:
-            new = block
-            state = "· 未安装"
+            eol = "\r\n" if "\r\n" in existing else "\n"
+            separator = ""
+            if existing.strip("\ufeff \t\r\n"):
+                # Add only the missing line breaks, preserving personal whitespace.
+                end = existing.replace("\r\n", "\n")
+                if not end.endswith("\n\n"):
+                    separator = eol if end.endswith("\n") else eol * 2
+            new = existing + separator + block.replace("\n", eol) + eol
+            state = "· 未同步（追加）" if existing else "· 未安装"
         if state != "= 一致" and not check_only:
+            if (path.read_bytes() if path.exists() else None) != original:
+                print(f'同步前内容变化，保留原文件：{path}')
+                failed += 1
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(new, encoding="utf-8")
-            state = '+ 已同步' if path.read_text(encoding='utf-8') == new else '写入校验失败'
+            encoded = new.encode("utf-8")
+            path.write_bytes(encoded)
+            state = '+ 已同步' if path.read_bytes() == encoded else '写入校验失败'
         print(f"   {state:<14} {name}: {path}")
         if not state.startswith(("=", "+")):
             failed += 1
