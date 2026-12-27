@@ -11,7 +11,7 @@ if __package__:
 else:
     import lab
 
-TEAM = lab.ROOT / "engineering/orca-multi-model/scripts/team.py"
+TEAM = lab.ROOT / "workflows/collaboration/orca-multi-model/scripts/team.py"
 MODELS = [model for _, model in runpy.run_path(str(TEAM))["ROLES"].values()]
 # Each bit denotes an independently verified criterion, in the listed order.
 JOBS = {

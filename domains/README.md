@@ -1,6 +1,6 @@
 # 专业领域层（Domains）
 
-通用协作协议（[开场协议](../protocol/开场协议.md)）与多模型调度（[orca-multi-model](../engineering/orca-multi-model/SKILL.md)）负责跨领域共性：采访对齐、风险分级、证据口径与独立验收。本目录承载各专业领域的工作流线，把领域方法与具体客户端工具（`applications/`、`connectors/`）解耦。
+通用协作协议（[开场协议](../protocol/开场协议.md)）与多模型调度（[orca-multi-model](../workflows/collaboration/orca-multi-model/SKILL.md)）负责跨领域共性：采访对齐、风险分级、证据口径与独立验收。本目录承载各专业领域的工作流线，把领域方法与具体客户端工具（`applications/`、`connectors/`）解耦。
 
 ## 三种合作模式
 

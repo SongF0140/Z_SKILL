@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1] / 'knowledge' / 'knowledge-map'
+ROOT = Path(__file__).resolve().parents[1] / 'workflows' / 'learning' / 'knowledge-map'
 MAP = runpy.run_path(str(ROOT / 'scripts' / 'gen_knowledge_map.py'))
 EXAMPLE = ROOT / 'references' / '关系示例.json'
 

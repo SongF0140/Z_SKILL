@@ -5,7 +5,7 @@ import runpy
 from datetime import datetime, timedelta
 from pathlib import Path
 
-MAP = runpy.run_path(str(Path(__file__).resolve().parents[1] / "knowledge/knowledge-map/scripts/learn.py"))
+MAP = runpy.run_path(str(Path(__file__).resolve().parents[1] / "workflows/learning/knowledge-map/scripts/learn.py"))
 
 
 def report(events, now):

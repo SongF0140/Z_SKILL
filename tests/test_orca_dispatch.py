@@ -9,7 +9,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-BASE = Path(__file__).resolve().parents[1] / "engineering/orca-multi-model"
+BASE = Path(__file__).resolve().parents[1] / "workflows/collaboration/orca-multi-model"
 SPEC = importlib.util.spec_from_file_location("dispatch", BASE / "scripts/dispatch.py")
 D = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(D)

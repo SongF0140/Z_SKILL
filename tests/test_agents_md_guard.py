@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "engineering/agents-md-guard/scripts/run_constraints.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "workflows/development/agents-md-guard/scripts/run_constraints.py"
 SPEC = importlib.util.spec_from_file_location("run_constraints", SCRIPT)
 guard = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(guard)

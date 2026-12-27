@@ -187,7 +187,7 @@ def brief(root, args):
             placement = f"new-child --name r{number}-{role}-{args.base[:8]} --base-branch {args.base}"
     folder = local(root, "docs/orca")
     if args.feature:
-        reader = ASSETS.parents[1] / "owner-engineering-playbook/scripts/检查/feature.py"
+        reader = ASSETS.parents[2] / "development/owner-engineering-playbook/scripts/检查/feature.py"
         if not reader.is_file():
             raise ValueError("请同时安装 owner-engineering-playbook 以读取统一模板")
         spec, ac = runpy.run_path(str(reader))["snapshot"](root, args.feature)

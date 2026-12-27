@@ -25,16 +25,16 @@ from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
-# 16:9 逻辑画布（px → in 按 96 dpi 映射至 13.333 × 7.5 in）
 W, H = 1280, 720
 MX, GAP = 48, 24
-CW = W - MX * 2  # 1184
-CY, CH = 120, 548  # 正文区 y=120..668
+CW = W - MX * 2
+CY, CH = 120, 548
+PP_SAVE_AS_PDF = 32
 SLIDE_W_IN, SLIDE_H_IN = 13.333, 7.5
 DEFAULT_FONT = "Microsoft YaHei"
 
@@ -367,7 +367,6 @@ def add_pill(
 
 
 def add_picture_fit(slide: Any, img_path: Path, x: float, y: float, w: float, h: float) -> bool:
-    """按原始宽高比居中放入矩形槽位，绝不拉伸变形。"""
     if not img_path.exists():
         return False
     try:
@@ -495,7 +494,6 @@ def build_slide_pptx(
         if not draft:
             add_rect(slide, 0, 0, 14, H, theme["cover_accent"], radius=0)
             add_rect(slide, 960, 0, 320, H, theme["primary"] if theme["cover_bg"] != theme["primary"] else theme["soft"], radius=0)
-            # 装饰几何块（避免喧宾夺主）
             add_rect(slide, 1020, 150, 200, 200, theme["cover_bg"], border=theme["cover_accent"], border_pt=1.5, radius=0.08)
             add_rect(slide, 1070, 200, 150, 220, theme["cover_bg"], border=theme["cover_muted"], border_pt=1.0, radius=0.08)
         else:
@@ -561,7 +559,6 @@ def build_slide_pptx(
             add_tb(slide, MX + 32, 534, CW - 64, 86, sl["contact"], font_name, 14, theme["text"], bold=True, valign=MSO_ANCHOR.MIDDLE)
         return
 
-    # 其他标准内容页统一页眉页脚
     draw_chrome(slide, sl, idx, total, deck["title"], theme, font_name, draft)
 
     if layout == "toc":
@@ -585,7 +582,6 @@ def build_slide_pptx(
         hero = sl.get("hero", {})
         focus = sl.get("focus", {})
         bottom = sl.get("bottom", [])
-        # Top row (760 + 400)
         add_rect(slide, MX, CY, 760, 280, theme["surface"], border=theme["border"], border_pt=1.2)
         if hero.get("placeholder"):
             add_placeholder(slide, MX + 24, CY + 24, 712, 232, hero.get("value", "核心指标待补"), theme, font_name)
@@ -604,7 +600,6 @@ def build_slide_pptx(
         if focus.get("badge"):
             add_pill(slide, fx + 26, CY + 234, 184, 28, focus["badge"], font_name, theme["primary"], theme["on_primary"], size_pt=10)
 
-        # Bottom row
         if bottom:
             nb = len(bottom)
             bw = (CW - GAP * (nb - 1)) / nb
@@ -713,7 +708,7 @@ def build_slide_pptx(
 
     if layout == "grid_2x2":
         quads = sl.get("quads", [])
-        qw, qh = (CW - GAP) / 2, (CH - GAP) / 2  # 580 × 262
+        qw, qh = (CW - GAP) / 2, (CH - GAP) / 2
         for i, q in enumerate(quads[:4]):
             r, c = divmod(i, 2)
             qx, qy = MX + c * (qw + GAP), CY + r * (qh + GAP)
@@ -788,7 +783,6 @@ def build_slide_pptx(
             text_w = left_w - chip_reserve - 28
             add_tb(slide, MX + 28, ly_y + 22, text_w, 34, ly.get("title", ""), font_name, 16, theme["text"], bold=True)
             add_tb(slide, MX + 28, ly_y + 62, text_w, lh - 78, ly.get("desc", ""), font_name, 12.5, theme["muted"], line_spacing=1.35)
-            # 虚线连接横切柱
             conn = add_rect(slide, MX + left_w, ly_y + lh / 2 - 1, GAP, 2, theme["primary"], radius=0)
             conn.line.fill.background()
 
@@ -948,7 +942,6 @@ def build_slide_pptx(
 
 
 def render_html_deck(deck: dict[str, Any], deck_dir: Path, theme: dict[str, str], draft: bool) -> str:
-    """生成零外部 CDN、支持键盘切页 / N 键演讲备注 / 打印 / 减少动效的离线 HTML 预览。"""
     slides_html = []
     total = len(deck["slides"])
     for idx, sl in enumerate(deck["slides"], start=1):
@@ -1323,7 +1316,6 @@ def render_html_deck(deck: dict[str, Any], deck_dir: Path, theme: dict[str, str]
 
 
 def render_svg_slide(sl: dict[str, Any], idx: int, total: int, deck: dict[str, Any], theme: dict[str, str]) -> str:
-    """确定性导出简洁 1280×720 SVG（自动拆 <tspan>、无 Emoji、无滤镜）。"""
     font = html.escape(deck.get("font", DEFAULT_FONT))
     layout = sl["layout"]
     parts = [
@@ -1363,7 +1355,7 @@ def render_svg_slide(sl: dict[str, Any], idx: int, total: int, deck: dict[str, A
         parts.append(f'<text x="{W - MX}" y="694" text-anchor="end" font-size="13" fill="{theme["muted"]}">{idx:02d} / {total:02d}</text>')
     parts.append("</svg>")
     out = "\n".join(parts)
-    ET.fromstring(out)  # 强制 XML 校验
+    ET.fromstring(out)
     return out
 
 
@@ -1421,12 +1413,10 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
                 warnings.append(f"{tag} 标题过短（'{title}'），建议改为结论型标题")
             if not sl.get("notes"):
                 warnings.append(f"{tag} 缺少演讲备注 notes")
-            # 检查长标题估算是否超过两行安全区
             title_w = CW - 204 if sl.get("badge") else CW
             if len(wrap_cjk(title, title_w, 28)) > 2:
                 warnings.append(f"{tag} 标题超过 2 行，可能压线或拥挤")
 
-        # 扫描占位与来源防幻觉
         has_numeric_claim = False
         has_ph = False
         if layout == "hero_bento":
@@ -1458,7 +1448,6 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
         if has_numeric_claim and not (sl.get("source") or is_demo or sl.get("demo")):
             errors.append(f"{tag} 包含数值指标/图表/数字表但缺少 source 出处（示例数据须显式标 demo: true）")
 
-        # 图片原位存在性核验
         img_refs: list[str] = []
         if layout == "asymmetric_focus" and sl.get("main", {}).get("image"):
             img_refs.append(sl["main"]["image"])
@@ -1471,7 +1460,6 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
             if rp is None or not rp.exists():
                 errors.append(f"{tag} 引用的本地图片不存在：{ref}")
 
-        # 要点密度与 Emoji 检查
         def scan_points(obj: Any, where: str, slide_tag: str = tag) -> None:
             if isinstance(obj, dict):
                 for k, v in obj.items():
@@ -1493,7 +1481,6 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
 
         scan_points(sl, "slide", tag)
 
-    # 防单调检查：连续 3 页正文同版式告警
     for i in range(2, len(content_layouts)):
         if content_layouts[i] == content_layouts[i - 1] == content_layouts[i - 2]:
             warnings.append(f"连续 3 页正文均使用 '{content_layouts[i]}' 版式，建议穿插对比/图表/架构/时间轴")
@@ -1711,7 +1698,7 @@ def audit_pptx(pptx_path: Path) -> dict[str, Any]:
                 charts += 1
             if getattr(shp, "has_table", False):
                 tables += 1
-            if shp.shape_type == 13:  # PICTURE
+            if shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
                 pictures += 1
             if shp.has_text_frame:
                 for p in shp.text_frame.paragraphs:
@@ -1733,7 +1720,6 @@ def audit_pptx(pptx_path: Path) -> dict[str, Any]:
 
 
 def render_pptx_via_com(pptx_path: Path, preview_dir: Path) -> dict[str, Any]:
-    """调用 Windows Microsoft PowerPoint COM 导出 PDF 再用 pymupdf 转 PNG，异常亦成对释放。"""
     try:
         import pymupdf
         import pythoncom
@@ -1749,7 +1735,7 @@ def render_pptx_via_com(pptx_path: Path, preview_dir: Path) -> dict[str, Any]:
     try:
         app = win32com.client.DispatchEx("PowerPoint.Application")
         pres = app.Presentations.Open(str(pptx_path.resolve()), ReadOnly=True, Untitled=False, WithWindow=False)
-        pres.SaveAs(str(pdf_path.resolve()), 32)  # ppSaveAsPDF
+        pres.SaveAs(str(pdf_path.resolve()), PP_SAVE_AS_PDF)
     except (com_error, AttributeError, OSError, RuntimeError) as exc:
         return {"rendered": False, "reason": f"PowerPoint COM 失败：{exc}"}
     finally:

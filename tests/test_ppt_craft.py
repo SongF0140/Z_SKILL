@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "documents/ppt-craft/scripts/ppt_kit.py"
-EXAMPLE = ROOT / "documents/ppt-craft/assets/deck-example.json"
+SCRIPT = ROOT / "deliverables/ppt-craft/scripts/ppt_kit.py"
+EXAMPLE = ROOT / "deliverables/ppt-craft/assets/deck-example.json"
 
 
 def load_kit():

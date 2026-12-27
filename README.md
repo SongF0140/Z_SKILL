@@ -35,7 +35,7 @@
 整个仓库分为四层协同运作：
 
 1. **全局协作协议与治理层**：[protocol/开场协议.md](protocol/开场协议.md) 定义跨项目通用行为（按目标选流程、L0–L3 风险分级、授权边界与结果验证）；[.githooks/pre-commit](.githooks/pre-commit) 与 GitHub Actions [quality.yml](.github/workflows/quality.yml) 强制校验进化日志、双平台单元测试与 Ruff (`py310`)。
-2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现全部内置技能与安装组合（按 `requires` 依赖图自动展开，清单以 `install.py --list` 为准），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
+2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现全部内置技能与安装组合（按 `requires` 依赖图自动展开，清单以 `install.py --list` 为准），统一归入 `workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/` 分层目录。
 3. **只读连接器与评测层**：`connectors/` 对 7 类外部依赖（3D、嵌入式、知识库、内容工具、桌面能力、运行时、开发工具）做只读线索探测；`evals/` 独立提供流程对照、岗位盲测与学习保持率三套离线计量工具。
 4. **单源多端安装层**：[install.py](install.py) 自动探测本机已存在的客户端，逐技能创建目录联接，支持 `--profile`、`--skill`、`--protocol`、`--relink-from`、`--backup-existing` 与 `--copy` 等安全维护模式。
 
@@ -111,9 +111,9 @@ python -X utf8 install.py --setup --check
 
 [全局协议](protocol/开场协议.md) 只规定日常协作原则。已授权任务按目标推进，遇到可修复的失败先纠错并复测，局部阻塞时继续独立工作。需要用户做决定、超出授权或用户指定分段确认时暂停相应步骤。客户端的持续执行模式由用户按需选择。
 
-按任务读取详细规则。只有 Fable 开始或切换产品讨论时读取[采访开场](engineering/orca-multi-model/references/fable.md)。只看日志就分析现有证据，陪做按约定逐步确认，真正开课才校准。见[交互验收样例](evals/interaction.md)。合作模式不授予硬件写入、派工或发布权限。
+按任务读取详细规则。只有 Fable 开始或切换产品讨论时读取[采访开场](workflows/collaboration/orca-multi-model/references/fable.md)。只看日志就分析现有证据，陪做按约定逐步确认，真正开课才校准。见[交互验收样例](evals/interaction.md)。合作模式不授予硬件写入、派工或发布权限。
 
-- **一句话启动工程需求**：用户只需描述「想改变什么结果」。[owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) 先查已有规格；需要结构化交付时才补齐 [功能交付单](engineering/owner-engineering-playbook/assets/功能交付模板.md)（参考 [续学示例](engineering/owner-engineering-playbook/assets/功能交付示例.md)），把实现步骤与可复测验收编号（`AC-N`）一一绑定。单模型开发和 Orca 多模型协作共用同一份交付单。
+- **一句话启动工程需求**：用户只需描述「想改变什么结果」。[owner-engineering-playbook](workflows/development/owner-engineering-playbook/SKILL.md) 先查已有规格；需要结构化交付时才补齐 [功能交付单](workflows/development/owner-engineering-playbook/assets/功能交付模板.md)（参考 [续学示例](workflows/development/owner-engineering-playbook/assets/功能交付示例.md)），把实现步骤与可复测验收编号（`AC-N`）一一绑定。单模型开发和 Orca 多模型协作共用同一份交付单。
 按最高影响分级，普通单模型任务无需启动多模型协作。
 
 | 级别 | 适用场景 | 流程与验收要求 |
@@ -137,7 +137,7 @@ python -X utf8 install.py --protocol --check
 
 ![L0–L3 风险分级与 Orca 四模型协作流](docs/assets/workflow-collaboration.svg)
 
-[orca-multi-model](engineering/orca-multi-model/SKILL.md) 将产品对齐、方案质疑、代码实现与独立验收彻底拆开，避免「自己写代码自己说通过」的盲区。配套脚本 [team.py](engineering/orca-multi-model/scripts/team.py) 负责检查环境、校验规格与生成脱敏任务书，**不会越权派工或自动操作 Git**。
+[orca-multi-model](workflows/collaboration/orca-multi-model/SKILL.md) 将产品对齐、方案质疑、代码实现与独立验收彻底拆开，避免「自己写代码自己说通过」的盲区。配套脚本 [team.py](workflows/collaboration/orca-multi-model/scripts/team.py) 负责检查环境、校验规格与生成脱敏任务书，**不会越权派工或自动操作 Git**。
 
 | 岗位 | Orca Agent 与指定模型 | 职责边界 |
 |---|---|---|
@@ -157,13 +157,13 @@ python -X utf8 install.py --protocol --check
 
 ```bash
 # 检查本轮所需模型与桌面能力（加 --scope full 检查全部四模型）
-python -X utf8 engineering/orca-multi-model/scripts/team.py doctor
+python -X utf8 workflows/collaboration/orca-multi-model/scripts/team.py doctor
 
 # 预览指定风险级别与范围的默认角色分工
-python -X utf8 engineering/orca-multi-model/scripts/team.py plan --level L2 --scope auto
+python -X utf8 workflows/collaboration/orca-multi-model/scripts/team.py plan --level L2 --scope auto
 
 # 在目标业务项目根目录初始化协作文档（已有统一功能交付单时可直接复用）
-python -X utf8 engineering/orca-multi-model/scripts/team.py init <项目目录>
+python -X utf8 workflows/collaboration/orca-multi-model/scripts/team.py init <项目目录>
 ```
 
 在目标项目的 Orca 工作区打开 Fable 5.2 会话，可直接说：「用 `orca-multi-model` 和我讨论这个功能的产品与交互方案，定稿前不派工」。
@@ -172,15 +172,15 @@ python -X utf8 engineering/orca-multi-model/scripts/team.py init <项目目录>
 
 ### 3. 学习系统与 Obsidian 知识地图
 
-面向陌生领域系统学习与资料消化，由 [good-learning](workflows/learning/good-learning/SKILL.md) 统一入口，串联 [domain-learning](workflows/learning/domain-learning/SKILL.md)、[study-material-workflow](knowledge/study-material-workflow/SKILL.md) 与 [knowledge-map](knowledge/knowledge-map/SKILL.md)。
+面向陌生领域系统学习与资料消化，由 [good-learning](workflows/learning/good-learning/SKILL.md) 统一入口，串联 [domain-learning](workflows/learning/domain-learning/SKILL.md)、[study-material-workflow](workflows/learning/study-material-workflow/SKILL.md) 与 [knowledge-map](workflows/learning/knowledge-map/SKILL.md)。
 
 - **单题校准（Grill Me）与六大路径**：在新会话说「带我学一个新领域」或「继续上次的 RAG」，AI 先只读续接已有主题地图，一次只问一个决定方向的问题，在**探索、系统、项目、应试、研究、答疑**六条路径中定调本节目标。
 - **内置李继刚五法（离线随技能提供）**：整合伴读（`ljg-read`）、概念拆解（`ljg-learn`）、体验教学（`ljg-teach`）、机制研究（`ljg-mechanism`）与判别关系图（`ljg-map`），方法正文与许可见 [workflows/learning/good-learning/README.md](workflows/learning/good-learning/README.md)。
-- **真作答驱动的增量图谱**：学习过程中通过 [learn.py](knowledge/knowledge-map/scripts/learn.py) 增量更新概念、关系与掌握度，**只凭用户真实作答与陌生情境迁移更新掌握度**，不把 AI 代讲记作掌握。个人学习记录和图谱原件始终保存在用户自己的 Obsidian 笔记库（若不想落盘可说「本次不保存」）。
-- **判别关系图与排障联结**：读文章时可直接说「把这篇文章画成关系图，标出条件、证据和待证推断」；从仓库根目录运行下方命令即可生成示例 Mermaid 关系图（打开 `demo/关系图.md` 查看，已有文件不覆盖），详见 [判别与联结](knowledge/knowledge-map/references/判别与联结.md)：
+- **真作答驱动的增量图谱**：学习过程中通过 [learn.py](workflows/learning/knowledge-map/scripts/learn.py) 增量更新概念、关系与掌握度，**只凭用户真实作答与陌生情境迁移更新掌握度**，不把 AI 代讲记作掌握。个人学习记录和图谱原件始终保存在用户自己的 Obsidian 笔记库（若不想落盘可说「本次不保存」）。
+- **判别关系图与排障联结**：读文章时可直接说「把这篇文章画成关系图，标出条件、证据和待证推断」；从仓库根目录运行下方命令即可生成示例 Mermaid 关系图（打开 `demo/关系图.md` 查看，已有文件不覆盖），详见 [判别与联结](workflows/learning/knowledge-map/references/判别与联结.md)：
 
 ```bash
-python -X utf8 knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/knowledge-map/references/关系示例.json demo
+python -X utf8 workflows/learning/knowledge-map/scripts/gen_knowledge_map.py workflows/learning/knowledge-map/references/关系示例.json demo
 ```
 
 ---
@@ -201,7 +201,7 @@ python -X utf8 knowledge/knowledge-map/scripts/gen_knowledge_map.py knowledge/kn
 
 | 领域线 | 状态 | 入口技能 | 配套工具 / 连接器 | 安装组合 |
 |---|---|---|---|---|
-| **软件工程** | 已启用 | [owner-engineering-playbook](engineering/owner-engineering-playbook/SKILL.md) · [orca-multi-model](engineering/orca-multi-model/SKILL.md) | Git、GitHub CLI、Orca、DSH | `--profile developer` |
+| **软件工程** | 已启用 | [owner-engineering-playbook](workflows/development/owner-engineering-playbook/SKILL.md) · [orca-multi-model](workflows/collaboration/orca-multi-model/SKILL.md) | Git、GitHub CLI、Orca、DSH | `--profile developer` |
 | **3D 建模与动画** | 已启用 | [good-modeling](domains/3d-art/good-modeling/SKILL.md)（串联 `concept-to-3d` / `technical-art` / `animation-director`） | Sculta、Blender MCP、FFmpeg（`connectors/3d`） | `--profile 3d-art` |
 | **机械与 CAD** | 已启用 | [mechanical-design](domains/mechanical-engineering/mechanical-design/SKILL.md) | [cad-sketch](applications/cad/cad-sketch/SKILL.md)（SVG 几何核验）、FreeCAD / AutoCAD / SolidWorks | `--profile mechanical` |
 | **嵌入式与硬件电路** | 已启用 | [embedded-dev](domains/embedded-hardware/embedded-dev/SKILL.md) | ESP-IDF、CMake、esptool、OpenOCD、ARM GCC、qmake6（`connectors/embedded`） | `--profile embedded` |
@@ -241,12 +241,12 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 |---|---|---|---|---|
 | **学习与知识** | `good-learning` | [SKILL.md](workflows/learning/good-learning/SKILL.md) | 学习统一入口：单题校准、六路径调度、李继刚五法与领域孵化 | `domain-learning`, `study-material-workflow` |
 | **学习与知识** | `domain-learning` | [SKILL.md](workflows/learning/domain-learning/SKILL.md) | 陌生领域分阶段教学、最小实操与迁移自检 | `knowledge-map` |
-| **学习与知识** | `study-material-workflow` | [SKILL.md](knowledge/study-material-workflow/SKILL.md) | 视频笔记与文档资料摄取、保留来源定位与依赖降级 | `knowledge-map` |
-| **学习与知识** | `knowledge-map` | [SKILL.md](knowledge/knowledge-map/SKILL.md) | Obsidian Excalidraw 领域全景图、关系图与增量学习日志 | — |
-| **软件工程** | `owner-engineering-playbook` | [SKILL.md](engineering/owner-engineering-playbook/SKILL.md) | 一句话需求→功能交付单、项目启动、PR 规范、日志排障与通用踩坑 | — |
-| **软件工程** | `agents-md-guard` | [SKILL.md](engineering/agents-md-guard/SKILL.md) | 将 `AGENTS.md` 中的软约束转为可执行校验脚本与提交门禁 | — |
-| **多模型协作** | `orca-multi-model` | [SKILL.md](engineering/orca-multi-model/SKILL.md) | Orca 四模型分工、定稿前独立提案质疑、独立验收与失败熔断 | — |
-| **运行时诊断** | `dsh-plugin-runtime-diagnosis` | [SKILL.md](engineering/dsh-plugin-runtime-diagnosis/SKILL.md) | DSH 插件「装了不生效」的分层排查与恢复脚本 | — |
+| **学习与知识** | `study-material-workflow` | [SKILL.md](workflows/learning/study-material-workflow/SKILL.md) | 视频笔记与文档资料摄取、保留来源定位与依赖降级 | `knowledge-map` |
+| **学习与知识** | `knowledge-map` | [SKILL.md](workflows/learning/knowledge-map/SKILL.md) | Obsidian Excalidraw 领域全景图、关系图与增量学习日志 | — |
+| **软件工程** | `owner-engineering-playbook` | [SKILL.md](workflows/development/owner-engineering-playbook/SKILL.md) | 一句话需求→功能交付单、项目启动、PR 规范、日志排障与通用踩坑 | — |
+| **软件工程** | `agents-md-guard` | [SKILL.md](workflows/development/agents-md-guard/SKILL.md) | 将 `AGENTS.md` 中的软约束转为可执行校验脚本与提交门禁 | — |
+| **多模型协作** | `orca-multi-model` | [SKILL.md](workflows/collaboration/orca-multi-model/SKILL.md) | Orca 四模型分工、定稿前独立提案质疑、独立验收与失败熔断 | — |
+| **运行时诊断** | `dsh-plugin-runtime-diagnosis` | [SKILL.md](connectors/runtime/dsh-plugin-runtime-diagnosis/SKILL.md) | DSH 插件「装了不生效」的分层排查与恢复脚本 | — |
 | **3D 领域线** | `good-modeling` | [SKILL.md](domains/3d-art/good-modeling/SKILL.md) | 3D 建模与原画到成片统一入口：三模式、单题采访与 `pipeline.py` 门禁 | `concept-to-3d`, `technical-art`, `animation-director` |
 | **3D 领域线** | `concept-to-3d` | [SKILL.md](domains/3d-art/concept-to-3d/SKILL.md) | 原画五项视觉拆解、未展示结构强制标「设计推测」与 Blockout 确认 | — |
 | **3D 领域线** | `technical-art` | [SKILL.md](domains/3d-art/technical-art/SKILL.md) | Sculta 与 Blender MCP 选型、精细化建模顺序与资产技术质检 | — |
@@ -254,7 +254,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 | **机械领域线** | `mechanical-design` | [SKILL.md](domains/mechanical-engineering/mechanical-design/SKILL.md) | 机械零件设计意图与尺寸约束，与具体 CAD 软件命令分离 | — |
 | **嵌入式领域线** | `embedded-dev` | [SKILL.md](domains/embedded-hardware/embedded-dev/SKILL.md) | [STM32 与 CubeMX](domains/embedded-hardware/embedded-dev/references/stm32.md)、[串口、Modbus 和 CAN](domains/embedded-hardware/embedded-dev/references/serial-can.md)、[ESP32-S3](domains/embedded-hardware/embedded-dev/references/firmware.md)、[CC3200 课程实验](domains/embedded-hardware/embedded-dev/references/cc3200.md)、[总线与协议回放](domains/embedded-hardware/embedded-dev/references/transport.md)、[Qt 6 上位机与 CMake](domains/embedded-hardware/embedded-dev/references/qt.md) | 可选本地笔记、Qt 离线文档或官方文档 MCP |
 | **软件操作** | `cad-sketch` | [SKILL.md](applications/cad/cad-sketch/SKILL.md) | CAD 草图练习与参数化 SVG 几何核验脚本 | `mechanical-design` |
-| **交付物** | `lab-report-docx` | [SKILL.md](documents/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
+| **交付物** | `lab-report-docx` | [SKILL.md](deliverables/lab-report-docx/SKILL.md) | 实验报告 Markdown → 课程模板 DOCX（含建稿、校验、审计脚本） | — |
 
 > 注：[registry/catalog.json](registry/catalog.json) 中还登记了可选本地扩展项 `demo-video`（`optional: true`，不随公共仓库默认分发）。
 
@@ -289,7 +289,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 
 ### 每月知识复核
 
-每月在仓库根目录运行一次只读复核扫描，检查各技能 `references/` 下的参考文档时效（满 30 天提醒复核，未登记不等于过期，**不按年龄自动删除**；详见 [知识复核清单](engineering/owner-engineering-playbook/references/知识复核.md)）：
+每月在仓库根目录运行一次只读复核扫描，检查各技能 `references/` 下的参考文档时效（满 30 天提醒复核，未登记不等于过期，**不按年龄自动删除**；详见 [知识复核清单](workflows/development/owner-engineering-playbook/references/知识复核.md)）：
 
 ```bash
 python -X utf8 tools/review_knowledge.py
@@ -310,8 +310,8 @@ python -X utf8 tools/check_connectors.py --vault "你的 Obsidian 笔记库路�
 | 使用场景 | 配套软件与配置入口 | 实际可用性验收标准 |
 |---|---|---|
 | **知识地图** | [Obsidian](https://obsidian.md/download) + 社区插件 [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin)，将笔记库路径告知客户端 | 打开生成的全景图并点击跳转子笔记链接 |
-| **实验报告** | [Word](https://www.microsoft.com/microsoft-365/word) 或 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/)，按 [报告技能](documents/lab-report-docx/SKILL.md) 配置 | 打开生成的 DOCX 核对封面、样式与分页 |
-| **演示视频** | ffmpeg / Node + Playwright（Chrome）/ Python（mss、edge-tts、Pillow），按 [演示视频技能](documents/demo-video/SKILL.md) 配置；**真机录屏**（画面来自真实系统操作，不是 AI 生成视频） | 出一条成片并跑 `check_audio.py` / `check_subs.py` 验收 |
+| **实验报告** | [Word](https://www.microsoft.com/microsoft-365/word) 或 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/)，按 [报告技能](deliverables/lab-report-docx/SKILL.md) 配置 | 打开生成的 DOCX 核对封面、样式与分页 |
+| **演示视频** | ffmpeg / Node + Playwright（Chrome）/ Python（mss、edge-tts、Pillow），按 [演示视频技能](deliverables/demo-video/SKILL.md) 配置；**真机录屏**（画面来自真实系统操作，不是 AI 生成视频） | 出一条成片并跑 `check_audio.py` / `check_subs.py` 验收 |
 | **GitHub 协作** | [GitHub CLI](https://cli.github.com/)，按需自行 `gh auth login` | 本地运行 `gh auth status` 确认状态（不分享凭据） |
 | **Windows 桌面验收** | 在 [Codex](https://openai.com/codex/) 中启用并授权 Computer Use（本地缓存存在不代表已授权） | 先对单个测试窗口做只读观察验证 |
 | **3D 建模与动画** | 按 [技术美术参考](domains/3d-art/technical-art/references/工具与连接.md) 选配 [Blender MCP](https://github.com/ahujasid/mcp-for-blender)、[Sculta](https://github.com/devutilities/sculta-3d) 与 FFmpeg | 实际生成粗模多视角预览并核对输出文件 |
@@ -336,24 +336,18 @@ z_SKILL/
 │   ├── catalog.json                       统一技能分类、依赖与 8 套安装组合清单
 │   └── README.md                          目录维护、重链接与回退说明
 ├── workflows/
-│   ├── learning/                          good-learning（含李继刚五法）、domain-learning
-│   ├── development/                       软件工程入口索引
-│   └── collaboration/                     多模型协作入口索引
+│   ├── learning/                          good-learning（含李继刚五法）、domain-learning、knowledge-map、study-material-workflow
+│   ├── development/                       owner-engineering-playbook、agents-md-guard
+│   └── collaboration/                     orca-multi-model（含 team.py / dispatch.py）
 ├── domains/
 │   ├── README.md                          专业领域层架构、三模式与新领域孵化门槛
 │   ├── 3d-art/                            good-modeling（含 pipeline.py）、concept-to-3d、technical-art、animation-director
 │   ├── mechanical-engineering/            mechanical-design
-│   └── embedded-hardware/                 embedded-dev（固件、通信协议与 Qt 上位机）
+│   └── embedded-hardware/                 embedded-dev（固件、通信协议与 Qt 上位机）、logisim-cpu-lab
 ├── applications/
 │   └── cad/cad-sketch/                    CAD 草图练习与 SVG 几何核验脚本
-├── engineering/                           兼容旧路径的工程技能：owner-engineering-playbook、agents-md-guard、
-│                                          orca-multi-model（含 team.py）、dsh-plugin-runtime-diagnosis
-├── knowledge/                             兼容旧路径的知识技能：knowledge-map（含 learn.py / gen_knowledge_map.py）、
-│                                          study-material-workflow
-├── documents/                             兼容旧路径的交付技能：lab-report-docx、
-│                                          demo-video（真机录屏 + 配音 + 字幕，非 AI 生成视频）
-├── deliverables/                          交付物分类说明
-├── connectors/                            7 组只读环境探测清单（3d / embedded / knowledge / content / desktop / runtime / development）
+├── deliverables/                          lab-report-docx、ppt-craft、demo-video（真机录屏 + 配音 + 字幕，非 AI 生成视频）
+├── connectors/                            7 组只读环境探测清单（含 runtime/dsh-plugin-runtime-diagnosis）
 ├── evals/                                 工作流评测室（lab.py / roles.py / learning.py / cases.json）
 ├── tools/                                 catalog.py / check_evolution.py / check_structure.py / check_connectors.py / review_knowledge.py
 ├── tests/                                 标准库单元测试（覆盖安装器、目录、结构与门禁、评测与各技能脚本）
@@ -386,7 +380,7 @@ python -X utf8 -m unittest discover -s tests -v
 python -X utf8 evals/lab.py check
 python -X utf8 tools/review_knowledge.py
 python -X utf8 tools/check_evolution.py
-python -m ruff check install.py tools tests knowledge/knowledge-map/scripts engineering/orca-multi-model/scripts evals workflows domains applications engineering/owner-engineering-playbook/scripts/检查/feature.py
+python -m ruff check install.py tools tests workflows/learning workflows/collaboration workflows/development/agents-md-guard/scripts/run_constraints.py workflows/development/owner-engineering-playbook/scripts/检查/feature.py evals domains applications deliverables/ppt-craft/scripts/ppt_kit.py
 ```
 
 > CI 在 Windows 与 Linux 双平台、Python 3.10 与 3.13 矩阵上运行上述测试与 Ruff；根目录 [ruff.toml](ruff.toml) 固定 `target-version = "py310"`，确保 3.13 环境下不会误报仅 3.11+ 可用的语法建议而破坏 3.10 兼容。

@@ -68,4 +68,4 @@ ppt-craft/
 └── assets/deck-example.json           8 页多版式完整示范（显式标 demo: true）
 ```
 
-依赖：Python 3.10+、`python-pptx`；`audit` 网页截图需 `playwright`；`audit --render-pptx` 真 PowerPoint 渲染需 Windows Microsoft PowerPoint + `pywin32` + `pymupdf` + `Pillow`（缺某项时如实报告未测，不伪造通过）。
+依赖：Python 3.10+、`python-pptx`（见 `requirements.txt`）；`audit` 网页截图需 `playwright`；`audit --render-pptx` 真 PowerPoint 渲染需 Windows Microsoft PowerPoint + `pywin32` + `pymupdf` + `Pillow`（缺某项时如实报告未测，不伪造通过）。

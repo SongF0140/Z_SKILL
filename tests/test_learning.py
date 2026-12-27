@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("learn", ROOT / "knowledge/knowledge-map/scripts/learn.py")
+SPEC = importlib.util.spec_from_file_location("learn", ROOT / "workflows/learning/knowledge-map/scripts/learn.py")
 learn = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(learn)
 

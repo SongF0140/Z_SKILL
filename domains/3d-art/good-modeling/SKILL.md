@@ -26,7 +26,7 @@ description: 3D 建模与原画到成片视频的统一入口。支持代做、�
 
 ## 2. Orca 四模型岗位映射
 
-获准在 Orca 派工执行 3D 项目时，复用 [orca-multi-model](../../../engineering/orca-multi-model/SKILL.md) 的定稿、隔离与验收纪律，按以下角色映射分工：
+获准在 Orca 派工执行 3D 项目时，复用 [orca-multi-model](../../../workflows/collaboration/orca-multi-model/SKILL.md) 的定稿、隔离与验收纪律，按以下角色映射分工：
 
 | 模型 / 角色 | 3D 项目岗位 | 负责范围 |
 |---|---|---|

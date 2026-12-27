@@ -15,6 +15,6 @@
 
 ## 常用入口
 
-- 只改源文件；`SKILL.md` 留常用判断与红线，细则下沉 `references/`，经验按[知识复核](engineering/owner-engineering-playbook/references/知识复核.md)查重。
+- 只改源文件；`SKILL.md` 留常用判断与红线，细则下沉 `references/`，经验按[知识复核](workflows/development/owner-engineering-playbook/references/知识复核.md)查重。
 - 克隆先 `python install.py --init` 装钩子；默认链接安装，新增技能重跑并 `--check`，不手工复制或覆盖漂移副本。
 - 改完运行 `python -B -X utf8 install.py --check` 及受影响测试；共享逻辑按 [CI](.github/workflows/quality.yml) 验证。

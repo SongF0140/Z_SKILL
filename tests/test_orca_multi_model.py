@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import install
 
-SKILL = install.SKILL_ROOT / "engineering" / "orca-multi-model"
+SKILL = install.SKILL_ROOT / "workflows" / "collaboration" / "orca-multi-model"
 SPEC = importlib.util.spec_from_file_location("orca_team", SKILL / "scripts" / "team.py")
 team = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(team)

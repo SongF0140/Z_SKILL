@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GOOD = ROOT / "workflows/learning/good-learning"
 LJG = runpy.run_path(str(GOOD / "scripts/ljg.py"))
-MAP = runpy.run_path(str(ROOT / "knowledge/knowledge-map/scripts/learn.py"))
+MAP = runpy.run_path(str(ROOT / "workflows/learning/knowledge-map/scripts/learn.py"))
 
 
 class FusionTests(unittest.TestCase):

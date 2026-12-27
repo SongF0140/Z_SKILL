@@ -18,7 +18,7 @@ python -X utf8 install.py --scope codex --check
 
 - 只有同时获准安装技能、设置本仓库钩子和同步对应客户端的全局协议时，才使用 `--setup`。`setup.cmd` 使用自动范围。单独安装技能不改全局协议。
 - `python -X utf8 install.py --protocol --check` 只读检查两处协议。`--protocol` 写入 Claude 和 Codex，`--workspace <目录>` 额外写该目录的 `AGENTS.md`。单独运行 `--protocol` 时，`--scope` 不限制目标。先确认授权覆盖所有目标，保留备份，核对后再写。
-- 协议正文在 [protocol/开场协议.md](protocol/开场协议.md)。Fable 新产品讨论的[原话](engineering/orca-multi-model/references/fable.md)随 `orca-multi-model` 分发。仅装协议时可直接按源库路径读取，不自动启用协作。
+- 协议正文在 [protocol/开场协议.md](protocol/开场协议.md)。Fable 新产品讨论的[原话](workflows/collaboration/orca-multi-model/references/fable.md)随 `orca-multi-model` 分发。仅装协议时可直接按源库路径读取，不自动启用协作。
 - 检查返回非零时根据输出区分缺失、漂移与异常，不强制覆盖。安装完成后从新会话验证实际加载。
 
 ## 先确认 python

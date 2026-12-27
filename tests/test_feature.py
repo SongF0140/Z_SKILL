@@ -5,10 +5,10 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-ENGINEERING = Path(__file__).resolve().parents[1] / "engineering"
-OWNER = ENGINEERING / "owner-engineering-playbook"
+WORKFLOWS = Path(__file__).resolve().parents[1] / "workflows"
+OWNER = WORKFLOWS / "development/owner-engineering-playbook"
 FEATURE = runpy.run_path(str(OWNER / "scripts/检查/feature.py"))
-TEAM = runpy.run_path(str(ENGINEERING / "orca-multi-model/scripts/team.py"))
+TEAM = runpy.run_path(str(WORKFLOWS / "collaboration/orca-multi-model/scripts/team.py"))
 
 
 class FeatureTests(unittest.TestCase):

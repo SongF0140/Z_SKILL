@@ -8,8 +8,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "documents/lab-report-docx/scripts"
-TEMPLATE = Path(__file__).resolve().parents[1] / "documents/lab-report-docx/assets/template-A4-cover.docx"
+SCRIPTS = Path(__file__).resolve().parents[1] / "deliverables/lab-report-docx/scripts"
+TEMPLATE = Path(__file__).resolve().parents[1] / "deliverables/lab-report-docx/assets/template-A4-cover.docx"
 
 
 def load_script(name: str):
