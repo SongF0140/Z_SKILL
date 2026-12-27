@@ -76,6 +76,28 @@ class InstallerTest(unittest.TestCase):
             app.replace_skill(self.src, self.dest)
         self.assertEqual(old.read_text(), 'old')
 
+    def test_failed_rollback_leaves_backup_on_disk(self):
+        old = self.dest / 'SKILL.md'
+        old.write_text('old')
+        rename = Path.rename
+
+        def fail_new_and_restore(path, target):
+            if path.name == 'new' or path.parent.name.startswith('.z-skill-backup-'):
+                raise OSError('simulated')
+            return rename(path, target)
+
+        with patch.object(Path, 'rename', fail_new_and_restore), self.assertRaises(OSError):
+            app.replace_skill(self.src, self.dest)
+        backups = list(self.dest.parent.glob('.z-skill-backup-*/demo/SKILL.md'))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(), 'old')
+
+    def test_same_tree_detects_files_ignored_by_copy_mode(self):
+        (self.dest / 'SKILL.md').write_bytes((self.src / 'SKILL.md').read_bytes())
+        self.assertTrue(app.same_tree(self.src, self.dest))
+        (self.dest / 'temp.pyc').write_bytes(b'extra')
+        self.assertFalse(app.same_tree(self.src, self.dest))
+
     def test_discovery_and_copy(self):
         archive = self.root / '.archive' / 'demo'
         archive.mkdir(parents=True)

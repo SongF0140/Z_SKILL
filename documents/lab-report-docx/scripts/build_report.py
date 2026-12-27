@@ -27,8 +27,6 @@ from docx.shared import Cm, Pt, RGBColor
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TEMPLATE = os.path.join(SKILL_DIR, "assets", "template-A4-cover.docx")
 
-# ---------------------------------------------------------------- 基础格式工具
-
 
 def set_run(run, size=12, bold=None, underline=None, east="宋体", ascii_font=None, color=None):
     """字体三件套：size/bold + w:eastAsia（只设 run.font.name 中文不生效）"""
@@ -64,7 +62,7 @@ def set_para(p, align=None, line=None, rule="auto", indent_chars=None):
             ind = OxmlElement("w:ind")
             ppr.append(ind)
         ind.set(qn("w:firstLineChars"), str(int(indent_chars * 100)))
-        ind.set(qn("w:firstLine"), str(int(indent_chars * 241)))  # 12pt 字约 241 twips/字
+        ind.set(qn("w:firstLine"), str(int(indent_chars * 241)))
 
 
 def shade(p, fill="F2F2F2"):
@@ -86,7 +84,6 @@ def clear_runs(p):
         p._p.remove(r)
 
 
-# ---------------------------------------------------------------- 图号重编
 _CN = "零一二三四五六七八九"
 FIG_ID = re.compile(r"图\s*(R\d+-\d+[a-z]?)")
 FIG_MAP = {}
@@ -125,7 +122,6 @@ def renumber(text):
 
 
 def _quotes(t):
-    """散文里的直引号转中文弯引号；代码片段不走这里"""
     return re.sub(r'"([^"\n]{1,120})"', "\u201c\\1\u201d", t)
 
 
@@ -157,7 +153,6 @@ def add_inline(p, text, size=12, east="宋体", color=None):
             set_run(r, size=size, east=east, color=color)
 
 
-# ---------------------------------------------------------------- 封面
 def parse_cover(md_text):
     m = re.search(r"<!--COVER(.*?)COVER-->", md_text, re.S)
     if not m:
@@ -165,7 +160,6 @@ def parse_cover(md_text):
     lines = [l.strip() for l in m.group(1).strip().splitlines() if l.strip()]
 
     sub_line = next((l for l in lines if "实验报告" in l), "")
-    # 实验名称：排除“课程名 + 实验报告”那一行与校名行
     name_line = next((l for l in lines if l.startswith("《") and "实验报告" not in l), "")
     exp_name = name_line.strip("《》").strip()
 
@@ -182,7 +176,6 @@ def parse_cover(md_text):
     return exp_name, num, course, info
 
 
-#: 封面信息行的标签（半角/全角空格均可，模板里是「姓    名：」这种对齐写法）
 INFO_LABEL = re.compile(r"^(\s*[\u4e00-\u9fa5](?:\s*[\u4e00-\u9fa5]){1,5})\s*[：:]")
 
 
@@ -212,20 +205,17 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
     if i_date < 0:
         raise SystemExit("模板中找不到封面日期段落（需含「年 月 日」）")
 
-    # 1) 实验名称
     p = paras[i_name]
     clear_runs(p)
     set_para(p)
     set_run(p.add_run("《" + exp_name + "》"), size=36, bold=True)
 
-    # 2) 副标题《课程名》实验报告（序号）
     p = paras[i_sub]
     clear_runs(p)
     set_para(p)
     sub = "《{}》实验报告（{}）".format(course, num) if course else "实验报告（{}）".format(num)
     set_run(p.add_run(sub), size=24, bold=True)
 
-    # 3) 信息行：保留模板标签原写法（对齐空格），只换下划线值
     for idx in range(i_sub + 1, i_date):
         p = paras[idx]
         m = INFO_LABEL.match(p.text)
@@ -238,7 +228,6 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
         set_run(p.add_run(label), size=14)
         set_run(p.add_run("  {}  ".format(value) if value else " " * 8), size=14, underline=True)
 
-    # 4) 日期段：先清空重建（含分页符），再删后续骨架；顺序错了会删错段
     p_date = paras[i_date]
     clear_runs(p_date)
     set_para(p_date, align=WD_ALIGN_PARAGRAPH.CENTER, line=1.5)
@@ -248,14 +237,13 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
     set_run(p_date.add_run(text), size=14)
     p_date.add_run().add_break(WD_BREAK.PAGE)
 
-    # 5) 删掉日期段之后的所有旧骨架（正文七章占位）；w:sectPr 是页面设置，必须保留
+    # w:sectPr 是 OOXML 页面设置节点，必须保留
     body = doc.element.body
     for el in list(body)[list(body).index(p_date._p) + 1:]:
         if el.tag == qn("w:sectPr"):
             continue
         body.remove(el)
 
-    # 6) 实验名称折两行时比模板占位多占一行，删掉日期前的空段，避免日期溢出到第 2 页
     for _ in range(max(0, cover_trim)):
         prev = p_date._p.getprevious()
         while prev is not None and prev.tag != qn("w:p"):
@@ -267,7 +255,6 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
         prev.getparent().remove(prev)
 
 
-# ---------------------------------------------------------------- 图片
 def pic_size_cm(path, max_w=14.0, max_h=18.0):
     """只算宽度交给 Word 等比缩放；竖长截图（h/w>0.85）限高 11cm，避免独占一页"""
     try:
@@ -296,15 +283,14 @@ def add_picture_para(container, path, alt, max_w, reuse_first=False):
     p.paragraph_format.line_spacing = 1.0
     if os.path.exists(path):
         p.add_run().add_picture(path, width=Cm(pic_size_cm(path, max_w=max_w)))
-        keep_with_next(p)  # 图与下方图注同页
+        keep_with_next(p)
     else:
         p.paragraph_format.line_spacing = 1.5
         set_run(p.add_run("【待截图：" + alt + "】"), size=12, color=RGBColor(0x80, 0x80, 0x80))
-        keep_with_next(p)  # 占位段也要与图注同页
+        keep_with_next(p)
     return p
 
 
-# ---------------------------------------------------------------- 正文
 def set_table_borders(tbl, sz=6, color="808080"):
     """模板往往没有 'Table Grid' 样式，直接写 tblBorders，不依赖样式表"""
     tblPr = tbl._tbl.tblPr
@@ -330,7 +316,7 @@ def add_table(doc, rows):
     tblPr = tbl._tbl.tblPr
     for old in tblPr.findall(qn("w:tblW")):   # 去掉默认的 auto 宽度，避免重复节点
         tblPr.remove(old)
-    width = OxmlElement("w:tblW")             # 固定 16cm 正文宽，避免窄表压成一小条
+    width = OxmlElement("w:tblW")
     width.set(qn("w:type"), "dxa")
     width.set(qn("w:w"), str(int(16 / 2.54 * 1440)))
     tblPr.append(width)
@@ -351,7 +337,7 @@ def add_table(doc, rows):
         for j in range(len(head)):
             p = tbl.rows[i].cells[j].paragraphs[0]
             add_inline(p, row[j] if j < len(row) else "", size=10.5)
-    doc.add_paragraph()  # 表后空行，避免与下段粘连
+    doc.add_paragraph()
     return tbl
 
 
@@ -378,7 +364,6 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
     in_comment = False
     while i < n:
         s = lines[i].strip()
-        # HTML 注释整块跳过（骨架里的填写说明用多行注释写，不能印进正文）
         if in_comment:
             if "-->" in s:
                 in_comment = False
@@ -392,21 +377,19 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        # 一级标题：实验标题，统一成「实验一  名称（2学时）」
         m = re.match(r"^#\s+(实验[一二三四五六七八九十\d]+)\s+(.+)$", s)
         if m:
             name = re.sub(r"[（(]\s*(教材[^）)]*|\d+\s*学时)\s*[）)]", "", m.group(2)).strip()
             title = "{}  {}（{}学时）".format(m.group(1), name, info.get("学时", "2"))
             p = doc.add_paragraph()
             set_para(p, line=1.5)
-            if break_per_exp and exp_seen:      # 合订稿：每个实验另起一页
+            if break_per_exp and exp_seen:
                 p.paragraph_format.page_break_before = True
             exp_seen += 1
             set_run(p.add_run(title), size=15, bold=True)
             i += 1
             continue
 
-        # 二级/三级标题：12pt 粗体、首行缩进 2 字符、25 磅固定行距
         m = re.match(r"^#{2,4}\s+(.+)$", s)
         if m:
             p = doc.add_paragraph()
@@ -416,7 +399,6 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        # 代码块：Consolas 9pt + 灰底 + 单倍行距（固定行距会把代码压扁）
         if s.startswith("```"):
             i += 1
             while i < n and not lines[i].strip().startswith("```"):
@@ -435,7 +417,6 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        # 表格：| a | b | 形式，第二行是 |---|---|
         if s.startswith("|") and i + 1 < n and re.match(r"^\|[\s:|-]+\|?$", lines[i + 1].strip()):
             rows = []
 
@@ -450,7 +431,6 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             add_table(doc, rows)
             continue
 
-        # 图片：连续图片行自动左右并排（空行不算间隔，图注行会阻断并排）
         m = re.match(r"^!\[(.*?)\]\((.*?)\)\s*$", s)
         if m:
             pics = [m.groups()]
@@ -476,11 +456,11 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        if re.match(r"^-{3,}$", s):  # 水平线不写入正文
+        if re.match(r"^-{3,}$", s):
             i += 1
             continue
 
-        m = re.match(r"^(\d+)\.\s+(.*)$", s)  # 有序列表 → 1、
+        m = re.match(r"^(\d+)\.\s+(.*)$", s)
         if m:
             p = doc.add_paragraph()
             set_para(p, indent_chars=2)
@@ -489,7 +469,7 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        m = re.match(r"^[-*+]\s+(.*)$", s)  # 无序列表 → •
+        m = re.match(r"^[-*+]\s+(.*)$", s)
         if m:
             p = doc.add_paragraph()
             set_para(p, indent_chars=2)
@@ -498,7 +478,6 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        # 图注段：keep_together 防止图注自身跨页断行，把尾行甩到下一页
         if s.startswith("**图 "):
             p = doc.add_paragraph()
             set_para(p, indent_chars=2)

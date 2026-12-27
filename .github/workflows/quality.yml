@@ -30,7 +30,8 @@ jobs:
             BASE=$(git rev-parse --verify HEAD^ 2>/dev/null || git hash-object -w -t tree --stdin </dev/null)
           fi
           python -X utf8 tools/check_evolution.py --range "$BASE" HEAD
+      - run: python -X utf8 tools/check_structure.py
       - run: python -X utf8 -m unittest discover -s tests -v
       - run: python -m pip install ruff
       - run: python -X utf8 evals/lab.py check
-      - run: python -m ruff check install.py tools tests knowledge/knowledge-map/scripts engineering/orca-multi-model/scripts evals workflows domains applications engineering/owner-engineering-playbook/scripts/检查/feature.py
+      - run: python -m ruff check install.py tools tests knowledge/knowledge-map/scripts engineering/orca-multi-model/scripts engineering/agents-md-guard/scripts/run_constraints.py evals workflows domains applications engineering/owner-engineering-playbook/scripts/检查/feature.py

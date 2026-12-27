@@ -23,7 +23,6 @@ CHECKS = ("evaluator", "reviewer")
 
 def assignment(role, scope):
     if role == "reviewer":
-        # Never ask a writer to audit their own implementation.
         role = {"ui": "implementer", "full": "coordinator"}.get(scope, "frontend")
     return ROLES[DESIGN.get(role, role)]
 

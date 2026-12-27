@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import json
 import os
 import re
@@ -69,8 +68,33 @@ def normalize_pattern(pattern: str) -> str:
     return pattern.replace("\\", "/")
 
 
+def _glob_to_regex(pattern: str) -> re.Pattern[str]:
+    norm = normalize_pattern(pattern)
+    parts: list[str] = ["^"]
+    idx = 0
+    while idx < len(norm):
+        if norm.startswith("**/", idx):
+            parts.append("(?:.+/)?")
+            idx += 3
+        elif norm.startswith("**", idx):
+            parts.append(".*")
+            idx += 2
+        elif norm[idx] == "*":
+            parts.append("[^/]*")
+            idx += 1
+        elif norm[idx] == "?":
+            parts.append("[^/]")
+            idx += 1
+        else:
+            parts.append(re.escape(norm[idx]))
+            idx += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
 def matches_any(path: str, patterns: list[str]) -> bool:
-    return any(fnmatch.fnmatch(path, normalize_pattern(item)) for item in patterns)
+    norm = normalize_pattern(path)
+    return any(_glob_to_regex(item).match(norm) for item in patterns)
 
 
 def should_run(check: dict[str, Any], staged: list[str]) -> bool:
@@ -120,6 +144,8 @@ def run_pattern(check: dict[str, Any], root: Path) -> tuple[bool, str]:
         return False, f"正则无效: {exc}"
 
     seen_files: set[str] = set()
+    scanned = 0
+    excluded = 0
     matches: list[str] = []
     for item in include:
         try:
@@ -134,7 +160,9 @@ def run_pattern(check: dict[str, Any], root: Path) -> tuple[bool, str]:
                 continue
             seen_files.add(rel)
             if matches_any(rel, exclude):
+                excluded += 1
                 continue
+            scanned += 1
             try:
                 text = path.read_text(encoding="utf-8", errors="replace")
             except OSError as exc:
@@ -153,7 +181,16 @@ def run_pattern(check: dict[str, Any], root: Path) -> tuple[bool, str]:
             break
     if matches:
         return False, "\n".join(matches)
-    return True, ""
+    if scanned == 0 and not check.get("allow_empty", False):
+        hint = f"（匹配 {len(seen_files)} 个，全被 exclude 排除）" if excluded else ""
+        return (
+            False,
+            f'include 未扫描到任何文件{hint}（空真风险）；确认范围无误，如属预期请设 "allow_empty": true',
+        )
+    detail = f"已扫描 {scanned} 个文件，0 处命中"
+    if excluded:
+        detail += f"（排除 {excluded} 个）"
+    return True, detail
 
 
 def resolve_command(command: list[str]) -> list[str]:

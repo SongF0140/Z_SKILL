@@ -5,7 +5,7 @@
 用法：
     python check_report.py <成品.docx> [--pages 0,1,-1] [--out _check] [--dpi 110] [--keep-pdf]
 
-依赖：本机 Word（COM）+ PyMuPDF。仅 Windows 可用；PDF 导出失败时只做 XML 级检查。
+依赖：本机 Word（COM）+ PyMuPDF。仅 Windows 可用；PDF 导出失败时跳过渲染并返回退出码 2。
 """
 import argparse
 import json
@@ -107,7 +107,7 @@ def main():
     try:
         import pymupdf as fitz
     except ImportError:
-        import fitz  # noqa
+        import fitz
     doc = fitz.open(pdf)
     total = doc.page_count
     print("PDF 页数: ", total)
@@ -118,8 +118,8 @@ def main():
         page.get_pixmap(dpi=args.dpi).save(png)
         print("p{:02d}  {}  -> {}".format(k + 1, head[:70], png))
     doc.close()
-    if not args.keep_pdf:
-        pass  # PDF 留在 --out 里供目检，不删
+    if not args.keep_pdf and os.path.exists(pdf):
+        os.remove(pdf)
     return 0
 
 

@@ -30,7 +30,6 @@ def main() -> int:
     ]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    # 看门狗：最长 30 分钟
     started = time.time()
     frames = 0
     interval = 1.0 / fps

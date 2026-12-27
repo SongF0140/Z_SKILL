@@ -45,7 +45,6 @@ def scan(im, band_top, thr):
             ys.append(y)
     if cnt < 20:
         return "no-sub", 0, None, None, 0
-    # 段数：亮行按 >4 px 断开算一段（单行字幕 = 1 段）
     seg, prev = 0, -10
     for y in sorted(set(ys)):
         if y - prev > 4:

@@ -11,6 +11,7 @@ class CatalogTest(unittest.TestCase):
     def test_profiles_and_categories(self):
         data = catalog.catalog(install.SKILL_ROOT)
         items = install.discover()
+        self.assertEqual({item.name for item in items}, set(data["skills"]))
         for item in items:
             self.assertEqual(catalog.owner(item.relative_to(install.SKILL_ROOT) / "SKILL.md"), item.name)
         for name in data["profiles"]:

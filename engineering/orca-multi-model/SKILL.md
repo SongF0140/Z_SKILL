@@ -20,7 +20,7 @@ description: 用户要求多模型协作、Orca 派工、独立评估、跨 CLI 
 
 先按影响定 L0–L3。涉及 omp、同题评审、只审、重构或批处理时，读[编排与裁决](references/omp.md)。可复用事实核对清单，派工仍需授权。下文角色表仅用于 Orca。
 
-需要跨 CLI 的文本编排、并行依赖或 Token 与费用统计时，读[文本调度与用量账本](references/dispatch.md)。dispatch.py 默认预览，--replay 完全离线，真实派工另核外发与预算授权。team.py 保持原职责。
+需要跨 CLI 的文本编排、并行依赖或 Token 与费用统计时，读[文本调度与用量账本](references/dispatch.md)。dispatch.py 默认预览，--replay 完全离线，真实派工另核外发与预算授权。team.py 保持原职责。对非 `workflows/learning/` 代码做独立注释清理时，读[非 learning 层独立注释复核](references/注释复核.md)。
 
 ## 讨论与定稿
 

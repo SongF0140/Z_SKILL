@@ -1,7 +1,11 @@
 #!/bin/sh
 for runtime in python3 python py; do
     if "$runtime" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
-        exec "$runtime" -X utf8 tools/check_evolution.py
+        "$runtime" -X utf8 tools/check_evolution.py || exit 1
+        if [ -f tools/check_structure.py ]; then
+            "$runtime" -X utf8 tools/check_structure.py --index || exit 1
+        fi
+        exit 0
     fi
 done
 echo 'pre-commit: Python 3.10+ required' >&2

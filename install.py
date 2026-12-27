@@ -34,10 +34,6 @@ IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "node_modul
 
 
 def _dsh_home() -> Path | None:
-    """找 DSH 的数据目录。优先 DSH_HOME，其次探测几个常见位置；都找不到就返回 None。
-
-    不再写死 D:\\DSH\\data —— 换台机器没有这个盘就装到空气里了。
-    """
     env = os.environ.get("DSH_HOME")
     if env:
         return Path(env)
@@ -47,7 +43,6 @@ def _dsh_home() -> Path | None:
     return None
 
 
-# 其它 agent 的 skills 目录（按需扩展；--dest 可以覆盖任何一套）
 SCOPE_DIRS = {
     "claude": lambda: Path.home() / ".claude" / "skills",
     "trae": lambda: Path.home() / ".trae-cn" / "skills",
@@ -141,7 +136,6 @@ def link_skill(src: Path, target: Path) -> None:
 
 
 def same_tree(src: Path, target: Path) -> bool:
-    # Migration must also preserve files normally ignored by copy mode.
     def inventory(folder):
         result = {}
         for entry in folder.iterdir():
@@ -164,7 +158,6 @@ def replace_skill(src: Path, target: Path, *, link=False, keep=False) -> None:
         if not target.exists() and not _is_linklike(target):
             staged.rename(target)
             return
-        # A failed rollback must leave the previous copy outside automatic cleanup.
         parent = target.parent.parent if keep else target.parent
         backup = Path(tempfile.mkdtemp(dir=parent, prefix='.z-skill-backup-')) / target.name
         try:
@@ -263,7 +256,6 @@ def install_protocol(workspace: str | None, check_only: bool = False, scopes=Non
             eol = "\r\n" if "\r\n" in existing else "\n"
             separator = ""
             if existing.strip("\ufeff \t\r\n"):
-                # Add only the missing line breaks, preserving personal whitespace.
                 end = existing.replace("\r\n", "\n")
                 if not end.endswith("\n\n"):
                     separator = eol if end.endswith("\n") else eol * 2

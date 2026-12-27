@@ -35,7 +35,7 @@
 整个仓库分为四层协同运作：
 
 1. **全局协作协议与治理层**：[protocol/开场协议.md](protocol/开场协议.md) 定义跨项目通用行为（按目标选流程、L0–L3 风险分级、授权边界与结果验证）；[.githooks/pre-commit](.githooks/pre-commit) 与 GitHub Actions [quality.yml](.github/workflows/quality.yml) 强制校验进化日志、双平台单元测试与 Ruff (`py310`)。
-2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现 16 个内置技能与 8 套安装组合（按 `requires` 依赖图自动展开），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
+2. **统一能力目录层**：[registry/catalog.json](registry/catalog.json) 与 [tools/catalog.py](tools/catalog.py) 统一发现全部内置技能与安装组合（按 `requires` 依赖图自动展开，清单以 `install.py --list` 为准），同时兼容旧版一级分类路径（`documents/`、`engineering/`、`knowledge/`）与新版分层路径（`workflows/`、`domains/`、`applications/`、`connectors/`、`deliverables/`）。
 3. **只读连接器与评测层**：`connectors/` 对 7 类外部依赖（3D、嵌入式、知识库、内容工具、桌面能力、运行时、开发工具）做只读线索探测；`evals/` 独立提供流程对照、岗位盲测与学习保持率三套离线计量工具。
 4. **单源多端安装层**：[install.py](install.py) 自动探测本机已存在的客户端，逐技能创建目录联接，支持 `--profile`、`--skill`、`--protocol`、`--relink-from`、`--backup-existing` 与 `--copy` 等安全维护模式。
 
@@ -235,7 +235,7 @@ python -X utf8 domains/3d-art/good-modeling/scripts/pipeline.py check <作品目
 
 ## 完整技能与安装组合目录
 
-### 内置技能清单（16 项，以 `install.py --list` 为准）
+### 内置技能清单（下表为核心索引，全量以 `install.py --list` 与 [registry/catalog.json](registry/catalog.json) 为准）
 
 | 分类 | 技能名 | 入口文件 | 核心用途 | 显式依赖 |
 |---|---|---|---|---|
@@ -355,9 +355,9 @@ z_SKILL/
 ├── deliverables/                          交付物分类说明
 ├── connectors/                            7 组只读环境探测清单（3d / embedded / knowledge / content / desktop / runtime / development）
 ├── evals/                                 工作流评测室（lab.py / roles.py / learning.py / cases.json）
-├── tools/                                 catalog.py / check_evolution.py / check_connectors.py / review_knowledge.py
-├── tests/                                 67 项标准库单元测试（覆盖安装器、目录、门禁、评测与 3D 流水线）
-├── .githooks/pre-commit                   本地提交门禁（强制校验 evolution-log.md）
+├── tools/                                 catalog.py / check_evolution.py / check_structure.py / check_connectors.py / review_knowledge.py
+├── tests/                                 标准库单元测试（覆盖安装器、目录、结构与门禁、评测与各技能脚本）
+├── .githooks/pre-commit                   本地提交门禁（强制校验 evolution-log.md 与暂存区结构/预算/横幅）
 └── .github/workflows/quality.yml          CI 门禁（Windows + Linux、Python 3.10 & 3.13 测试 + Ruff + 日志校验）
 ```
 

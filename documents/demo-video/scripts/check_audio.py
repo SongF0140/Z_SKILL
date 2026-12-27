@@ -62,7 +62,6 @@ def main() -> int:
     t1 = a.t1 or dur
     print(f"media {os.path.basename(a.media)} | decoded {dur:.2f}s | window {a.t0:.1f}..{t1:.1f} | bin={a.bin}")
 
-    # ---- 逐 bin RMS + 静音段 ----
     silent_runs, cur = [], 0.0
     t = a.t0
     row = []
@@ -87,7 +86,6 @@ def main() -> int:
     for s, d in silent_runs:
         print(f"  {s:.1f} → {s + d:.1f}  ({d:.1f}s)")
 
-    # ---- 逐句对照 TTS（抓截断/漏句） ----
     if a.plan:
         plan = json.load(open(a.plan, encoding="utf-8"))
         print(f"--plan: {len(plan)} 句 ── TTS 有声 vs 成片该位置有声（tol {a.tol}s）")

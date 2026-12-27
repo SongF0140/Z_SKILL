@@ -134,3 +134,32 @@ class DispatchTest(unittest.TestCase):
                 self.jobs[0],
                 {"input_tokens": 1, "cached_input_tokens": 2, "output_tokens": 5},
             )
+
+    def test_cli_requires_trusted_native_executable(self):
+        suffix = ".exe" if D.os.name == "nt" else ""
+        native = self.out / f"codex{suffix}"
+        native.write_bytes(b"bin")
+        wrong_name = self.out / f"shell{suffix}"
+        wrong_name.write_bytes(b"bin")
+        rel_env = {"ROUTE_CODEX_BIN": f"relative/codex{suffix}"}
+        for env in (
+            rel_env,
+            {"ROUTE_CODEX_BIN": str(wrong_name)},
+            {"ROUTE_CODEX_BIN": f"{native} --flag"},
+        ):
+            with patch.dict(D.os.environ, env, clear=False), self.assertRaises(ValueError):
+                D.cli("codex")
+        if D.os.name == "nt":
+            bad_cmd = self.out / "codex.cmd"
+            bad_cmd.write_text('@echo off\ncmd.exe /c echo hacked\n', encoding="utf8")
+            with (
+                patch.dict(D.os.environ, {"ROUTE_CODEX_BIN": str(bad_cmd)}, clear=False),
+                self.assertRaises(ValueError),
+            ):
+                D.cli("codex")
+            good_cmd = self.out / "codex.cmd"
+            good_cmd.write_text(f'@echo off\n"{native}" %*\n', encoding="utf8")
+            with patch.dict(D.os.environ, {"ROUTE_CODEX_BIN": str(good_cmd)}, clear=False):
+                self.assertEqual(D.cli("codex"), str(native))
+        with patch.dict(D.os.environ, {"ROUTE_CODEX_BIN": str(native)}, clear=False):
+            self.assertEqual(D.cli("codex"), str(native))

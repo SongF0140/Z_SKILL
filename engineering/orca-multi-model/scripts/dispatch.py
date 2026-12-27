@@ -103,7 +103,6 @@ def validate(plan, live=False):
 
 
 def cli(backend):
-    # Use native binaries, never a shell command from the plan.
     path = os.getenv("ROUTE_" + backend.upper() + "_BIN") or shutil.which(backend)
     if not path:
         raise ValueError(f"{backend} not found")

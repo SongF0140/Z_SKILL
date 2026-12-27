@@ -48,7 +48,7 @@ python $S/scripts/check_report.py D:/lab/reports/docx/报告一.docx --pages 0,1
 ## 硬规则
 
 - **语体**：只写现象、数据、判定、问题。禁「让我/使我/我们/收获/体会/心得/真正/巧妙/扎实/一目了然」，禁「通过本次实验我学到了」开头；「掌握 XX 方法」这类大纲口径不算口语。对照表见 `references/03-文风与证据规范.md`。
-- **证据分级**：A 断点 + 变量值 ＞ B 终端输出随物理输入因果变化 ＞ C 照片。照片不得单独作主证据，只能作辅助并加字母后缀编号。
+- **证据分级（仅工科/硬件实验）**：A 断点 + 变量值 ＞ B 终端输出随物理输入因果变化 ＞ C 照片。照片不得单独作主证据，只能作辅助并加字母后缀编号；其他课程按本课实验证据口径调整。
 - **真实性**：未实测不写「实测」；编译截图必须与构建日志对得上；未完成的条目整体删除，不留「未采集」占位。
 - **代码**：只贴最终编译通过的实码，与工程文件逐字一致；单行 ≤ 78 列（脚本不折行，超了就是硬溢出）。
 - **图**：图片行在前、图注行在后；连续图片行自动并排，并排组共用一个图注；源稿写 `图 R1-01`，成品自动换「图一」。
@@ -75,7 +75,7 @@ lab-report-docx/
     └── report-source-template.md 源稿骨架
 ```
 
-依赖：Python 3.10+、`python-docx`；`check_report.py` 另需 Word（Windows COM）与 `pymupdf`。
+依赖：Python 3.10+、`python-docx`（见 `requirements.txt`）；`check_report.py` 另需 Word（Windows COM）与 `pymupdf`。默认脚本与 `CHAPTERS` 面向工科七章实验报告；其他课程用 `--template` 与 `audit_report.py --chapters "章1,章2,..."` 覆盖。
 
 ## 故障速查
 
@@ -94,4 +94,4 @@ lab-report-docx/
 
 ## 复用到其他课程
 
-换成别的模板只需三步：把模板转成 docx（`.doc` 用 Word `SaveAs2(path, 16)`）→ 确认封面有上文三处特征文字 → `--template` 指过去（或直接替换 `assets/template-A4-cover.docx`）。首次用新模板必须跑一份样例，核对封面四行信息、日期位置、正文首段无模板残留。七章结构与文风规则与模板无关，可直接沿用。
+换成别的模板只需三步：把模板转成 docx（`.doc` 用 Word `SaveAs2(path, 16)`）→ 确认封面有上文三处特征文字 → `--template` 指过去（或直接替换 `assets/template-A4-cover.docx`）。首次用新模板必须跑一份样例，核对封面四行信息、日期位置、正文首段无模板残留。若课程章节不同，给 `audit_report.py` 传 `--chapters "章1,章2,..."` 覆盖默认七章；语体规范仍可沿用。

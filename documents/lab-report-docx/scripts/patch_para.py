@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_report as br  # noqa: E402  复用 add_inline，保证与生成脚本同款格式
+import build_report as br  # noqa: E402
 
 from docx import Document  # noqa: E402
 
