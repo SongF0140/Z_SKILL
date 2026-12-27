@@ -1,3 +1,5 @@
+import contextlib
+import io
 import subprocess
 import sys
 import tempfile
@@ -23,7 +25,12 @@ class InstallerTest(unittest.TestCase):
         self.addCleanup(change.stop)
 
     def cli(self, *args):
-        with patch.object(sys, 'argv', ['install.py', *args]), self.assertRaises(SystemExit) as ex:
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+            patch.object(sys, 'argv', ['install.py', *args]),
+            self.assertRaises(SystemExit) as ex,
+        ):
             app.main()
         return ex.exception.code
 
@@ -72,7 +79,11 @@ class InstallerTest(unittest.TestCase):
                 raise OSError('simulated')
             return rename(path, target)
 
-        with patch.object(Path, 'rename', fail_new), self.assertRaises(OSError):
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            patch.object(Path, 'rename', fail_new),
+            self.assertRaises(OSError),
+        ):
             app.replace_skill(self.src, self.dest)
         self.assertEqual(old.read_text(), 'old')
 
@@ -86,7 +97,11 @@ class InstallerTest(unittest.TestCase):
                 raise OSError('simulated')
             return rename(path, target)
 
-        with patch.object(Path, 'rename', fail_new_and_restore), self.assertRaises(OSError):
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            patch.object(Path, 'rename', fail_new_and_restore),
+            self.assertRaises(OSError),
+        ):
             app.replace_skill(self.src, self.dest)
         backups = list(self.dest.parent.glob('.z-skill-backup-*/demo/SKILL.md'))
         self.assertEqual(len(backups), 1)
@@ -113,7 +128,10 @@ class InstallerTest(unittest.TestCase):
         (self.root / '.git').mkdir()
         (self.root / '.githooks').mkdir()
         (self.root / '.githooks' / 'pre-commit').touch()
-        with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 128, '')):
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 128, '')),
+        ):
             self.assertEqual(app.ensure_hooks(), 1)
 
     def test_write_through_and_copy_fallback(self):

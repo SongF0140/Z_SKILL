@@ -56,7 +56,7 @@ class StageSafeTest(unittest.TestCase):
         self.assertEqual(reordered["moved_to_tail"], 1)
         lines = evo.read_text(encoding="utf-8").splitlines()
         self.assertTrue(lines[-1].startswith("| 2026-12-27 | other |"))
-        subprocess.run(["git", "add", "b.txt", "evolution-log.md"], cwd=repo, check=True)
+        subprocess.run(["git", "add", "b.txt", "evolution-log.md"], cwd=repo, stderr=subprocess.DEVNULL, check=True)
         old_cwd = Path.cwd()
         try:
             os.chdir(repo)

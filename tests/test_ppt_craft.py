@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import sys
 import tempfile
@@ -101,17 +103,18 @@ class PptCraftTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             ws = tdir / "ws"
-            rc = self.kit.cmd_init(self.kit.build_parser().parse_args(["init", str(ws), "--title", "示例"]))
-            self.assertEqual(rc, 0)
-            self.assertEqual(self.kit.cmd_init(self.kit.build_parser().parse_args(["init", str(ws), "--title", "示例"])), 1)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = self.kit.cmd_init(self.kit.build_parser().parse_args(["init", str(ws), "--title", "示例"]))
+                self.assertEqual(rc, 0)
+                self.assertEqual(self.kit.cmd_init(self.kit.build_parser().parse_args(["init", str(ws), "--title", "示例"])), 1)
 
-            out_draft = tdir / "draft"
-            self.assertEqual(self.kit.cmd_build(self.kit.build_parser().parse_args(["build", str(EXAMPLE), "--out", str(out_draft), "--mode", "draft"])), 0)
-            self.assertTrue((out_draft / "deck-draft.pptx").exists())
-            self.assertTrue((out_draft / "preview-draft.html").exists())
+                out_draft = tdir / "draft"
+                self.assertEqual(self.kit.cmd_build(self.kit.build_parser().parse_args(["build", str(EXAMPLE), "--out", str(out_draft), "--mode", "draft"])), 0)
+                self.assertTrue((out_draft / "deck-draft.pptx").exists())
+                self.assertTrue((out_draft / "preview-draft.html").exists())
 
-            out_final = tdir / "final"
-            self.assertEqual(self.kit.cmd_build(self.kit.build_parser().parse_args(["build", str(EXAMPLE), "--out", str(out_final), "--mode", "final", "--svg"])), 0)
+                out_final = tdir / "final"
+                self.assertEqual(self.kit.cmd_build(self.kit.build_parser().parse_args(["build", str(EXAMPLE), "--out", str(out_final), "--mode", "final", "--svg"])), 0)
             pptx = out_final / "deck.pptx"
             html_out = out_final / "preview.html"
             self.assertTrue(pptx.exists())
@@ -128,7 +131,8 @@ class PptCraftTest(unittest.TestCase):
             self.assertEqual(stats["slides_with_notes"], 8)
             self.assertGreaterEqual(stats["ea_font_coverage"], 0.99)
 
-            self.assertEqual(self.kit.cmd_inspect_template(self.kit.build_parser().parse_args(["inspect-template", str(pptx)])), 0)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(self.kit.cmd_inspect_template(self.kit.build_parser().parse_args(["inspect-template", str(pptx)])), 0)
 
 
 if __name__ == "__main__":

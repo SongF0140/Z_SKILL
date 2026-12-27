@@ -1,3 +1,5 @@
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,7 +50,12 @@ class CatalogTest(unittest.TestCase):
             args = ["install", "--dest", str(target.parent), "--skill", "test", "--relink-from"]
             with patch.object(install, "SKILL_ROOT", root):
                 for source, code in ((root, 2), (old, 0)):
-                    with patch("sys.argv", [*args, str(source)]), self.assertRaises(SystemExit) as exc:
+                    with (
+                        contextlib.redirect_stdout(io.StringIO()),
+                        contextlib.redirect_stderr(io.StringIO()),
+                        patch("sys.argv", [*args, str(source)]),
+                        self.assertRaises(SystemExit) as exc,
+                    ):
                         install.main()
                     self.assertEqual(exc.exception.code, code)
             self.assertTrue(target.samefile(new))
