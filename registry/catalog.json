@@ -25,6 +25,15 @@
         "报告"
       ]
     },
+    "ppt-craft": {
+      "category": "deliverables",
+      "tags": [
+        "PPT",
+        "演示文稿",
+        "Bento",
+        "PPTX"
+      ]
+    },
     "demo-video": {
       "category": "deliverables",
       "tags": [
@@ -170,7 +179,8 @@
       "dsh-plugin-runtime-diagnosis"
     ],
     "creator": [
-      "lab-report-docx"
+      "lab-report-docx",
+      "ppt-craft"
     ],
     "student": [
       "good-learning"

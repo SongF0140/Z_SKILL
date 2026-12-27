@@ -20,7 +20,7 @@ description: 将产品或功能需求整理成可实现、可验收的方案，�
 | --- | --- |
 | 想法含糊，或只想比较路线 | [需求对话](references/需求对话协议.md) · [陌生领域](references/陌生领域方案协议.md) · [方案评估模板](assets/方案评估模板.md) |
 | 新项目或重要取舍 | [项目启动](references/项目启动工作流.md) · [决策日志](assets/决策日志模板.md) · [架构决策记录](assets/ADR模板.md) |
-| 设计或变更契约 | [功能与交互](references/设计工作流.md) · [视觉系统](references/视觉设计系统.md) · [数据库](references/数据库设计规范.md) |
+| 设计或变更契约 | [功能与交互](references/设计工作流.md) · [视觉系统](references/视觉设计系统.md) · [数据库](references/数据库设计规范.md) · [演示文稿](references/演示文稿与信息排版.md) |
 | 实现、调试、复测 | [新功能](references/新功能流程.md) · [日志与定位](references/日志与问题定位.md) · [问题总结](assets/问题总结模板.md) · [测试方法](references/测试层面与方法.md) |
 | 外部事实、证据与文档 | [时效与来源](references/知识时效与检索.md) · [证据规范](references/证据规范.md) · [文档与忽略](references/文档与忽略维护.md) |
 | 旧项目示例与脚本 | [三服务架构](references/架构规范.md) · [目录、工具与场景速查](references/项目结构骨架.md) |
