@@ -31,3 +31,5 @@ python "<脚本>" --root . --list
 python "<脚本>" --root . --staged
 python "<脚本>" --root .
 ```
+
+本仓另附两枚只读优先的维护脚本：`tools/stage_safe.py`（并发工作树下按标记分离暂存/重排 `evolution-log.md`，默认预览，加 `--apply` 生效）与 `tools/check_migration_refs.py`（目录迁移后扫斜杠、`%2F`、拆分字符串路径及失效 `file:///` 链接）。常见提交与迁移踩坑见 `owner-engineering-playbook/references/通用踩坑/流程与工具.md`。
