@@ -8,7 +8,6 @@
 
 import sys
 from pathlib import Path
-from typing import Dict, List
 
 # 设计系统知识库（简化版）
 DESIGN_SYSTEMS = {
@@ -75,7 +74,7 @@ DESIGN_SYSTEMS = {
     }
 }
 
-def ask_question(question: str, options: List[str]) -> str:
+def ask_question(question: str, options: list[str]) -> str:
     """询问用户选择"""
     print(f"\n{question}")
     for i, option in enumerate(options, 1):
@@ -92,11 +91,11 @@ def ask_question(question: str, options: List[str]) -> str:
             print("\n取消操作")
             sys.exit(0)
 
-def recommend_systems(project_type: str) -> Dict:
+def recommend_systems(project_type: str) -> dict:
     """根据项目类型推荐设计系统"""
     return DESIGN_SYSTEMS.get(project_type, {})
 
-def generate_design_md(system: Dict, project_name: str) -> str:
+def generate_design_md(system: dict, project_name: str) -> str:
     """生成 DESIGN.md 内容"""
     return f"""# DESIGN.md
 
@@ -230,7 +229,7 @@ def main():
         return
 
     print(f"\n根据 '{selected_type_name}'，为你推荐以下设计系统：\n")
-    for key, system in systems.items():
+    for system in systems.values():
         print(f"  🎨 {system['name']}")
         print(f"     颜色: {system['primary_color']}")
         print(f"     字体: {system['font_display']} + {system['font_body']}")
@@ -252,11 +251,11 @@ def main():
             break
 
     # 步骤 4：输入项目名称
-    print(f"\n3️⃣  项目名称：")
+    print("\n3️⃣  项目名称：")
     project_name = input("请输入项目名称: ").strip() or "My Project"
 
     # 步骤 5：生成 DESIGN.md
-    print(f"\n✓ 正在生成 DESIGN.md...")
+    print("\n✓ 正在生成 DESIGN.md...")
     content = generate_design_md(selected_system, project_name)
 
     # 步骤 6：保存文件
@@ -270,12 +269,12 @@ def main():
 
     output_path.write_text(content, encoding='utf-8')
 
-    print(f"\n✅ 成功生成 DESIGN.md")
+    print("\n✅ 成功生成 DESIGN.md")
     print(f"   位置: {output_path}")
-    print(f"\n📝 下一步：")
-    print(f"   1. 编辑 DESIGN.md，调整颜色和字体")
-    print(f"   2. 告诉 AI: '使用 DESIGN.md 创建登录界面'")
-    print(f"   3. 验收时检查是否符合设计规范")
+    print("\n📝 下一步：")
+    print("   1. 编辑 DESIGN.md，调整颜色和字体")
+    print("   2. 告诉 AI: '使用 DESIGN.md 创建登录界面'")
+    print("   3. 验收时检查是否符合设计规范")
 
 if __name__ == "__main__":
     main()

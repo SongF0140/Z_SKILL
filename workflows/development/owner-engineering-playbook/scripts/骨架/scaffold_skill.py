@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parents[2]
@@ -173,7 +173,7 @@ def new_section(name: str) -> int:
     section_dir.mkdir(parents=True)
     note = section_dir / "板块说明.md"
     note.write_text(
-        SECTION_TEMPLATE.format(name=name, today=date.today().isoformat()),
+        SECTION_TEMPLATE.format(name=name, today=datetime.now().astimezone().date().isoformat()),
         encoding="utf-8",
     )
     print(f"[创建板块] references/板块/{name}")

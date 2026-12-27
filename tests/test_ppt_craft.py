@@ -65,8 +65,9 @@ class PptCraftTest(unittest.TestCase):
                     {
                         "layout": "asymmetric_focus",
                         "title": "引用不存在原图应当被拦截",
-                        "main": {"image": "assets/missing.png"},
-                        "side": {"points": ["ok"]},
+                        "subtitle": "副标题禁止图标 🔥",
+                        "main": {"image": "assets/missing.png", "desc": "描述禁用 🎯"},
+                        "side": {"points": ["要点禁用 ✅"]},
                     },
                 ],
             }
@@ -74,6 +75,9 @@ class PptCraftTest(unittest.TestCase):
             self.assertFalse(rep["ok"])
             joined = "\n".join(rep["errors"])
             self.assertIn("Emoji", joined)
+            self.assertIn("subtitle", joined)
+            self.assertIn("desc", joined)
+            self.assertIn("points[0]", joined)
             self.assertIn("source", joined)
             self.assertIn("不存在", joined)
 

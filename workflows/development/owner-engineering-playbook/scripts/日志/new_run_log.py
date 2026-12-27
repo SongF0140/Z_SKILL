@@ -81,6 +81,7 @@ def git_commit(root: Path) -> str:
             capture_output=True,
             text=True,
             timeout=5,
+            check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return "未获取"

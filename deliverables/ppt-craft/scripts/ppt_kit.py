@@ -1463,14 +1463,18 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
         def scan_points(obj: Any, where: str, slide_tag: str = tag) -> None:
             if isinstance(obj, dict):
                 for k, v in obj.items():
-                    if k in ("title", "headline", "label") and isinstance(v, str) and EMOJI_RE.search(v):
+                    if k in ("image", "layout", "theme", "type", "notes"):
+                        continue
+                    if isinstance(v, str) and EMOJI_RE.search(v):
                         errors.append(f"{slide_tag} {where}.{k} 禁止使用功能性 Emoji")
                     if k == "points" and isinstance(v, list):
                         if len(v) > 7:
                             errors.append(f"{slide_tag} {where}.points 达 {len(v)} 条（上限 7 条，请拆页）")
                         elif len(v) > 5:
                             warnings.append(f"{slide_tag} {where}.points 有 {len(v)} 条，建议精简至 3–5 条")
-                        for item in v:
+                        for idx_p, item in enumerate(v):
+                            if isinstance(item, str) and EMOJI_RE.search(item):
+                                errors.append(f"{slide_tag} {where}.points[{idx_p}] 禁止使用功能性 Emoji")
                             if len(str(item)) > 72:
                                 warnings.append(f"{slide_tag} {where} 存在超过 72 字的长要点，建议移入 notes")
                     else:
@@ -1478,6 +1482,8 @@ def validate_deck(deck: dict[str, Any], deck_dir: Path, mode: str = "final", str
             elif isinstance(obj, list):
                 for idx_i, item in enumerate(obj):
                     scan_points(item, f"{where}[{idx_i}]", slide_tag)
+            elif isinstance(obj, str) and EMOJI_RE.search(obj):
+                errors.append(f"{slide_tag} {where} 禁止使用功能性 Emoji")
 
         scan_points(sl, "slide", tag)
 

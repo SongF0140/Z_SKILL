@@ -11,8 +11,7 @@
 import re
 import sys
 from pathlib import Path
-from typing import List, Dict, Tuple
-import json
+
 
 class DesignLinter:
     """设计规范检查器"""
@@ -24,7 +23,7 @@ class DesignLinter:
         self.spacing = self._parse_spacing()
         self.issues = []
 
-    def _parse_colors(self) -> Dict[str, str]:
+    def _parse_colors(self) -> dict[str, str]:
         """从 DESIGN.md 解析颜色定义"""
         colors = {}
         if not self.design_md.exists():
@@ -41,7 +40,7 @@ class DesignLinter:
 
         return colors
 
-    def _parse_spacing(self) -> List[int]:
+    def _parse_spacing(self) -> list[int]:
         """从 DESIGN.md 解析间距规范"""
         spacing = []
         if not self.design_md.exists():
@@ -58,7 +57,7 @@ class DesignLinter:
 
         return sorted(set(spacing))
 
-    def check_file(self, file_path: Path) -> List[Dict]:
+    def check_file(self, file_path: Path) -> list[dict]:
         """检查单个文件"""
         issues = []
 
@@ -67,7 +66,7 @@ class DesignLinter:
 
         try:
             content = file_path.read_text(encoding='utf-8')
-        except Exception as e:
+        except (OSError, UnicodeDecodeError):
             return issues
 
         # 检查硬编码颜色
@@ -78,7 +77,7 @@ class DesignLinter:
 
         return issues
 
-    def _check_hardcoded_colors(self, file_path: Path, content: str) -> List[Dict]:
+    def _check_hardcoded_colors(self, file_path: Path, content: str) -> list[dict]:
         """检查硬编码的颜色值"""
         issues = []
 
@@ -104,7 +103,7 @@ class DesignLinter:
 
         return issues
 
-    def _check_spacing(self, file_path: Path, content: str) -> List[Dict]:
+    def _check_spacing(self, file_path: Path, content: str) -> list[dict]:
         """检查间距是否符合规范"""
         issues = []
 
@@ -134,7 +133,7 @@ class DesignLinter:
 
         return issues
 
-    def check_directory(self, dir_path: Path) -> List[Dict]:
+    def check_directory(self, dir_path: Path) -> list[dict]:
         """递归检查目录"""
         all_issues = []
 
@@ -155,7 +154,7 @@ class DesignLinter:
 
         return False
 
-    def generate_report(self, issues: List[Dict]) -> str:
+    def generate_report(self, issues: list[dict]) -> str:
         """生成验收报告"""
         if not issues:
             return "✅ 验收通过！所有代码都符合 DESIGN.md 规范。"
