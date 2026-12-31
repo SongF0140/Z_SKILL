@@ -29,13 +29,30 @@ def inventory(root):
             yield file.parent.name, label, shutil.which(command)
 
 
+def mcp_inventory(root):
+    mcp_file = root / 'connectors/mcp.json'
+    if not mcp_file.is_file():
+        return
+    data = json.loads(mcp_file.read_text(encoding='utf-8'))
+    servers = data.get('servers', {})
+    which_cache = {}
+    for name, info in sorted(servers.items()):
+        launcher = info.get('launcher', '')
+        if launcher not in which_cache:
+            which_cache[launcher] = shutil.which(launcher) if launcher else None
+        yield info.get('group', 'other'), name, launcher, which_cache[launcher], info.get('transport', ''), info.get('access', '')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--vault', type=Path)
     args = parser.parse_args(argv)
-    for group, name, location in inventory(Path(__file__).resolve().parents[1]):
+    root = Path(__file__).resolve().parents[1]
+    for group, name, location in inventory(root):
         print(f'[{group}] {name} · {location or "仅登记，PATH 未发现"}')
-    print('仅探测本机入口。连接、授权、实际读写均未验证。')
+    for group, name, launcher, location, transport, access in mcp_inventory(root):
+        print(f'[mcp/{group}] {name} · {launcher}: {location or "启动器未在 PATH 发现"} ({transport}, {access})')
+    print('仅探测本机入口与声明式 MCP 模板。客户端注册、连接、授权、实际读写均未验证。')
     home = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex'))
     cache = home / 'plugins/cache/openai-bundled/computer-use'
     found = any(cache.glob('*/skills/computer-use/SKILL.md'))

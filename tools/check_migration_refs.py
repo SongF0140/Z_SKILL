@@ -64,41 +64,54 @@ def scan_roots(
     url_root_prefix: str = "",
 ) -> list[str]:
     patterns = _build_patterns(legacy_paths)
+    any_legacy_re = (
+        re.compile("|".join(f"(?:{pat.pattern})" for _, pat in patterns), re.IGNORECASE)
+        if patterns
+        else None
+    )
     norm_excludes = tuple(e.replace("\\", "/").rstrip("/") for e in exclude_prefixes)
     raw_prefix = url_root_prefix.replace("\\", "/").casefold()
     prefix_cf = "/" if raw_prefix == "/" else raw_prefix.rstrip("/")
     hits: list[str] = []
 
     for root in roots:
-        for path in sorted(root.rglob("*")):
-            if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
-                continue
-            if path.suffix.lower() not in TEXT_SUFFIXES:
-                continue
-            rel = path.relative_to(root).as_posix()
-            if any(rel == ex or rel.startswith(ex + "/") or path.name == ex for ex in norm_excludes):
-                continue
-            text = path.read_text(encoding="utf-8-sig", errors="ignore")
-            for lineno, raw_line in enumerate(text.splitlines(), 1):
-                decoded_line = urllib.parse.unquote(raw_line)
-                for label, pat in patterns:
-                    if pat.search(decoded_line):
-                        hits.append(f"{path}:{lineno}: legacy ref {label}")
-                for match in FILE_URL_RE.finditer(raw_line):
-                    target = _file_url_target(match.group(1))
-                    if not target:
-                        continue
-                    target_norm = target.replace("\\", "/").casefold()
-                    if prefix_cf:
-                        if prefix_cf == "/":
-                            if not target_norm.startswith("/"):
+        for cur, dirs, files in os.walk(root):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+            for name in sorted(files):
+                path = Path(cur) / name
+                if path.suffix.lower() not in TEXT_SUFFIXES:
+                    continue
+                rel = path.relative_to(root).as_posix()
+                if any(rel == ex or rel.startswith(ex + "/") or name == ex for ex in norm_excludes):
+                    continue
+                text = path.read_text(encoding="utf-8-sig", errors="ignore")
+                has_url = "file://" in text
+                has_pct = "%" in text
+                if not has_url and not has_pct and (any_legacy_re is None or not any_legacy_re.search(text)):
+                    continue
+                for lineno, raw_line in enumerate(text.splitlines(), 1):
+                    if any_legacy_re is not None:
+                        decoded_line = urllib.parse.unquote(raw_line) if ("%" in raw_line) else raw_line
+                        if any_legacy_re.search(decoded_line):
+                            for label, pat in patterns:
+                                if pat.search(decoded_line):
+                                    hits.append(f"{path}:{lineno}: legacy ref {label}")
+                    if has_url and "file://" in raw_line:
+                        for match in FILE_URL_RE.finditer(raw_line):
+                            target = _file_url_target(match.group(1))
+                            if not target:
                                 continue
-                        elif target_norm != prefix_cf and not target_norm.startswith(prefix_cf + "/"):
-                            continue
-                    elif _is_other_platform_path(target):
-                        continue
-                    if not Path(target).exists():
-                        hits.append(f"{path}:{lineno}: broken file URL -> {target}")
+                            target_norm = target.replace("\\", "/").casefold()
+                            if prefix_cf:
+                                if prefix_cf == "/":
+                                    if not target_norm.startswith("/"):
+                                        continue
+                                elif target_norm != prefix_cf and not target_norm.startswith(prefix_cf + "/"):
+                                    continue
+                            elif _is_other_platform_path(target):
+                                continue
+                            if not Path(target).exists():
+                                hits.append(f"{path}:{lineno}: broken file URL -> {target}")
     return hits
 
 

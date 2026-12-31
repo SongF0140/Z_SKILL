@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "note": "声明式 MCP 参考清单：仅记录启动器、参数占位符与环境变量名，不含任何凭据、私钥或本机绝对路径，也不自动修改客户端配置。",
+  "servers": {
+    "github": {
+      "group": "development",
+      "transport": "stdio",
+      "launcher": "npx",
+      "args_template": ["-y", "@modelcontextprotocol/server-github"],
+      "env_keys": ["GITHUB_PERSONAL_ACCESS_TOKEN"],
+      "access": "read-only-preferred",
+      "purpose": "只读查询 Issue、PR 与 CI 状态；写操作须在客户端单独授权。",
+      "verify_hint": "在客户端触发一次仓库信息或 PR 列表只读查询。"
+    },
+    "git": {
+      "group": "development",
+      "transport": "stdio",
+      "launcher": "uvx",
+      "args_template": ["mcp-server-git", "--repository", "<仓库目录>"],
+      "env_keys": [],
+      "access": "local-repo",
+      "purpose": "查看 Git 状态、diff 与提交历史，限定在指定仓库目录。",
+      "verify_hint": "对目标仓库做一次 git_status 只读调用。"
+    },
+    "filesystem": {
+      "group": "development",
+      "transport": "stdio",
+      "launcher": "npx",
+      "args_template": ["-y", "@modelcontextprotocol/server-filesystem", "<允许访问的项目目录>"],
+      "env_keys": [],
+      "access": "scoped-dir",
+      "purpose": "在显式白名单目录内读写文件，禁止挂载用户主目录或凭据目录。",
+      "verify_hint": "列出白名单根目录内容并确认越界路径被拒绝。"
+    },
+    "sqlite": {
+      "group": "development",
+      "transport": "stdio",
+      "launcher": "uvx",
+      "args_template": ["mcp-server-sqlite", "--db-path", "<SQLite 文件路径>"],
+      "env_keys": [],
+      "access": "local-db",
+      "purpose": "本地 SQLite 表结构查看与查询分析，生产库仅使用只读副本。",
+      "verify_hint": "执行一次只读 list_tables 或 SELECT COUNT(*)。"
+    },
+    "playwright": {
+      "group": "testing",
+      "transport": "stdio",
+      "launcher": "npx",
+      "args_template": ["-y", "@playwright/mcp@latest"],
+      "env_keys": [],
+      "access": "browser-sandbox",
+      "purpose": "端到端 UI 交互、控制台报错与多视口回归验收。",
+      "verify_hint": "打开本地测试页并抓取一次页面快照。"
+    },
+    "chrome-devtools": {
+      "group": "testing",
+      "transport": "stdio",
+      "launcher": "npx",
+      "args_template": ["-y", "chrome-devtools-mcp@latest"],
+      "env_keys": [],
+      "access": "browser-debug",
+      "purpose": "性能追踪、网络请求与 DOM 调试检查。",
+      "verify_hint": "连接本地测试页执行一次只读控制台/网络读取。"
+    },
+    "qt-docs": {
+      "group": "embedded",
+      "transport": "stdio",
+      "launcher": "uvx",
+      "args_template": ["<qt-docs-mcp 包或本地入口>"],
+      "env_keys": [],
+      "access": "read-only",
+      "purpose": "检索本地/官方 Qt 6 API 与 QML 文档。",
+      "verify_hint": "搜索一个 Qt 6 类名（如 QSerialPort）确认返回签名。"
+    },
+    "context7": {
+      "group": "knowledge",
+      "transport": "stdio",
+      "launcher": "npx",
+      "args_template": ["-y", "@upstash/context7-mcp"],
+      "env_keys": [],
+      "access": "read-only",
+      "purpose": "查询第三方库最新 API 文档，避免依赖过时训练记忆。",
+      "verify_hint": "检索一个常见库的版本文档确认返回内容。"
+    },
+    "obsidian": {
+      "group": "knowledge",
+      "transport": "stdio",
+      "launcher": "uvx",
+      "args_template": ["<obsidian-mcp 包或本地入口>", "<Obsidian 库路径>"],
+      "env_keys": ["OBSIDIAN_API_KEY"],
+      "access": "vault-scoped",
+      "purpose": "按需只读检索个人知识库笔记与双向链接。",
+      "verify_hint": "只读搜索一个已知笔记标题并核对未修改文件。"
+    },
+    "blender-mcp": {
+      "group": "3d",
+      "transport": "stdio",
+      "launcher": "uvx",
+      "args_template": ["blender-mcp"],
+      "env_keys": [],
+      "access": "app-bridge",
+      "purpose": "配合 technical-art 驱动本机 Blender 建粗模与多视角预览。",
+      "verify_hint": "先读取当前场景对象列表，不直接覆写工程文件。"
+    },
+    "sculta-mcp": {
+      "group": "3d",
+      "transport": "stdio",
+      "launcher": "sculta-mcp",
+      "args_template": [],
+      "env_keys": [],
+      "access": "app-bridge",
+      "purpose": "配合 good-modeling 连接本地 Sculta 3D 建模服务。",
+      "verify_hint": "执行一次场景状态只读查询。"
+    }
+  }
+}

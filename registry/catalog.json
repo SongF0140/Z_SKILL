@@ -6,6 +6,30 @@
         "门禁"
       ]
     },
+    "systematic-debugging": {
+      "category": "workflows/development",
+      "tags": [
+        "排障",
+        "根因",
+        "回归"
+      ]
+    },
+    "code-review-security": {
+      "category": "workflows/development",
+      "tags": [
+        "审查",
+        "安全",
+        "只读"
+      ]
+    },
+    "tdd-and-perf": {
+      "category": "workflows/development",
+      "tags": [
+        "TDD",
+        "性能",
+        "基准"
+      ]
+    },
     "owner-engineering-playbook": {
       "category": "workflows/development",
       "tags": [
@@ -177,6 +201,12 @@
       "agents-md-guard",
       "orca-multi-model",
       "dsh-plugin-runtime-diagnosis"
+    ],
+    "quality": [
+      "agents-md-guard",
+      "systematic-debugging",
+      "code-review-security",
+      "tdd-and-perf"
     ],
     "creator": [
       "lab-report-docx",

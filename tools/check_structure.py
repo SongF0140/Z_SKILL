@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import posixpath
 import re
 import subprocess
@@ -132,29 +133,89 @@ def _resolve_rel(base_doc: str, raw_path: str) -> str | None:
     return joined
 
 
-def _git_index_view(root: Path) -> tuple[set[str], dict[str, bytes]]:
+def _git_index_view(root: Path) -> tuple[set[str], set[str], dict[str, str], dict[str, bytes]]:
     listed = subprocess.check_output(
-        ["git", "-c", "core.quotepath=false", "ls-files", "--cached", "-z"],
+        ["git", "-c", "core.quotepath=false", "ls-files", "--stage", "-z"],
         cwd=root,
     )
-    paths = {p.decode("utf-8") for p in listed.split(b"\0") if p}
-    cache: dict[str, bytes] = {}
-    return paths, cache
+    paths: set[str] = set()
+    dirs: set[str] = set()
+    oids: dict[str, str] = {}
+    for entry in listed.split(b"\0"):
+        if not entry:
+            continue
+        meta, raw_rel = entry.split(b"\t", 1)
+        rel = raw_rel.decode("utf-8")
+        _mode, oid, stage = meta.decode("ascii").split(" ")
+        paths.add(rel)
+        if stage == "0" or rel not in oids:
+            oids[rel] = oid
+        parent = posixpath.dirname(rel)
+        while parent and parent not in dirs:
+            dirs.add(parent)
+            parent = posixpath.dirname(parent)
+    return paths, dirs, oids, {}
+
+
+def _batch_read_blobs(root: Path, oids: dict[str, str], rels: list[str], cache: dict[str, bytes]) -> None:
+    wanted_oids = sorted({oids[rel] for rel in rels if rel in oids and rel not in cache})
+    if not wanted_oids:
+        return
+    raw = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        input=("".join(f"{oid}\n" for oid in wanted_oids)).encode("ascii"),
+        capture_output=True,
+        cwd=root,
+        check=True,
+    ).stdout
+    by_oid: dict[str, bytes] = {}
+    pos = 0
+    for oid in wanted_oids:
+        nl = raw.index(b"\n", pos)
+        header = raw[pos:nl].decode("ascii")
+        pos = nl + 1
+        if header.endswith(" missing"):
+            continue
+        _actual_oid, _kind, size_s = header.rsplit(" ", 2)
+        size = int(size_s)
+        by_oid[oid] = raw[pos : pos + size]
+        pos += size + 1
+    for rel in rels:
+        if rel not in cache and rel in oids and oids[rel] in by_oid:
+            cache[rel] = by_oid[oids[rel]]
+
+
+def _walk_py_files(root: Path) -> list[str]:
+    found: list[str] = []
+    for cur, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SCAN_SKIP_DIRS)
+        rel_dir = Path(cur).relative_to(root).as_posix()
+        for name in files:
+            if name.endswith(".py"):
+                found.append(name if rel_dir == "." else f"{rel_dir}/{name}")
+    found.sort()
+    return found
 
 
 def check_repo(root: Path = ROOT, *, use_index: bool = False) -> list[str]:
     errors: list[str] = []
     index_paths: set[str] | None = None
+    index_dirs: set[str] = set()
+    index_oids: dict[str, str] = {}
     index_cache: dict[str, bytes] = {}
     if use_index:
-        index_paths, index_cache = _git_index_view(root)
+        index_paths, index_dirs, index_oids, index_cache = _git_index_view(root)
+        preload = [
+            rel
+            for rel in index_paths
+            if rel in ALWAYS_ON_BUDGETS or rel.lower().endswith(".md") or rel.endswith(".py")
+        ]
+        _batch_read_blobs(root, index_oids, preload, index_cache)
 
     def exists(rel: str) -> bool:
         if index_paths is not None:
-            if rel in index_paths:
-                return True
-            prefix = rel.rstrip("/") + "/"
-            return any(p.startswith(prefix) for p in index_paths)
+            norm = rel.rstrip("/")
+            return norm in index_paths or norm in index_dirs
         return (root / rel).exists()
 
     def is_file(rel: str) -> bool:
@@ -268,11 +329,7 @@ def check_repo(root: Path = ROOT, *, use_index: bool = False) -> list[str]:
     py_files = (
         sorted(rel for rel in index_paths if rel.endswith(".py"))
         if index_paths is not None
-        else sorted(
-            p.relative_to(root).as_posix()
-            for p in root.rglob("*.py")
-            if not any(part in SCAN_SKIP_DIRS for part in p.relative_to(root).parts)
-        )
+        else _walk_py_files(root)
     )
     for rel_py in py_files:
         if rel_py.startswith(COMMENT_EXEMPT_PREFIXES) or not is_file(rel_py):
