@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""docx 定点替换：只改指定段落，保留字体（宋体 12pt / Consolas 10.5）、粗体、缩进与行距。
+"""docx 定点替换：只改指定段落文本，保留段落缩进与行距（run 使用默认正文格式，不做图号重编）。
 
-为什么不用重生成：用户手改过的成品一旦整体重建就被覆盖。定点替换是唯一安全的改法。
+为什么不用重生成：用户手改过的成品一旦整体重建就被覆盖。定点替换是唯一安全的局部改法。
+含图片、分页符、超链接或域代码的段落会拒绝覆写；写入采用同目录临时文件原子替换。
 
 用法：
     python patch_para.py <docx> --list 关键词          # 先定位段落下标
@@ -14,11 +14,15 @@ import argparse
 import json
 import os
 import sys
+import tempfile
+
+from docx import Document
+from docx.oxml.ns import qn
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_report as br  # noqa: E402
+import build_report as br
 
-from docx import Document  # noqa: E402
+_PROTECTED_TAGS = ("w:drawing", "w:hyperlink", "w:fldChar", "w:fldSimple")
 
 
 def list_paras(doc, kw=None):
@@ -28,7 +32,17 @@ def list_paras(doc, kw=None):
             continue
         if kw and kw not in t:
             continue
-        print("{:4d}  {}".format(i, t[:70]))
+        print(f"{i:4d}  {t[:70]}")
+
+
+def _protected_reason(p):
+    for tag in _PROTECTED_TAGS:
+        if p._p.find(f".//{qn(tag)}") is not None:
+            return tag
+    for br_el in p._p.findall(f".//{qn('w:br')}"):
+        if br_el.get(qn("w:type")) == "page":
+            return "w:br[page]"
+    return None
 
 
 def main():
@@ -39,8 +53,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    if not os.path.exists(args.docx):
-        raise SystemExit("找不到文件: " + args.docx)
+    if not os.path.isfile(args.docx):
+        raise SystemExit(f"找不到文件: {args.docx}")
     doc = Document(args.docx)
 
     if args.kw is not None:
@@ -48,25 +62,50 @@ def main():
         return 0
     if not args.patches:
         raise SystemExit("需要 patches.json，或用 --list 先定位段落下标")
+    if not os.path.isfile(args.patches):
+        raise SystemExit(f"找不到补丁文件: {args.patches}")
 
     with open(args.patches, encoding="utf-8") as f:
         patches = json.load(f)
+    if not isinstance(patches, dict):
+        raise SystemExit("patches.json 必须是 {段落下标: 新文本} 对象")
 
+    pending = []
     for key, text in patches.items():
-        idx = int(key)
-        if idx >= len(doc.paragraphs):
-            raise SystemExit("段落下标越界: {}（共 {} 段）".format(idx, len(doc.paragraphs)))
+        if not isinstance(text, str):
+            raise SystemExit(f"补丁值必须是字符串：{key!r}")
+        try:
+            idx = int(key)
+        except (TypeError, ValueError) as exc:
+            raise SystemExit(f"无效段落下标：{key!r}") from exc
+        if idx < 0 or idx >= len(doc.paragraphs):
+            raise SystemExit(f"段落下标越界: {idx}（有效范围 0..{len(doc.paragraphs) - 1}）")
         p = doc.paragraphs[idx]
+        guard = _protected_reason(p)
+        if guard:
+            raise SystemExit(f"拒绝覆写段落 {idx}：包含受保护元素 {guard}")
+        pending.append((idx, p, text))
+
+    for idx, p, text in pending:
         old = p.text
-        for r in list(p.runs):
-            r._element.getparent().remove(r._element)
+        br.clear_runs(p)
         br.add_inline(p, text)
-        print("[{}] {} -> {}".format(idx, old[:26].replace("\n", " "), p.text[:26]))
+        print(f"[{idx}] {old[:26].replace(chr(10), ' ')} -> {p.text[:26]}")
 
     if args.dry_run:
         print("dry-run，未写入")
         return 0
-    doc.save(args.docx)
+
+    target = os.path.abspath(args.docx)
+    fd, tmp_path = tempfile.mkstemp(prefix=".patch_", suffix=".docx", dir=os.path.dirname(target))
+    os.close(fd)
+    try:
+        doc.save(tmp_path)
+        os.replace(tmp_path, target)
+    except BaseException:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
     print("saved", args.docx)
     return 0
 

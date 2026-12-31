@@ -41,6 +41,7 @@ HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$")
 BLOCK_SCALARS = {"|", ">", "|-", ">-", "|+", ">+"}
 BANNER_COMMENT_RE = re.compile(r"^\s*#\s*[-=*]{4,}")
 COMMENT_EXEMPT_PREFIXES = ("workflows/learning/", ".git/", ".archive/")
+SCAN_SKIP_DIRS = {".git", ".archive", ".venv", "venv", "node_modules", "__pycache__", "orca_plugin"}
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -244,7 +245,7 @@ def check_repo(root: Path = ROOT, *, use_index: bool = False) -> list[str]:
         for lineno, line in enumerate(cleaned.splitlines(), 1):
             for match in LINK_RE.finditer(line):
                 target = match.group(1) or match.group(2)
-                if target.startswith(EXTERNAL_PREFIXES):
+                if target.lower().startswith(EXTERNAL_PREFIXES):
                     continue
                 if target.startswith("#"):
                     anchor = urllib.parse.unquote(target[1:]).lower()
@@ -267,7 +268,11 @@ def check_repo(root: Path = ROOT, *, use_index: bool = False) -> list[str]:
     py_files = (
         sorted(rel for rel in index_paths if rel.endswith(".py"))
         if index_paths is not None
-        else sorted(p.relative_to(root).as_posix() for p in root.rglob("*.py"))
+        else sorted(
+            p.relative_to(root).as_posix()
+            for p in root.rglob("*.py")
+            if not any(part in SCAN_SKIP_DIRS for part in p.relative_to(root).parts)
+        )
     )
     for rel_py in py_files:
         if rel_py.startswith(COMMENT_EXEMPT_PREFIXES) or not is_file(rel_py):

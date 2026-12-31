@@ -3,10 +3,11 @@
 STOP 通过控制文件触发（不在 stdin 上读），避免 UIAccess 环境下命名管道阻塞。
 用法：py grab_rec.py <out.mp4> <x> <y> <w> <h> <fps> <stopFile>
 """
-import sys
+import contextlib
 import os
-import time
 import subprocess
+import sys
+import time
 
 import mss as mss_mod
 
@@ -53,17 +54,13 @@ def main() -> int:
             else:
                 next_t = time.perf_counter()
     finally:
-        try:
+        with contextlib.suppress(OSError, ValueError):
             ff.stdin.close()
-        except Exception:
-            pass
         try:
             ff.wait(timeout=60)
-        except Exception:
-            try:
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(OSError):
                 ff.kill()
-            except Exception:
-                pass
     print(f"frames={frames} seconds={time.time()-started:.1f}", flush=True)
     return 0
 

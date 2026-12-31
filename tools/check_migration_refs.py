@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import urllib.parse
@@ -10,18 +11,29 @@ from pathlib import Path
 TEXT_SUFFIXES = {
     ".md", ".py", ".json", ".yml", ".yaml", ".toml", ".txt", ".sh", ".ps1", ".cmd", ".js", ".ts",
 }
-SKIP_DIRS = {".git", "__pycache__", "node_modules"}
-FILE_URL_RE = re.compile(r"file://(/+[^)\s>\"`]+)")
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".ruff_cache"}
+FILE_URL_RE = re.compile(r"file://(/+[^)\s>\"'`\]]+)")
 WINDOWS_DRIVE_PREFIX_RE = re.compile(r"^/+[A-Za-z]:/")
+WINDOWS_DRIVE_TARGET_RE = re.compile(r"^[A-Za-z]:/")
+TRAILING_URL_PUNCT = ".,;:!?。，；："
 
 
 def _file_url_target(raw_path: str) -> str:
-    stripped = raw_path.lstrip("/")
+    cleaned = raw_path.rstrip(TRAILING_URL_PUNCT)
+    stripped = cleaned.lstrip("/")
     if not stripped:
         return ""
-    if WINDOWS_DRIVE_PREFIX_RE.match(raw_path):
-        return urllib.parse.unquote(stripped.split("#", 1)[0])
-    return urllib.parse.unquote(("/" + stripped).split("#", 1)[0])
+    if WINDOWS_DRIVE_PREFIX_RE.match(cleaned):
+        base = stripped
+    else:
+        base = "/" + stripped
+    return urllib.parse.unquote(base.split("#", 1)[0].split("?", 1)[0])
+
+
+def _is_other_platform_path(target: str) -> bool:
+    if os.name == "nt":
+        return target.startswith("/")
+    return bool(WINDOWS_DRIVE_TARGET_RE.match(target))
 
 
 def _build_patterns(legacy_paths: list[str]) -> list[tuple[str, re.Pattern[str]]]:
@@ -53,7 +65,8 @@ def scan_roots(
 ) -> list[str]:
     patterns = _build_patterns(legacy_paths)
     norm_excludes = tuple(e.replace("\\", "/").rstrip("/") for e in exclude_prefixes)
-    prefix_cf = url_root_prefix.replace("\\", "/").rstrip("/").casefold()
+    raw_prefix = url_root_prefix.replace("\\", "/").casefold()
+    prefix_cf = "/" if raw_prefix == "/" else raw_prefix.rstrip("/")
     hits: list[str] = []
 
     for root in roots:
@@ -66,18 +79,23 @@ def scan_roots(
             if any(rel == ex or rel.startswith(ex + "/") or path.name == ex for ex in norm_excludes):
                 continue
             text = path.read_text(encoding="utf-8-sig", errors="ignore")
-            decoded = urllib.parse.unquote(text)
-            raw_lines = text.splitlines()
-            for lineno, line in enumerate(decoded.splitlines(), 1):
+            for lineno, raw_line in enumerate(text.splitlines(), 1):
+                decoded_line = urllib.parse.unquote(raw_line)
                 for label, pat in patterns:
-                    if pat.search(line):
+                    if pat.search(decoded_line):
                         hits.append(f"{path}:{lineno}: legacy ref {label}")
-                raw_line = raw_lines[lineno - 1] if lineno <= len(raw_lines) else line
                 for match in FILE_URL_RE.finditer(raw_line):
                     target = _file_url_target(match.group(1))
                     if not target:
                         continue
-                    if prefix_cf and not target.replace("\\", "/").casefold().startswith(prefix_cf + "/"):
+                    target_norm = target.replace("\\", "/").casefold()
+                    if prefix_cf:
+                        if prefix_cf == "/":
+                            if not target_norm.startswith("/"):
+                                continue
+                        elif target_norm != prefix_cf and not target_norm.startswith(prefix_cf + "/"):
+                            continue
+                    elif _is_other_platform_path(target):
                         continue
                     if not Path(target).exists():
                         hits.append(f"{path}:{lineno}: broken file URL -> {target}")

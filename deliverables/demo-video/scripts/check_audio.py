@@ -21,7 +21,7 @@ SR = 16000
 
 def decode(path):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
-                         capture_output=True).stdout
+                         capture_output=True, check=False).stdout
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
@@ -87,7 +87,8 @@ def main() -> int:
         print(f"  {s:.1f} → {s + d:.1f}  ({d:.1f}s)")
 
     if a.plan:
-        plan = json.load(open(a.plan, encoding="utf-8"))
+        with open(a.plan, encoding="utf-8") as fh:
+            plan = json.load(fh)
         print(f"--plan: {len(plan)} 句 ── TTS 有声 vs 成片该位置有声（tol {a.tol}s）")
         bad = 0
         for p in plan:

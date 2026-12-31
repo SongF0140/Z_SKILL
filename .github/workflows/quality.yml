@@ -34,4 +34,4 @@ jobs:
       - run: python -X utf8 -m unittest discover -s tests -v
       - run: python -m pip install ruff
       - run: python -X utf8 evals/lab.py check
-      - run: python -m ruff check install.py tools tests workflows evals domains applications deliverables/ppt-craft/scripts/ppt_kit.py
+      - run: python -m ruff check install.py tools tests workflows evals domains applications deliverables

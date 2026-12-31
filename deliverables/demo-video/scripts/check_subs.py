@@ -19,7 +19,7 @@ from PIL import Image
 
 def probe_size(video):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                          "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip()
+                          "-of", "csv=p=0", video], capture_output=True, text=True, check=False).stdout.strip()
     w, h = out.split(",")[:2]
     return int(w), int(h)
 
@@ -54,10 +54,11 @@ def scan(im, band_top, thr):
 
 
 def srt_cues(path):
-    txt = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n")
+    with open(path, encoding="utf-8-sig") as fh:
+        txt = fh.read().replace("\r\n", "\n")
     cues = []
     for block in re.split(r"\n\s*\n", txt):
-        lines = [l for l in block.split("\n") if l.strip()]
+        lines = [ln for ln in block.split("\n") if ln.strip()]
         if len(lines) < 3 or "-->" not in lines[1]:
             continue
         a, b = lines[1].split("-->")
@@ -100,7 +101,7 @@ def main() -> int:
     times = [float(x) for x in a.times.split(",")] if a.times else []
     if not times:
         end = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
-                                    "default=nw=1:nk=1", a.video], capture_output=True, text=True).stdout)
+                                    "default=nw=1:nk=1", a.video], capture_output=True, text=True, check=False).stdout)
         t = 3.0
         while t < end - 0.2:
             times.append(t)

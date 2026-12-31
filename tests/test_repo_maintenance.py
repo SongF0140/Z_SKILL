@@ -38,13 +38,13 @@ class StageSafeTest(unittest.TestCase):
         preview = stage_safe.stage_partial(repo, ["a.txt"], ("| other |",), apply=False)
         self.assertEqual(preview, {"files": ["a.txt"], "staged_rows": 1, "deferred_rows": 1, "applied": False})
         self.assertEqual(
-            subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo).decode().strip(),
+            subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo).decode("utf-8").strip(),
             "",
         )
 
         applied = stage_safe.stage_partial(repo, ["a.txt"], ("| other |",), apply=True)
         self.assertTrue(applied["applied"])
-        staged = subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo).decode().splitlines()
+        staged = subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo).decode("utf-8").splitlines()
         self.assertEqual(staged, ["a.txt", "evolution-log.md"])
         staged_evo = subprocess.check_output(["git", "show", ":evolution-log.md"], cwd=repo).decode("utf-8")
         self.assertIn("| demo |", staged_evo)
@@ -78,7 +78,10 @@ class MigrationRefsTest(unittest.TestCase):
                 f'd = "file:///{(root / "missing.md").as_posix()}"\n'
                 f'e = "file:///{live.as_posix()}"\n'
                 f'f = "{(root / "missing2.md").as_uri()}"\n'
-                f'g = "{live.as_uri()}"\n',
+                f'g = "{live.as_uri()}"\n'
+                f"h = '{live.as_uri()}?q=1#L2'.\n"
+                'i = "ok%0Aline"\n'
+                'j = "engineering/orca-multi-model"\n',
                 encoding="utf-8",
             )
             (root / "evolution-log.md").write_text("engineering/orca-multi-model\n", encoding="utf-8")
@@ -97,7 +100,20 @@ class MigrationRefsTest(unittest.TestCase):
             self.assertNotIn("sample.py:5", joined)
             self.assertIn("sample.py:6", joined)
             self.assertNotIn("sample.py:7", joined)
+            self.assertNotIn("sample.py:8", joined)
+            self.assertIn("sample.py:10", joined)
             self.assertNotIn("evolution-log.md", joined)
+
+            other = (
+                "file:///etc/nonexistent-zskill-check\n"
+                if os.name == "nt"
+                else "file:///Z:/nonexistent-zskill-check\n"
+            )
+            (root / "cross_os.md").write_text(other, encoding="utf-8")
+            self.assertEqual(
+                check_migration_refs.scan_roots([root], ["engineering/orca-multi-model"], exclude_prefixes=("sample.py", "evolution-log.md")),
+                [],
+            )
 
     def test_real_repo_has_no_migrated_legacy_refs(self):
         repo = Path(__file__).resolve().parents[1]

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """课程实验报告：Markdown 源稿 -> 按固定模板版式的 Word。
 
 用法：
@@ -15,17 +14,55 @@
 import argparse
 import os
 import re
-import sys
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.image.exceptions import (
+    InvalidImageStreamError,
+    UnexpectedEndOfFileError,
+    UnrecognizedImageError,
+)
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TEMPLATE = os.path.join(SKILL_DIR, "assets", "template-A4-cover.docx")
+
+IMAGE_ERRORS = (OSError, ValueError, InvalidImageStreamError, UnexpectedEndOfFileError, UnrecognizedImageError)
+CAPTION_LINE = re.compile(r"^\*{0,2}图\s*(R\d+-\d+[a-z]?)")
+FIG_ID = re.compile(r"图\s*(R\d+-\d+[a-z]?)")
+IMG_LINE = re.compile(r"^!\[(.*?)\]\((.*?)\)\s*$")
+H1_EXP = re.compile(r"^#\s+(实验[一二三四五六七八九十\d]+)\s+(.+)$")
+CODE_SPAN = re.compile(r"`[^`]+`")
+BOLD_SPAN = re.compile(r"(\*\*.+?\*\*)")
+
+_TBLPR_ORDER = ("tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize",
+                "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd",
+                "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook")
+_PPR_ORDER = ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr",
+              "widowControl", "numPr", "suppressLineNumbers", "pBdr", "shd",
+              "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct",
+              "topLinePunct", "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd",
+              "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents",
+              "suppressOverlap", "jc", "textDirection", "textAlignment", "textboxTightWrap",
+              "outlineLvl", "divId", "cnfStyle", "rPr")
+_CN = "零一二三四五六七八九"
+
+
+def _insert_ordered(parent, child, order):
+    tag = child.tag.rsplit("}", 1)[-1]
+    for old in parent.findall(child.tag):
+        parent.remove(old)
+    rank = order.index(tag) if tag in order else len(order)
+    for idx, existing in enumerate(list(parent)):
+        etag = existing.tag.rsplit("}", 1)[-1]
+        erank = order.index(etag) if etag in order else len(order)
+        if erank > rank:
+            parent.insert(idx, child)
+            return
+    parent.append(child)
 
 
 def set_run(run, size=12, bold=None, underline=None, east="宋体", ascii_font=None, color=None):
@@ -43,7 +80,7 @@ def set_run(run, size=12, bold=None, underline=None, east="宋体", ascii_font=N
     rfonts = rpr.find(qn("w:rFonts"))
     if rfonts is None:
         rfonts = OxmlElement("w:rFonts")
-        rpr.append(rfonts)
+        rpr.insert(0, rfonts)
     rfonts.set(qn("w:ascii"), ascii_font)
     rfonts.set(qn("w:hAnsi"), ascii_font)
     rfonts.set(qn("w:eastAsia"), east)
@@ -57,12 +94,10 @@ def set_para(p, align=None, line=None, rule="auto", indent_chars=None):
         pf.line_spacing = Pt(line) if rule == "exact" else line
     if indent_chars:
         ppr = p._p.get_or_add_pPr()
-        ind = ppr.find(qn("w:ind"))
-        if ind is None:
-            ind = OxmlElement("w:ind")
-            ppr.append(ind)
+        ind = OxmlElement("w:ind")
         ind.set(qn("w:firstLineChars"), str(int(indent_chars * 100)))
         ind.set(qn("w:firstLine"), str(int(indent_chars * 241)))
+        _insert_ordered(ppr, ind, _PPR_ORDER)
 
 
 def shade(p, fill="F2F2F2"):
@@ -70,23 +105,18 @@ def shade(p, fill="F2F2F2"):
     shd = OxmlElement("w:shd")
     shd.set(qn("w:val"), "clear")
     shd.set(qn("w:fill"), fill)
-    ppr.append(shd)
+    _insert_ordered(ppr, shd, _PPR_ORDER)
 
 
 def keep_with_next(p):
     ppr = p._p.get_or_add_pPr()
     if ppr.find(qn("w:keepNext")) is None:
-        ppr.insert(0, OxmlElement("w:keepNext"))
+        _insert_ordered(ppr, OxmlElement("w:keepNext"), _PPR_ORDER)
 
 
 def clear_runs(p):
     for r in list(p._p.findall(qn("w:r"))):
         p._p.remove(r)
-
-
-_CN = "零一二三四五六七八九"
-FIG_ID = re.compile(r"图\s*(R\d+-\d+[a-z]?)")
-FIG_MAP = {}
 
 
 def cn_num(n):
@@ -105,17 +135,19 @@ def build_fig_map(lines):
     """按图注出现顺序建 内部编号(R1-03a) -> 序号 映射；正文与图注共用"""
     fig, k = {}, 0
     for line in lines:
-        m = re.match(r"^\*{0,2}图\s*(R\d+-\d+[a-z]?)", line.strip())
+        m = CAPTION_LINE.match(line.strip())
         if m and m.group(1) not in fig:
             k += 1
             fig[m.group(1)] = k
     return fig
 
 
-def renumber(text):
+def renumber(text, fig_map=None):
+    mapping = fig_map or {}
+
     def rep(m):
-        n = FIG_MAP.get(m.group(1))
-        return "图" + cn_num(n) if n else m.group(0)
+        n = mapping.get(m.group(1))
+        return f"图{cn_num(n)}" if n else m.group(0)
 
     t = FIG_ID.sub(rep, text)
     return re.sub(r"(图[一二三四五六七八九十]+)[ \t]+(?=[\u4e00-\u9fa5（])", r"\1", t)
@@ -125,42 +157,53 @@ def _quotes(t):
     return re.sub(r'"([^"\n]{1,120})"', "\u201c\\1\u201d", t)
 
 
-INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
+def _emit_segment(p, text, codes, token_split_re, token_idx_re, *, bold=False, size=12, east="宋体", color=None):
+    for part in token_split_re.split(text):
+        if not part:
+            continue
+        m = token_idx_re.fullmatch(part)
+        if m:
+            r = p.add_run(codes[int(m.group(1))])
+            set_run(r, size=size - 1.5, bold=True if bold else None, east=east, ascii_font="Consolas", color=color)
+        else:
+            r = p.add_run(part)
+            set_run(r, size=size, bold=True if bold else None, east=east, color=color)
 
 
-def add_inline(p, text, size=12, east="宋体", color=None):
-    """处理 **加粗** 与 `行内代码`；加粗内部的行内代码再拆一次"""
-    text = renumber(text)
-    for seg in INLINE.split(text):
+def add_inline(p, text, size=12, east="宋体", color=None, fig_map=None):
+    """处理 **加粗** 与 `行内代码`；只对散文做图号重编与弯引号转换。"""
+    codes = []
+    marker = "\x00LABCODE"
+    while marker in text:
+        marker += "_"
+
+    def stash(match):
+        idx = len(codes)
+        codes.append(match.group(0)[1:-1])
+        return f"{marker}{idx}\x00"
+
+    masked = CODE_SPAN.sub(stash, text)
+    masked = _quotes(renumber(masked, fig_map))
+    token_split_re = re.compile(rf"({re.escape(marker)}\d+\x00)")
+    token_idx_re = re.compile(rf"{re.escape(marker)}(\d+)\x00")
+
+    for seg in BOLD_SPAN.split(masked):
         if not seg:
             continue
-        if seg.startswith("**") and seg.endswith("**"):
-            inner = seg[2:-2]
-            for sub in re.split(r"(`[^`]+`)", inner):
-                if not sub:
-                    continue
-                if sub.startswith("`") and sub.endswith("`"):
-                    r = p.add_run(sub[1:-1])
-                    set_run(r, size=size - 1.5, bold=True, east=east, ascii_font="Consolas", color=color)
-                else:
-                    r = p.add_run(_quotes(sub))
-                    set_run(r, size=size, bold=True, east=east, color=color)
-        elif seg.startswith("`") and seg.endswith("`"):
-            r = p.add_run(seg[1:-1])
-            set_run(r, size=size - 1.5, east=east, ascii_font="Consolas", color=color)
+        if seg.startswith("**") and seg.endswith("**") and len(seg) >= 4:
+            _emit_segment(p, seg[2:-2], codes, token_split_re, token_idx_re, bold=True, size=size, east=east, color=color)
         else:
-            r = p.add_run(_quotes(seg))
-            set_run(r, size=size, east=east, color=color)
+            _emit_segment(p, seg, codes, token_split_re, token_idx_re, bold=False, size=size, east=east, color=color)
 
 
 def parse_cover(md_text):
-    m = re.search(r"<!--COVER(.*?)COVER-->", md_text, re.S)
+    m = re.search(r"<!--COVER(.*?)COVER-->", md_text, re.DOTALL)
     if not m:
         raise SystemExit("源稿缺少 <!--COVER ... COVER--> 块，见 references/01-源稿格式与版式.md")
-    lines = [l.strip() for l in m.group(1).strip().splitlines() if l.strip()]
+    lines = [line.strip() for line in m.group(1).strip().splitlines() if line.strip()]
 
-    sub_line = next((l for l in lines if "实验报告" in l), "")
-    name_line = next((l for l in lines if l.startswith("《") and "实验报告" not in l), "")
+    sub_line = next((line for line in lines if "实验报告" in line), "")
+    name_line = next((line for line in lines if line.startswith("《") and "实验报告" not in line), "")
     exp_name = name_line.strip("《》").strip()
 
     mnum = re.search(r"实验报告\s*[（(]\s*实?验?\s*([一二三四五六七八九十]+|\d+)\s*[）)]", sub_line)
@@ -169,10 +212,13 @@ def parse_cover(md_text):
     mcourse = re.match(r"《(.+?)》", sub_line)
     course = mcourse.group(1) if mcourse else ""
 
+    kv_re = re.compile(r"([\u4e00-\u9fa5]{2,6})\s*[：:]\s*(.+?)(?=\s+[\u4e00-\u9fa5]{2,6}\s*[：:]|$)")
     info = {}
-    for l in lines:
-        for key, val in re.findall(r"([\u4e00-\u9fa5]{2,6})\s*[：:]\s*([^\s：:]+)", l):
-            info[key] = val
+    for line in lines:
+        if line.startswith("《"):
+            continue
+        for key, val in kv_re.findall(line):
+            info[key] = val.strip()
     return exp_name, num, course, info
 
 
@@ -207,13 +253,11 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
 
     p = paras[i_name]
     clear_runs(p)
-    set_para(p)
-    set_run(p.add_run("《" + exp_name + "》"), size=36, bold=True)
+    set_run(p.add_run(f"《{exp_name}》"), size=36, bold=True)
 
     p = paras[i_sub]
     clear_runs(p)
-    set_para(p)
-    sub = "《{}》实验报告（{}）".format(course, num) if course else "实验报告（{}）".format(num)
+    sub = f"《{course}》实验报告（{num}）" if course else f"实验报告（{num}）"
     set_run(p.add_run(sub), size=24, bold=True)
 
     for idx in range(i_sub + 1, i_date):
@@ -221,19 +265,19 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
         m = INFO_LABEL.match(p.text)
         if not m:
             continue
-        label = p.text[: p.text.index("：") + 1] if "：" in p.text else m.group(1) + "："
+        label = p.text[: p.text.index("：") + 1] if "：" in p.text else f"{m.group(1)}："
         key = re.sub(r"\s+", "", m.group(1))
         value = info.get(key, "")
         clear_runs(p)
         set_run(p.add_run(label), size=14)
-        set_run(p.add_run("  {}  ".format(value) if value else " " * 8), size=14, underline=True)
+        set_run(p.add_run(f"  {value}  " if value else " " * 8), size=14, underline=True)
 
     p_date = paras[i_date]
     clear_runs(p_date)
     set_para(p_date, align=WD_ALIGN_PARAGRAPH.CENTER, line=1.5)
     d = info.get("日期", "")
     m = re.match(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", d)
-    text = "{} 年 {} 月 {} 日".format(*m.groups()) if m else d
+    text = f"{m.group(1)} 年 {m.group(2)} 月 {m.group(3)} 日" if m else d
     set_run(p_date.add_run(text), size=14)
     p_date.add_run().add_break(WD_BREAK.PAGE)
 
@@ -250,13 +294,14 @@ def setup_cover(doc, exp_name, num, course, info, cover_trim=1):
             prev = prev.getprevious()
         if prev is None:
             break
-        if "".join(prev.itertext()).strip():
+        if "".join(prev.itertext()).strip() or prev.find(".//" + qn("w:drawing")) is not None:
             break
         prev.getparent().remove(prev)
 
 
 def pic_size_cm(path, max_w=14.0, max_h=18.0):
     """只算宽度交给 Word 等比缩放；竖长截图（h/w>0.85）限高 11cm，避免独占一页"""
+    floor_w = min(4.0, max_w)
     try:
         from docx.image.image import Image
 
@@ -264,7 +309,7 @@ def pic_size_cm(path, max_w=14.0, max_h=18.0):
         w, h = img.px_width, img.px_height
         dpi = img.horz_dpi or 96
         wc = w / dpi * 2.54
-    except Exception:
+    except IMAGE_ERRORS:
         return max_w
     if wc <= 0 or h <= 0:
         return max_w
@@ -273,7 +318,7 @@ def pic_size_cm(path, max_w=14.0, max_h=18.0):
     cap_h = 11.0 if h / w > 0.85 else max_h
     if hc > cap_h:
         wc = cap_h * w / h
-    return max(wc, 4.0)
+    return max(wc, floor_w)
 
 
 def add_picture_para(container, path, alt, max_w, reuse_first=False):
@@ -281,48 +326,53 @@ def add_picture_para(container, path, alt, max_w, reuse_first=False):
     p = container.paragraphs[0] if reuse_first else container.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.line_spacing = 1.0
-    if os.path.exists(path):
-        p.add_run().add_picture(path, width=Cm(pic_size_cm(path, max_w=max_w)))
-        keep_with_next(p)
+    if os.path.isfile(path):
+        try:
+            p.add_run().add_picture(path, width=Cm(pic_size_cm(path, max_w=max_w)))
+        except IMAGE_ERRORS as exc:
+            raise SystemExit(f"图片无法读取或格式不支持：{path}（{exc}）") from exc
     else:
         p.paragraph_format.line_spacing = 1.5
-        set_run(p.add_run("【待截图：" + alt + "】"), size=12, color=RGBColor(0x80, 0x80, 0x80))
-        keep_with_next(p)
+        set_run(p.add_run(f"【待截图：{alt}】"), size=12, color=RGBColor(0x80, 0x80, 0x80))
+    keep_with_next(p)
     return p
 
 
-def set_table_borders(tbl, sz=6, color="808080"):
+def set_table_borders(tbl, val="single", sz=6, color="808080"):
     """模板往往没有 'Table Grid' 样式，直接写 tblBorders，不依赖样式表"""
     tblPr = tbl._tbl.tblPr
     borders = OxmlElement("w:tblBorders")
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        el = OxmlElement("w:" + edge)
-        el.set(qn("w:val"), "single")
-        el.set(qn("w:sz"), str(sz))
-        el.set(qn("w:space"), "0")
-        el.set(qn("w:color"), color)
+        el = OxmlElement(f"w:{edge}")
+        el.set(qn("w:val"), val)
+        if val != "none":
+            el.set(qn("w:sz"), str(sz))
+            el.set(qn("w:space"), "0")
+            el.set(qn("w:color"), color)
         borders.append(el)
-    tblPr.append(borders)
+    _insert_ordered(tblPr, borders, _TBLPR_ORDER)
 
 
-def add_table(doc, rows):
+def _set_fixed_table_width(tbl, total_cm=16.0):
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tblPr = tbl._tbl.tblPr
+    width = OxmlElement("w:tblW")
+    width.set(qn("w:type"), "dxa")
+    width.set(qn("w:w"), str(int(total_cm / 2.54 * 1440)))
+    _insert_ordered(tblPr, width, _TBLPR_ORDER)
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "fixed")
+    _insert_ordered(tblPr, layout, _TBLPR_ORDER)
+
+
+def add_table(doc, rows, fig_map=None):
     head, body = rows[0], rows[1:]
     tbl = doc.add_table(rows=1 + len(body), cols=len(head))
     try:
         tbl.style = "Table Grid"
     except KeyError:
         set_table_borders(tbl)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tblPr = tbl._tbl.tblPr
-    for old in tblPr.findall(qn("w:tblW")):   # 去掉默认的 auto 宽度，避免重复节点
-        tblPr.remove(old)
-    width = OxmlElement("w:tblW")
-    width.set(qn("w:type"), "dxa")
-    width.set(qn("w:w"), str(int(16 / 2.54 * 1440)))
-    tblPr.append(width)
-    layout = OxmlElement("w:tblLayout")       # 固定布局，列宽才按设定生效
-    layout.set(qn("w:type"), "fixed")
-    tblPr.append(layout)
+    _set_fixed_table_width(tbl, 16.0)
     col_w = Cm(16.0 / len(head))
     for row in tbl.rows:
         for cell in row.cells:
@@ -330,28 +380,39 @@ def add_table(doc, rows):
     for j, cell_text in enumerate(head):
         p = tbl.rows[0].cells[j].paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        add_inline(p, cell_text, size=10.5)
+        add_inline(p, cell_text, size=10.5, fig_map=fig_map)
         for r in p.runs:
             r.font.bold = True
     for i, row in enumerate(body, start=1):
         for j in range(len(head)):
             p = tbl.rows[i].cells[j].paragraphs[0]
-            add_inline(p, row[j] if j < len(row) else "", size=10.5)
+            add_inline(p, row[j] if j < len(row) else "", size=10.5, fig_map=fig_map)
     doc.add_paragraph()
     return tbl
 
 
+def _body_para(doc):
+    p = doc.add_paragraph()
+    set_para(p, line=25, rule="exact", indent_chars=2)
+    return p
+
+
+def _pic_path(src_dir, rel):
+    return os.path.normpath(os.path.join(src_dir, rel.replace("\\", "/")))
+
+
 def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
-    global FIG_MAP
+    if not os.path.isfile(md_path):
+        raise SystemExit(f"找不到源稿：{md_path}")
     with open(md_path, encoding="utf-8") as f:
         md = f.read()
 
     exp_name, num, course, info = parse_cover(md)
-    body_md = re.sub(r"<!--COVER.*?COVER-->\n?", "", md, flags=re.S)
+    body_md = re.sub(r"<!--COVER.*?COVER-->\n?", "", md, flags=re.DOTALL)
     lines = body_md.splitlines()
-    FIG_MAP = build_fig_map(lines)
-    if FIG_MAP:
-        print("图号映射:", ", ".join("{}->{}".format(k, cn_num(v)) for k, v in FIG_MAP.items()))
+    fig_map = build_fig_map(lines)
+    if fig_map:
+        print("图号映射:", ", ".join(f"{k}->{cn_num(v)}" for k, v in fig_map.items()))
     else:
         print("图号映射: 无图注行（图注行需写作 **图 RX-NN　说明**）")
 
@@ -377,10 +438,10 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             i += 1
             continue
 
-        m = re.match(r"^#\s+(实验[一二三四五六七八九十\d]+)\s+(.+)$", s)
+        m = H1_EXP.match(s)
         if m:
             name = re.sub(r"[（(]\s*(教材[^）)]*|\d+\s*学时)\s*[）)]", "", m.group(2)).strip()
-            title = "{}  {}（{}学时）".format(m.group(1), name, info.get("学时", "2"))
+            title = f"{m.group(1)}  {name}（{info.get('学时', '2')}学时）"
             p = doc.add_paragraph()
             set_para(p, line=1.5)
             if break_per_exp and exp_seen:
@@ -392,9 +453,7 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
 
         m = re.match(r"^#{2,4}\s+(.+)$", s)
         if m:
-            p = doc.add_paragraph()
-            set_para(p, indent_chars=2)
-            p.paragraph_format.line_spacing = Pt(25)
+            p = _body_para(doc)
             set_run(p.add_run(m.group(1).strip()), size=12, bold=True)
             i += 1
             continue
@@ -408,10 +467,10 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
                 pf.line_spacing = 1.0
                 pf.space_before = Pt(0)
                 pf.space_after = Pt(0)
+                shade(p)
                 ind = OxmlElement("w:ind")
                 ind.set(qn("w:left"), "240")
-                p._p.get_or_add_pPr().append(ind)
-                shade(p)
+                _insert_ordered(p._p.get_or_add_pPr(), ind, _PPR_ORDER)
                 set_run(p.add_run(code if code.strip() else " "), size=9, ascii_font="Consolas")
                 i += 1
             i += 1
@@ -428,31 +487,33 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
             while i < n and lines[i].strip().startswith("|"):
                 rows.append(cells(lines[i]))
                 i += 1
-            add_table(doc, rows)
+            add_table(doc, rows, fig_map=fig_map)
             continue
 
-        m = re.match(r"^!\[(.*?)\]\((.*?)\)\s*$", s)
+        m = IMG_LINE.match(s)
         if m:
             pics = [m.groups()]
             while True:
                 j = i + 1
                 while j < n and not lines[j].strip():
                     j += 1
-                m2 = re.match(r"^!\[(.*?)\]\((.*?)\)\s*$", lines[j].strip()) if j < n else None
+                m2 = IMG_LINE.match(lines[j].strip()) if j < n else None
                 if not m2:
                     break
                 pics.append(m2.groups())
                 i = j
             if len(pics) == 1:
-                add_picture_para(doc, os.path.normpath(os.path.join(src_dir, pics[0][1])), pics[0][0], 14.0)
+                add_picture_para(doc, _pic_path(src_dir, pics[0][1]), pics[0][0], 14.0)
             else:
                 max_w = 7.2 if len(pics) == 2 else 15.0 / len(pics)
                 tbl = doc.add_table(rows=1, cols=len(pics))
                 tbl.autofit = False
+                set_table_borders(tbl, val="none")
+                _set_fixed_table_width(tbl, 16.0)
                 for k, (alt, rel) in enumerate(pics):
                     cell = tbl.rows[0].cells[k]
                     cell.width = Cm(16.0 / len(pics))
-                    add_picture_para(cell, os.path.normpath(os.path.join(src_dir, rel)), alt, max_w, reuse_first=True)
+                    add_picture_para(cell, _pic_path(src_dir, rel), alt, max_w, reuse_first=True)
             i += 1
             continue
 
@@ -462,37 +523,23 @@ def build(md_path, out_path, template=None, cover_trim=1, break_per_exp=False):
 
         m = re.match(r"^(\d+)\.\s+(.*)$", s)
         if m:
-            p = doc.add_paragraph()
-            set_para(p, indent_chars=2)
-            p.paragraph_format.line_spacing = Pt(25)
-            add_inline(p, m.group(1) + "、" + m.group(2))
+            add_inline(_body_para(doc), f"{m.group(1)}、{m.group(2)}", fig_map=fig_map)
             i += 1
             continue
 
         m = re.match(r"^[-*+]\s+(.*)$", s)
         if m:
-            p = doc.add_paragraph()
-            set_para(p, indent_chars=2)
-            p.paragraph_format.line_spacing = Pt(25)
-            add_inline(p, "•  " + m.group(1))
+            add_inline(_body_para(doc), f"•  {m.group(1)}", fig_map=fig_map)
             i += 1
             continue
 
-        if s.startswith("**图 "):
-            p = doc.add_paragraph()
-            set_para(p, indent_chars=2)
-            p.paragraph_format.line_spacing = Pt(25)
+        p = _body_para(doc)
+        if CAPTION_LINE.match(s):
             p.paragraph_format.keep_together = True
-            add_inline(p, s)
-            i += 1
-            continue
-
-        p = doc.add_paragraph()
-        set_para(p, indent_chars=2)
-        p.paragraph_format.line_spacing = Pt(25)
-        add_inline(p, s)
+        add_inline(p, s, fig_map=fig_map)
         i += 1
 
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     doc.save(out_path)
     print("saved:", out_path)
     return out_path
@@ -510,8 +557,8 @@ def main():
                     help="合订稿里每个「# 实验X」另起一页（默认不插分页，保持与历史成品一致）")
     args = ap.parse_args()
     template = args.template or DEFAULT_TEMPLATE
-    if not os.path.exists(template):
-        raise SystemExit("模板不存在: {}\n用 --template 指定，或把模板放到 assets/template-A4-cover.docx".format(template))
+    if not os.path.isfile(template):
+        raise SystemExit(f"模板不存在: {template}\n用 --template 指定，或把模板放到 assets/template-A4-cover.docx")
     build(args.src, args.out, template=template, cover_trim=args.cover_trim,
           break_per_exp=args.break_before_experiment)
 

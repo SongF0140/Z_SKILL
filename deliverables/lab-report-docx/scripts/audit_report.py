@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """源稿静态自检：章节结构、文风、代码行宽、图与图注配对、图片文件存在性。
 
 用法：
-    python audit_report.py <源稿.md> [--strict]
+    python audit_report.py <源稿.md> [--chapters 章1,章2] [--strict]
 
 退出码：0 通过（可能含 warning）；1 有 ERROR；--strict 时 warning 也算失败。
 """
@@ -21,115 +20,174 @@ BANNED = ["体会", "感受", "收获", "心得", "让我", "使我", "我们", 
           "写起来", "说实话", "不得不说", "简单来说"]
 SOFT = ["技巧", "意外", "难点", "其实", "显然", "非常", "十分"]
 
+H1_EXP = re.compile(r"^#\s+(实验[一二三四五六七八九十\d]+)\s+(.+)$")
 CAPTION = re.compile(r"^\*{0,2}图\s*(R\d+-\d+[a-z]?)\s*[\u3000 ]")
 IMG = re.compile(r"^!\[(.*?)\]\((.*?)\)\s*$")
+INLINE_CODE = re.compile(r"`[^`]+`")
+C_LANGS = {"c", "cpp", "c++", "h", "hpp"}
 
 
 def disp_width(s):
-    return sum(2 if ord(c) > 127 else 1 for c in s)
+    return sum(2 if ord(c) > 127 else 1 for c in s.expandtabs(4))
+
+
+def _iter_blocks(lines):
+    """逐行标注上下文状态，避免 COVER/多行注释/代码块误触发文风与图片检查。"""
+    in_cover = False
+    in_comment = False
+    in_code = False
+    lang = ""
+    for i, line in enumerate(lines, 1):
+        s = line.strip()
+        if in_cover:
+            if "COVER-->" in s:
+                in_cover = False
+            continue
+        if in_comment:
+            if "-->" in s:
+                in_comment = False
+            continue
+        if in_code:
+            if s.startswith("```"):
+                in_code = False
+                lang = ""
+                continue
+            yield i, line, "code", lang
+            continue
+        if s.startswith("<!--COVER"):
+            if "COVER-->" not in s:
+                in_cover = True
+            continue
+        if s.startswith("<!--"):
+            if "-->" not in s:
+                in_comment = True
+            continue
+        if s.startswith("```"):
+            in_code = True
+            lang = s.strip("`").strip().split()[0].lower() if s.strip("`").strip() else ""
+            continue
+        yield i, line, "prose", ""
 
 
 def audit(path, chapters=None):
     expected_chapters = list(chapters) if chapters is not None else CHAPTERS
+    if not os.path.isfile(path):
+        raise SystemExit(f"找不到源稿：{path}")
     with open(path, encoding="utf-8") as f:
         lines = f.read().splitlines()
     base = os.path.dirname(os.path.abspath(path))
     errors, warns, notes = [], [], []
 
-    h1 = [(i, l) for i, l in enumerate(lines) if re.match(r"^#\s+实验", l.strip())]
-    if not h1:
+    classified = list(_iter_blocks(lines))
+    h1_titles = []
+    got = []
+    for i, line, kind, _ in classified:
+        if kind != "prose":
+            continue
+        s = line.strip()
+        if s.startswith("# "):
+            m = H1_EXP.match(s)
+            if m:
+                h1_titles.append(m.group(1))
+            elif re.match(r"^#\s+实验", s):
+                errors.append(f"标题[L{i}] 一级标题格式无效（应为「# 实验X 名称」）：{s}")
+        elif s.startswith("## "):
+            got.append(s[3:])
+
+    if not h1_titles and not any(e.startswith("标题[") for e in errors):
         errors.append("缺少一级标题「# 实验X 名称」")
-    elif len(h1) > 1:
-        notes.append("合订稿含 {} 个实验标题：{}".format(
-            len(h1), "、".join(re.match(r"^#\s+(实验[^\s]+)", l.strip()).group(1) for _, l in h1)))
-    chapters_found = [(i, l) for i, l in enumerate(lines) if l.strip().startswith("## ")]
-    got = [l.strip()[3:] for _, l in chapters_found]
+    elif len(h1_titles) > 1:
+        notes.append(f"合订稿含 {len(h1_titles)} 个实验标题：{'、'.join(h1_titles)}")
+
     for idx, name in enumerate(expected_chapters, 1):
         label = CN_NUM[idx - 1] if idx <= len(CN_NUM) else str(idx)
         hit = [g for g in got if name in g]
         if not hit:
-            errors.append("缺章节：{}、{}".format(label, name))
+            errors.append(f"缺章节：{label}、{name}")
         elif not hit[0].startswith(label):
-            warns.append("章节序号与顺序不符：{}（应为「{}、{}」）".format(hit[0], label, name))
+            warns.append(f"章节序号与顺序不符：{hit[0]}（应为「{label}、{name}」）")
 
-    in_code = False
-    for i, line in enumerate(lines, 1):
+    prose_rows = [(i, line) for i, line, kind, _ in classified if kind == "prose"]
+    prose_index = {pos: (i, line.strip()) for pos, (i, line, k, _) in enumerate(classified) if k == "prose"}
+    seen = set()
+    order = []
+    by_report = {}
+
+    for pos, (i, line, kind, lang) in enumerate(classified):
+        if kind == "code":
+            if lang in C_LANGS:
+                w = disp_width(line.rstrip())
+                if w > 78:
+                    warns.append(f"代码[L{i}] 行宽 {w} 列 > 78，会顶出灰底框：{line.rstrip()[:40]}")
+            continue
+
         s = line.strip()
-        if s.startswith("```"):
-            in_code = not in_code
+        if not s:
             continue
-        if in_code or s.startswith("<!--") or s.startswith("#"):
-            continue
-        for w in BANNED:
-            if w in s:
-                errors.append("文风[L{}] 禁用词「{}」：{}".format(i, w, s[:50]))
-        for w in SOFT:
-            if w in s:
-                warns.append("文风[L{}] 疑似口语「{}」：{}".format(i, w, s[:50]))
-        if re.search(r'"[^"\n]{2,}"', s):
-            notes.append("直引号[L{}] 半角 \" 已由脚本自动转中文弯引号（散文段），可不改".format(i))
+        if not s.startswith("#"):
+            plain = INLINE_CODE.sub("", s)
+            for w in BANNED:
+                if w in plain:
+                    errors.append(f"文风[L{i}] 禁用词「{w}」：{s[:50]}")
+            for w in SOFT:
+                if w in plain:
+                    warns.append(f"文风[L{i}] 疑似口语「{w}」：{s[:50]}")
+            if re.search(r'"[^"\n]{2,}"', plain):
+                notes.append(f"直引号[L{i}] 半角 \" 已由脚本自动转中文弯引号（散文段），可不改")
 
-    in_code, lang = False, ""
-    for i, line in enumerate(lines, 1):
-        s = line.rstrip()
-        if s.strip().startswith("```"):
-            if not in_code:
-                in_code, lang = True, s.strip().strip("`")
-            else:
-                in_code = False
-            continue
-        if in_code and lang.startswith("c") and disp_width(s) > 78:
-            warns.append("代码[L{}] 行宽 {} 列 > 78，会顶出灰底框：{}".format(i, disp_width(s), s[:40]))
+        if re.search(r"【截图|待贴|待截图|TODO|XXX", s):
+            warns.append(f"占位[L{i}] 未回填：{s[:50]}")
 
-    seen, order = set(), []
-    for i, line in enumerate(lines, 1):
-        s = line.strip()
         m = IMG.match(s)
         if m:
-            alt, rel = m.groups()
-            fp = os.path.normpath(os.path.join(base, rel))
-            if not os.path.exists(fp):
-                errors.append("图片[L{}] 文件不存在：{}（成品会渲染成灰色占位）".format(i, rel))
-            j = i
-            while j < len(lines):
-                nxt = lines[j].strip()
+            _alt, rel = m.groups()
+            fp = os.path.normpath(os.path.join(base, rel.replace("\\", "/")))
+            if not os.path.isfile(fp):
+                errors.append(f"图片[L{i}] 文件不存在：{rel}（成品会渲染成灰色占位）")
+            nxt_pos = pos + 1
+            while nxt_pos < len(classified):
+                nxt_entry = prose_index.get(nxt_pos)
+                if nxt_entry is None:
+                    break
+                nxt = nxt_entry[1]
                 if not nxt or IMG.match(nxt):
-                    j += 1
+                    nxt_pos += 1
                     continue
                 break
-            if j >= len(lines) or not CAPTION.match(lines[j].strip()):
-                errors.append("图片[L{}] 组末缺图注行（应为 **图 RX-NN　说明**，紧跟最后一张图）".format(i))
+            nxt_text = prose_index[nxt_pos][1] if nxt_pos in prose_index else ""
+            if not CAPTION.match(nxt_text):
+                errors.append(f"图片[L{i}] 组末缺图注行（应为 **图 RX-NN　说明**，紧跟最后一张图）")
+
         m = CAPTION.match(s)
         if m:
             rid = m.group(1)
             order.append(rid)
             if rid in seen:
-                errors.append("图号[L{}] 重复：{}（编号须全局唯一）".format(i, rid))
+                errors.append(f"图号[L{i}] 重复：{rid}（编号须全局唯一）")
             seen.add(rid)
+            rm = re.match(r"(R\d+)-(\d+)", rid)
+            if rm:
+                by_report.setdefault(rm.group(1), set()).add(int(rm.group(2)))
 
-    if order:
-        nums = sorted({int(re.match(r"R(\d+)-(\d+)", r).group(2)) for r in order})
+    for rep, nums in sorted(by_report.items()):
         gaps = [n for n in range(1, max(nums) + 1) if n not in nums]
         if gaps:
-            warns.append("图号跳号：缺 {}（截图清单里可能删过条目）".format(gaps))
+            warns.append(f"图号跳号（{rep}）：缺 {gaps}（截图清单里可能删过条目）")
 
-    for i, line in enumerate(lines, 1):
-        if re.search(r"【截图|待贴|待截图|TODO|XXX", line) and not line.strip().startswith("<!--"):
-            warns.append("占位[L{}] 未回填：{}".format(i, line.strip()[:50]))
-
-    words = sum(disp_width(l) for l in lines if l.strip()) // 2
-    print("源稿：{}".format(path))
-    print("规模：约 {} 字，图注 {} 条，实验标题 {} 个".format(words, len(order), len(h1)))
+    words = sum(disp_width(line) for _, line in prose_rows if line.strip()) // 2
+    print(f"源稿：{path}")
+    print(f"规模：约 {words} 字，图注 {len(order)} 条，实验标题 {len(h1_titles)} 个")
     for tag, items in (("ERROR", errors), ("WARN", warns), ("NOTE", notes)):
         if not items:
             continue
-        print("\n{} ({}):".format(tag, len(items)))
+        print(f"\n{tag} ({len(items)}):")
         limit = 8 if tag == "NOTE" else len(items)
         for x in items[:limit]:
             print("  -", x)
         if len(items) > limit:
-            print("  … 其余 {} 条同类略".format(len(items) - limit))
-    print("\n结论：{}".format("有 ERROR，需修改" if errors else ("有 warning，建议核对" if warns else "通过")))
+            print(f"  … 其余 {len(items) - limit} 条同类略")
+    status = "有 ERROR，需修改" if errors else ("有 warning，建议核对" if warns else "通过")
+    print(f"\n结论：{status}")
     return errors, warns, notes
 
 

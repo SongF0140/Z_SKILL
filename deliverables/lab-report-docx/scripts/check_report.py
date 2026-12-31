@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """生成后自检：Word 导 PDF -> 页数 -> 逐页渲染 PNG，并打印每页首行便于定位。
 
 用法：
@@ -18,19 +17,21 @@ import tempfile
 
 PS_SCRIPT = r"""
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $cfg = Get-Content -Raw -Encoding UTF8 $env:LABCHECK_ARGS | ConvertFrom-Json
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 $word.DisplayAlerts = 0
+$doc = $null
 try {
   $doc = $word.Documents.Open($cfg.docx, $false, $true)
   $pages = $doc.ComputeStatistics(2)
   $words = $doc.ComputeStatistics(0)
   $doc.SaveAs2($cfg.pdf, 17)
-  $doc.Close($false)
   Write-Output ("PAGES=" + $pages)
   Write-Output ("WORDS=" + $words)
 } finally {
+  if ($doc -ne $null) { $doc.Close($false) }
   $word.Quit()
 }
 """
@@ -52,8 +53,16 @@ def word_to_pdf(docx_path, pdf_path):
         exe = shutil.which("pwsh") or shutil.which("powershell")
         if not exe:
             return None
-        out = subprocess.run([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1],
-                             capture_output=True, text=True, env=env, timeout=300)
+        out = subprocess.run(
+            [exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            timeout=300,
+            check=False,
+        )
         if out.returncode != 0:
             print("[warn] Word 导 PDF 失败：", (out.stderr or out.stdout).strip()[:400])
             return None
@@ -78,9 +87,14 @@ def parse_pages(spec, total):
         part = part.strip()
         if not part:
             continue
-        k = int(part)
-        idx.append(total + k if k < 0 else k)
-    return [k for k in idx if 0 <= k < total]
+        try:
+            k = int(part)
+        except ValueError as exc:
+            raise SystemExit(f"无效页码参数：{part!r}（应为整数或 all）") from exc
+        pos = total + k if k < 0 else k
+        if 0 <= pos < total:
+            idx.append(pos)
+    return list(dict.fromkeys(idx))
 
 
 def main():
@@ -92,34 +106,39 @@ def main():
     ap.add_argument("--keep-pdf", action="store_true")
     args = ap.parse_args()
 
-    if not os.path.exists(args.docx):
-        raise SystemExit("找不到文件: " + args.docx)
+    if not os.path.isfile(args.docx):
+        raise SystemExit(f"找不到文件: {args.docx}")
     os.makedirs(args.out, exist_ok=True)
-    pdf = os.path.join(args.out, os.path.splitext(os.path.basename(args.docx))[0] + ".pdf")
+    pdf = os.path.join(args.out, f"{os.path.splitext(os.path.basename(args.docx))[0]}.pdf")
+    if os.path.exists(pdf):
+        os.remove(pdf)
 
     stat = word_to_pdf(args.docx, pdf)
-    if stat and stat[0]:
-        print("页数: {}    字数: {}".format(stat[0], stat[1]))
-    elif not os.path.exists(pdf):
+    if not stat or stat[0] is None or not os.path.isfile(pdf):
         print("[warn] 未能经 Word 导出 PDF，跳过渲染。请在 Windows + Word 环境重试。")
         return 2
+    print(f"页数: {stat[0]}    字数: {stat[1]}")
 
     try:
-        import pymupdf as fitz
-    except ImportError:
-        import fitz
-    doc = fitz.open(pdf)
-    total = doc.page_count
-    print("PDF 页数: ", total)
-    for k in parse_pages(args.pages, total):
-        page = doc[k]
-        head = " / ".join([l.strip() for l in page.get_text().splitlines() if l.strip()][:2])
-        png = os.path.join(args.out, "p{:02d}.png".format(k + 1))
-        page.get_pixmap(dpi=args.dpi).save(png)
-        print("p{:02d}  {}  -> {}".format(k + 1, head[:70], png))
-    doc.close()
-    if not args.keep_pdf and os.path.exists(pdf):
-        os.remove(pdf)
+        try:
+            import pymupdf as fitz
+        except ImportError:
+            import fitz
+        doc = fitz.open(pdf)
+        try:
+            total = doc.page_count
+            print("PDF 页数: ", total)
+            for k in parse_pages(args.pages, total):
+                page = doc[k]
+                head = " / ".join(line.strip() for line in page.get_text().splitlines() if line.strip())[:70]
+                png = os.path.join(args.out, f"p{k + 1:02d}.png")
+                page.get_pixmap(dpi=args.dpi).save(png)
+                print(f"p{k + 1:02d}  {head}  -> {png}")
+        finally:
+            doc.close()
+    finally:
+        if not args.keep_pdf and os.path.exists(pdf):
+            os.remove(pdf)
     return 0
 
 

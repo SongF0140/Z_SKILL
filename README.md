@@ -380,7 +380,7 @@ python -X utf8 -m unittest discover -s tests -v
 python -X utf8 evals/lab.py check
 python -X utf8 tools/review_knowledge.py
 python -X utf8 tools/check_evolution.py
-python -m ruff check install.py tools tests workflows evals domains applications deliverables/ppt-craft/scripts/ppt_kit.py
+python -m ruff check install.py tools tests workflows evals domains applications deliverables
 ```
 
 > CI 在 Windows 与 Linux 双平台、Python 3.10 与 3.13 矩阵上运行上述测试与 Ruff；根目录 [ruff.toml](ruff.toml) 固定 `target-version = "py310"`，确保 3.13 环境下不会误报仅 3.11+ 可用的语法建议而破坏 3.10 兼容。

@@ -23,7 +23,7 @@ def load_script(path: str) -> dict:
     base = os.path.basename(path)
     r = subprocess.run(
         ["node", "-e", f"console.log(JSON.stringify(require('./{base}')))"],
-        cwd=d, capture_output=True, text=True, encoding="utf-8",
+        cwd=d, capture_output=True, text=True, encoding="utf-8", check=False,
     )
     if r.returncode != 0:
         raise SystemExit(f"读取 {path} 失败：{r.stderr[:400]}")
@@ -48,7 +48,7 @@ def main() -> int:
             asyncio.run(edge_tts.Communicate(text, a.voice, rate=a.rate).save(path))
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path],
-            capture_output=True, text=True).stdout.strip())
+            capture_output=True, text=True, check=False).stdout.strip())
         meta[key] = round(dur, 2)
         total += dur
         print(f"{key:8s} {dur:6.2f}s {len(text):4d} 字")
