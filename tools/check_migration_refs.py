@@ -11,7 +11,17 @@ TEXT_SUFFIXES = {
     ".md", ".py", ".json", ".yml", ".yaml", ".toml", ".txt", ".sh", ".ps1", ".cmd", ".js", ".ts",
 }
 SKIP_DIRS = {".git", "__pycache__", "node_modules"}
-FILE_URL_RE = re.compile(r"file:///([A-Za-z]:/[^)\s>\"]+)")
+FILE_URL_RE = re.compile(r"file://(/+[^)\s>\"`]+)")
+WINDOWS_DRIVE_PREFIX_RE = re.compile(r"^/+[A-Za-z]:/")
+
+
+def _file_url_target(raw_path: str) -> str:
+    stripped = raw_path.lstrip("/")
+    if not stripped:
+        return ""
+    if WINDOWS_DRIVE_PREFIX_RE.match(raw_path):
+        return urllib.parse.unquote(stripped.split("#", 1)[0])
+    return urllib.parse.unquote(("/" + stripped).split("#", 1)[0])
 
 
 def _build_patterns(legacy_paths: list[str]) -> list[tuple[str, re.Pattern[str]]]:
@@ -64,7 +74,9 @@ def scan_roots(
                         hits.append(f"{path}:{lineno}: legacy ref {label}")
                 raw_line = raw_lines[lineno - 1] if lineno <= len(raw_lines) else line
                 for match in FILE_URL_RE.finditer(raw_line):
-                    target = urllib.parse.unquote(match.group(1).split("#", 1)[0])
+                    target = _file_url_target(match.group(1))
+                    if not target:
+                        continue
                     if prefix_cf and not target.replace("\\", "/").casefold().startswith(prefix_cf + "/"):
                         continue
                     if not Path(target).exists():

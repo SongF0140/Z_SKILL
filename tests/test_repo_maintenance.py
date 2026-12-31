@@ -76,7 +76,9 @@ class MigrationRefsTest(unittest.TestCase):
                 'b = Path("x") / "engineering" / "orca-multi-model"\n'
                 'c = "engineering%2Forca-multi-model"\n'
                 f'd = "file:///{(root / "missing.md").as_posix()}"\n'
-                f'e = "file:///{live.as_posix()}"\n',
+                f'e = "file:///{live.as_posix()}"\n'
+                f'f = "{(root / "missing2.md").as_uri()}"\n'
+                f'g = "{live.as_uri()}"\n',
                 encoding="utf-8",
             )
             (root / "evolution-log.md").write_text("engineering/orca-multi-model\n", encoding="utf-8")
@@ -93,6 +95,8 @@ class MigrationRefsTest(unittest.TestCase):
             self.assertIn("sample.py:3", joined)
             self.assertIn("sample.py:4", joined)
             self.assertNotIn("sample.py:5", joined)
+            self.assertIn("sample.py:6", joined)
+            self.assertNotIn("sample.py:7", joined)
             self.assertNotIn("evolution-log.md", joined)
 
     def test_real_repo_has_no_migrated_legacy_refs(self):
